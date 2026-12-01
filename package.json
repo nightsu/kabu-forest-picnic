@@ -19,12 +19,17 @@
     "audio:check": "node scripts/verify-audio.mjs",
     "test:audio": "node tests/audio-browser.mjs",
     "art:build": "node scripts/build-art.mjs",
+    "rive:verify": "rive art/rive/rabbit --verify",
+    "rive:preview": "rive art/rive/rabbit",
+    "rive:rabbit": "rive art/rive/rabbit --publish",
+    "rive:push": "rive push art/rive/rabbit",
     "predev": "npm run art:build",
     "prebuild": "npm run art:build",
     "precheck": "npm run art:build",
     "pretest": "npm run art:build"
   },
   "dependencies": {
+    "@rive-app/react-webgl2": "^4.41.0",
     "motion": "14.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
