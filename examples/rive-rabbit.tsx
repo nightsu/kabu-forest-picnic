@@ -5,6 +5,7 @@ import {
   Alignment,
   Fit,
   Layout,
+  RuntimeLoader,
   useRive,
   useViewModel,
   useViewModelInstance,
@@ -12,12 +13,18 @@ import {
   useViewModelInstanceNumber,
   useViewModelInstanceTrigger,
 } from '@rive-app/react-webgl2';
+import wasm from '@rive-app/webgl2/rive.wasm?url';
+import fallbackWasm from '@rive-app/webgl2/rive_fallback.wasm?url';
 import { forestUrl } from '../src/assets/plush/artwork';
 import { AnimalArt, BlanketArt, FoodArt, type AnimalGesture } from '../src/components/PlushArt';
 import type { Food } from '../src/game/model';
 import './rive-rabbit.css';
 
-const DEFAULT_RIV_URL = '/art/rive/rabbit/build/rabbit.riv';
+RuntimeLoader.setWasmUrl(wasm);
+RuntimeLoader.setWasmFallbackUrl(fallbackWasm);
+
+const VECTOR_RIV_URL = '/art/rive/rabbit-vector/build/rabbit-vector.riv';
+const RASTER_RIV_URL = '/art/rive/rabbit/build/rabbit.riv';
 
 const SANDBOX_FOODS: { id: Food; label: string; favorite?: boolean }[] = [
   { id: 'carrot', label: '胡萝卜（最爱）', favorite: true },
@@ -30,6 +37,17 @@ function hasRiveHeader(buf: ArrayBuffer): boolean {
   if (buf.byteLength < 8) return false;
   const bytes = new Uint8Array(buf, 0, 4);
   return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x56 && bytes[3] === 0x45;
+}
+
+async function fetchRivBuffer(url: string): Promise<ArrayBuffer | null> {
+  try {
+    const response = await fetch(`${url}?t=${Date.now()}`);
+    if (!response.ok) return null;
+    const buffer = await response.arrayBuffer();
+    return hasRiveHeader(buffer) ? buffer : null;
+  } catch {
+    return null;
+  }
 }
 
 interface RabbitControls {
@@ -53,11 +71,13 @@ interface RabbitHandle {
 function RabbitRiveCanvas({
   buffer,
   controls,
+  label,
   onReady,
   onTapRegion,
 }: {
   buffer: ArrayBuffer;
   controls: RabbitControls;
+  label: string;
   onReady: (handle: RabbitHandle | null) => void;
   onTapRegion: (region: 'head' | 'belly' | 'side') => void;
 }) {
@@ -76,6 +96,7 @@ function RabbitRiveCanvas({
     {
       useDevicePixelRatio: true,
       shouldResizeCanvasToContainer: true,
+      useOffscreenRenderer: true,
     },
   );
 
@@ -130,8 +151,9 @@ function RabbitRiveCanvas({
       eatNormal: triggerEatNormal,
       eatFavorite: triggerEatFavorite,
       snapshot: () => {
-        if (!canvas) return null;
+        if (!canvas || !rive) return null;
         try {
+          rive.drawFrame();
           return canvas.toDataURL('image/png');
         } catch {
           return null;
@@ -142,6 +164,7 @@ function RabbitRiveCanvas({
   }, [
     vmi,
     canvas,
+    rive,
     onReady,
     triggerWave,
     triggerPatHead,
@@ -168,7 +191,7 @@ function RabbitRiveCanvas({
       className="rive-stage-box"
       role="button"
       tabIndex={0}
-      aria-label="互动毛绒小兔（点头部摸头、点肚子戳一戳，或选食物喂它）"
+      aria-label={label}
       onPointerDown={handlePointerDown}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -182,60 +205,57 @@ function RabbitRiveCanvas({
   );
 }
 
+type CompareMode = 'raster-rive' | 'legacy-sprite' | 'off';
+
 function RiveRabbitSandbox() {
   const reducedMotion = useReducedMotion();
-  const [rivBuffer, setRivBuffer] = useState<ArrayBuffer | null>(null);
-  const [rivSourceLabel, setRivSourceLabel] = useState<string>('检查本地 build/rabbit.riv 中…');
+  const [vectorBuf, setVectorBuf] = useState<ArrayBuffer | null>(null);
+  const [rasterBuf, setRasterBuf] = useState<ArrayBuffer | null>(null);
+  const [vectorLabel, setVectorLabel] = useState('加载原生软布艺矢量版中…');
+  const [rasterLabel, setRasterLabel] = useState('加载位图毛绒版中…');
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [selectedFood, setSelectedFood] = useState<Food | null>(null);
   const [isRaining, setIsRaining] = useState(false);
   const [showDaisy, setShowDaisy] = useState(true);
-  const [showCompare, setShowCompare] = useState(true);
+  const [compareMode, setCompareMode] = useState<CompareMode>('raster-rive');
   const [statusMessage, setStatusMessage] = useState(
-    '移动鼠标或选一种食物，看看小兔的眼神和耳朵！',
+    '同步点一下「挥挥手」或「吃胡萝卜」，直接对比左侧原生矢量软臂 vs 右侧位图贴片！',
   );
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
 
-  // Legacy sprite comparison state
   const [legacyPlay, setLegacyPlay] = useState<{ gesture: AnimalGesture; count: number } | null>(
     null,
   );
 
-  // Smoothed lookX / lookY tracking target
   const targetLook = useRef({ x: 0, y: 0 });
   const currentLook = useRef({ x: 0, y: 0 });
   const [look, setLook] = useState({ x: 0, y: 0 });
-  const rabbitHandle = useRef<RabbitHandle | null>(null);
+  const vectorHandle = useRef<RabbitHandle | null>(null);
+  const rasterHandle = useRef<RabbitHandle | null>(null);
 
-  const loadDefaultRiv = useCallback(async () => {
+  const loadRivs = useCallback(async () => {
     setLoadError(null);
-    try {
-      const response = await fetch(`${DEFAULT_RIV_URL}?t=${Date.now()}`);
-      if (!response.ok) {
-        setRivBuffer(null);
-        setRivSourceLabel('尚未编译 build/rabbit.riv');
-        return;
-      }
-      const buffer = await response.arrayBuffer();
-      if (!hasRiveHeader(buffer)) {
-        setRivBuffer(null);
-        setRivSourceLabel('尚未编译 build/rabbit.riv');
-        return;
-      }
-      setRivBuffer(buffer);
-      setRivSourceLabel(`已加载 ${DEFAULT_RIV_URL} (${(buffer.byteLength / 1024).toFixed(1)} KB)`);
-    } catch {
-      setRivBuffer(null);
-      setRivSourceLabel('尚未编译 build/rabbit.riv');
-    }
+    const [vec, ras] = await Promise.all([
+      fetchRivBuffer(VECTOR_RIV_URL),
+      fetchRivBuffer(RASTER_RIV_URL),
+    ]);
+    setVectorBuf(vec);
+    setVectorLabel(
+      vec
+        ? `原生软布艺矢量 (${(vec.byteLength / 1024).toFixed(1)} KB)`
+        : '尚未生成 rabbit-vector.riv',
+    );
+    setRasterBuf(ras);
+    setRasterLabel(
+      ras ? `位图毛绒 Rive (${(ras.byteLength / 1024).toFixed(1)} KB)` : '未找到位图版 rabbit.riv',
+    );
   }, []);
 
   useEffect(() => {
-    void loadDefaultRiv();
-  }, [loadDefaultRiv]);
+    void loadRivs();
+  }, [loadRivs]);
 
-  // Smooth spring/lerp loop for natural eye & head follow
   useEffect(() => {
     if (reducedMotion) {
       currentLook.current = { x: 0, y: 0 };
@@ -283,8 +303,8 @@ function RiveRabbitSandbox() {
       return;
     }
     setLoadError(null);
-    setRivBuffer(buffer);
-    setRivSourceLabel(`本地文件 ${file.name} (${(buffer.byteLength / 1024).toFixed(1)} KB)`);
+    setVectorBuf(buffer);
+    setVectorLabel(`本地文件 ${file.name} (${(buffer.byteLength / 1024).toFixed(1)} KB)`);
   }
 
   function triggerLegacy(gesture: AnimalGesture) {
@@ -292,29 +312,32 @@ function RiveRabbitSandbox() {
   }
 
   function fireAction(kind: 'wave' | 'patHead' | 'pokeBelly' | 'eatNormal' | 'eatFavorite') {
-    const h = rabbitHandle.current;
+    const handles = [vectorHandle.current, rasterHandle.current];
+    for (const h of handles) {
+      if (!h) continue;
+      if (kind === 'wave') h.wave();
+      else if (kind === 'patHead') h.patHead();
+      else if (kind === 'pokeBelly') h.pokeBelly();
+      else if (kind === 'eatFavorite') h.eatFavorite();
+      else h.eatNormal();
+    }
     if (kind === 'wave') {
-      h?.wave();
       triggerLegacy('greet');
-      setStatusMessage('小兔举起粉色肉垫挥挥手：你好呀，卡布！');
+      setStatusMessage('挥挥手！对比看看左侧连续抬臂摇摆 vs 右侧贴图切换。');
     } else if (kind === 'patHead') {
-      h?.patHead();
       triggerLegacy('greet');
-      setStatusMessage('摸摸头！两只毛绒长耳朵软软地弯下来蹭一蹭～');
+      setStatusMessage('摸摸头！两只软布艺耳朵连同虚线针脚一起弯下来蹭一蹭～');
     } else if (kind === 'pokeBelly') {
-      h?.pokeBelly();
       triggerLegacy('greet');
       setStatusMessage('戳戳小肚子！像塞满棉花一样弹了一下，哈哈好痒！');
     } else if (kind === 'eatFavorite') {
-      h?.eatFavorite();
       triggerLegacy('eat');
       setSelectedFood(null);
-      setStatusMessage('吃到最爱的胡萝卜啦！星星眼 + 开心原地小蹦！');
+      setStatusMessage('吃胡萝卜啦！左侧双臂连续捧住胡萝卜啃完，星星眼原地起跳！');
     } else {
-      h?.eatNormal();
       triggerLegacy('eat');
       setSelectedFood(null);
-      setStatusMessage('捧起双手啊呜啊呜吃东西，真香呀！');
+      setStatusMessage('双臂顺滑抬起捧在嘴边啊呜啊呜吃东西！');
     }
   }
 
@@ -329,10 +352,10 @@ function RiveRabbitSandbox() {
   }
 
   function handleCaptureSnapshot() {
-    const url = rabbitHandle.current?.snapshot() ?? null;
+    const url = vectorHandle.current?.snapshot() ?? null;
     if (url) {
       setSnapshotUrl(url);
-      setStatusMessage('已截取一帧透明 WebGL2 画面，可直接嵌入纪念照！');
+      setStatusMessage('已截取一帧原生矢量小兔透明 PNG，可直接嵌入纪念照！');
     } else {
       setStatusMessage('请先加载 .riv 后再截取静帧。');
     }
@@ -347,18 +370,21 @@ function RiveRabbitSandbox() {
     showDaisy,
   };
 
+  const hasRightCompare = compareMode !== 'off';
+
   return (
     <main className="rive-sandbox">
       <header className="sandbox-header">
-        <p className="eyebrow">卡布的森林野餐 · Rive 位图网格垂直切片（feat/rive-rabbit-slice）</p>
-        <h1>毛绒小兔：Rive WebGL2 实时骨骼 + 状态机沙盒</h1>
+        <p className="eyebrow">卡布的森林野餐 · Rive 原生软布艺绘本风方案 A 对比沙盒</p>
+        <h1>软萌布艺原生矢量 vs 位图毛绒 Rive 实时对比</h1>
         <p className="subtitle">
-          移动鼠标看伪 2.5D 转头与眼神追踪；点头部摸头压耳、点肚子弹性回弹、选胡萝卜触发星星眼惊喜。
+          左侧为 100% Rive 原生矢量（内羽化棉感 + 虚线针脚 + 连续 2 节骨手臂，仅 30
+          KB），右侧可同步对比位图版或原版 4 帧切图。
         </p>
       </header>
 
       <div
-        className={`stage-shell ${showCompare ? 'with-compare' : ''} ${isRaining ? 'raining' : ''}`}
+        className={`stage-shell ${hasRightCompare ? 'with-compare' : ''} ${isRaining ? 'raining' : ''}`}
         onPointerMove={handleStagePointerMove}
         onPointerLeave={handleStagePointerLeave}
         onDragOver={(e) => e.preventDefault()}
@@ -371,35 +397,29 @@ function RiveRabbitSandbox() {
         <BlanketArt className="stage-blanket" />
         {isRaining && <div className="rain-layer" aria-hidden="true" />}
 
-        {rivBuffer ? (
+        {vectorBuf ? (
           <div className="actor-slot">
             <RabbitRiveCanvas
-              key={rivSourceLabel}
-              buffer={rivBuffer}
+              key={vectorLabel}
+              buffer={vectorBuf}
               controls={controls}
+              label="原生软布艺矢量小兔"
               onReady={(h) => {
-                rabbitHandle.current = h;
+                vectorHandle.current = h;
               }}
               onTapRegion={handleTapRegion}
             />
-            <span className="slot-tag">Rive WebGL2（3 节耳骨网格 + Joystick + AnimalVM）</span>
+            <span className="slot-tag">✨ {vectorLabel}</span>
           </div>
         ) : (
           <div className="missing-riv-card">
-            <h2>还差最后一步：生成 build/rabbit.riv</h2>
-            <p>
-              RML 工程已在 <code>art/rive/rabbit/scene.rml</code> 编好并验证通过（0 错误，约 104
-              KB）。因为 Rive CLI 写入 <code>.riv</code> 需要先登录账号，请在终端执行：
-            </p>
-            <pre>{`rive login\nnpm run rive:rabbit`}</pre>
-            <p>
-              也可以先直接运行 <code>npm run rive:preview</code> 弹出原生实时预览窗，或把手动导出的{' '}
-              <code>.riv</code> 文件拖进此区域。
-            </p>
+            <h2>未检测到 rabbit-vector.riv</h2>
+            <p>请在终端运行以下命令构建本地文件：</p>
+            <pre>{`npm run rive:rabbit-vector`}</pre>
             {loadError && <p style={{ color: '#b44237', fontWeight: 600 }}>{loadError}</p>}
             <div className="upload-row">
-              <button type="button" className="btn" onClick={() => void loadDefaultRiv()}>
-                重新检测 build/rabbit.riv
+              <button type="button" className="btn" onClick={() => void loadRivs()}>
+                重新检测
               </button>
               <label className="btn btn-soft">
                 选择本地 .riv 文件
@@ -414,7 +434,23 @@ function RiveRabbitSandbox() {
           </div>
         )}
 
-        {showCompare && (
+        {compareMode === 'raster-rive' && rasterBuf && (
+          <div className="actor-slot">
+            <RabbitRiveCanvas
+              key={rasterLabel}
+              buffer={rasterBuf}
+              controls={controls}
+              label="位图毛绒 Rive 小兔"
+              onReady={(h) => {
+                rasterHandle.current = h;
+              }}
+              onTapRegion={handleTapRegion}
+            />
+            <span className="slot-tag">{rasterLabel}</span>
+          </div>
+        )}
+
+        {compareMode === 'legacy-sprite' && (
           <div className="compare-slot">
             <AnimalArt key={legacyPlay?.count ?? 0} animal="rabbit" gesture={legacyPlay?.gesture} />
             <span className="slot-tag">原版 4 帧切图对照</span>
@@ -425,7 +461,7 @@ function RiveRabbitSandbox() {
       <div className="status-bar" role="status">
         <span>{statusMessage}</span>
         <span className="telemetry">
-          {rivSourceLabel} | look=({look.x.toFixed(2)}, {look.y.toFixed(2)})
+          {vectorLabel} | look=({look.x.toFixed(2)}, {look.y.toFixed(2)})
         </span>
       </div>
 
@@ -445,7 +481,7 @@ function RiveRabbitSandbox() {
                     setSelectedFood(next);
                     if (next === 'carrot') {
                       targetLook.current = { x: 0, y: 0.75 };
-                      setStatusMessage('拿起胡萝卜啦！小兔耳朵激动地抖起来了，快点点小兔喂给它！');
+                      setStatusMessage('拿起胡萝卜啦！小兔耳朵激动地抖起来了，点点小兔喂给它！');
                     } else if (next) {
                       targetLook.current = { x: 0, y: 0.7 };
                       setStatusMessage(`拿起了${item.label}，点点小兔喂给它吃吧！`);
@@ -464,19 +500,19 @@ function RiveRabbitSandbox() {
         </section>
 
         <section className="panel">
-          <h2>2. 直接触发角色动作（同步对比左侧 Rive 与右侧原版）</h2>
+          <h2>2. 同步触发动作（重点对比「挥挥手」与「吃胡萝卜」）</h2>
           <div className="button-row">
-            <button type="button" className="btn" onClick={() => fireAction('patHead')}>
-              摸摸头（双耳弯曲）
-            </button>
-            <button type="button" className="btn" onClick={() => fireAction('pokeBelly')}>
-              戳肚子（棉花回弹）
-            </button>
             <button type="button" className="btn" onClick={() => fireAction('wave')}>
-              挥挥手（肉垫爪）
+              挥挥手（连续抬臂）
             </button>
             <button type="button" className="btn" onClick={() => fireAction('eatFavorite')}>
-              吃胡萝卜（星星眼跳）
+              吃胡萝卜（双臂捧啃）
+            </button>
+            <button type="button" className="btn" onClick={() => fireAction('patHead')}>
+              摸摸头（弯耳）
+            </button>
+            <button type="button" className="btn" onClick={() => fireAction('pokeBelly')}>
+              戳肚子（回弹）
             </button>
             <button type="button" className="btn btn-soft" onClick={() => fireAction('eatNormal')}>
               吃普通食物
@@ -485,31 +521,45 @@ function RiveRabbitSandbox() {
         </section>
 
         <section className="panel">
-          <h2>3. 状态开关 & 纪念照截帧验证</h2>
+          <h2>3. 对比模式 & 状态开关</h2>
           <div className="button-row">
+            <button
+              type="button"
+              className={`btn btn-soft ${compareMode === 'raster-rive' ? 'active' : ''}`}
+              onClick={() => setCompareMode('raster-rive')}
+            >
+              对比位图 Rive
+            </button>
+            <button
+              type="button"
+              className={`btn btn-soft ${compareMode === 'legacy-sprite' ? 'active' : ''}`}
+              onClick={() => setCompareMode('legacy-sprite')}
+            >
+              对比原版 4 帧
+            </button>
+            <button
+              type="button"
+              className={`btn btn-soft ${compareMode === 'off' ? 'active' : ''}`}
+              onClick={() => setCompareMode('off')}
+            >
+              单只预览
+            </button>
             <button
               type="button"
               className={`btn btn-soft ${showDaisy ? 'active' : ''}`}
               onClick={() => setShowDaisy((v) => !v)}
             >
-              🌼 戴小雏菊：{showDaisy ? '开' : '关'}
+              🌼 雏菊：{showDaisy ? '开' : '关'}
             </button>
             <button
               type="button"
               className={`btn btn-soft ${isRaining ? 'active' : ''}`}
               onClick={() => setIsRaining((v) => !v)}
             >
-              🌧️ 下雨情绪：{isRaining ? '雨天' : '晴天'}
-            </button>
-            <button
-              type="button"
-              className={`btn btn-soft ${showCompare ? 'active' : ''}`}
-              onClick={() => setShowCompare((v) => !v)}
-            >
-              👀 对照原版切图：{showCompare ? '开' : '关'}
+              🌧️ {isRaining ? '雨天' : '晴天'}
             </button>
             <button type="button" className="btn btn-soft" onClick={handleCaptureSnapshot}>
-              📷 截透明 PNG 帧
+              📷 截透明 PNG
             </button>
           </div>
 
@@ -517,7 +567,7 @@ function RiveRabbitSandbox() {
             <div className="snapshot-preview">
               <img src={snapshotUrl} alt="Rive WebGL2 截取帧" />
               <div>
-                <strong>WebGL2 透明静帧导出成功</strong>
+                <strong>原生矢量透明静帧导出成功</strong>
                 <p style={{ margin: '4px 0 0', fontSize: 13 }}>
                   可直接内嵌至 <code>MemoryCard.tsx</code> 生成纪念照。
                 </p>

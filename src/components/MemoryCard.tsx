@@ -12,8 +12,18 @@ import { ANIMALS } from '../game/model';
 import { WeatherArt } from './PlushArt';
 import { ServingArt } from './ServingArt';
 
+import type { Portraits } from './AnimalPuppet';
+
 /** Shared composition; exportMemory embeds the raster artwork before PNG export. */
-export function MemoryCard({ state, date }: { state: PicnicState; date: string }) {
+export function MemoryCard({
+  state,
+  date,
+  portraits = {},
+}: {
+  state: PicnicState;
+  date: string;
+  portraits?: Portraits;
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -43,17 +53,31 @@ export function MemoryCard({ state, date }: { state: PicnicState; date: string }
           </>
         )}
         <BlanketArt color={state.blanket} x={280} y={300} width={650} height={190} />
-        {ANIMALS.map((animal, i) => (
-          <AnimalArt
-            key={animal}
-            animal={animal}
-            happy
-            x={365 + i * 158}
-            y={170}
-            width={155}
-            height={224}
-          />
-        ))}
+        {ANIMALS.map((animal, i) =>
+          portraits[animal] ? (
+            <svg
+              key={animal}
+              x={365 + i * 158}
+              y={170}
+              width={155}
+              height={224}
+              viewBox="0 0 160 200"
+              overflow={animal === 'squirrel' ? 'visible' : undefined}
+            >
+              <image href={portraits[animal]} x={-40} y={-24} width={240} height={240} />
+            </svg>
+          ) : (
+            <AnimalArt
+              key={animal}
+              animal={animal}
+              happy
+              x={365 + i * 158}
+              y={170}
+              width={155}
+              height={224}
+            />
+          ),
+        )}
         {ANIMALS.map((animal, i) => (
           <g key={animal} data-memory-plate={animal}>
             <ServingArt

@@ -309,25 +309,12 @@ try {
     const before = await button.boundingBox();
     await button.focus();
     await touch.keyboard.press('Enter');
-    const sprite = button.locator('svg[data-gesture="greet"]');
-    await sprite.waitFor();
-    await touch.waitForFunction(
-      (animal) =>
-        document.querySelector(`.animal-${animal} [data-pose]`)?.getAttribute('data-pose') === '1',
-      animal,
-    );
-    await button.screenshot({ path: join(output, `gesture-${animal}-wave.png`) });
-    await touch.waitForFunction(
-      (animal) =>
-        document.querySelector(`.animal-${animal} [data-pose]`)?.getAttribute('data-pose') === '2',
-      animal,
-    );
-    await button.screenshot({ path: join(output, `gesture-${animal}-reply.png`) });
-    await touch.waitForFunction(
-      (animal) =>
-        document.querySelector(`.animal-${animal} [data-pose]`)?.getAttribute('data-pose') === '0',
-      animal,
-    );
+    const canvas = button.locator('.puppet-canvas[data-ready="true"] canvas');
+    await canvas.waitFor();
+    const waving = await canvas.screenshot();
+    await touch.waitForTimeout(240);
+    const reply = await canvas.screenshot();
+    assert.ok(!waving.equals(reply), 'A live puppet changes pose after the keyboard greeting');
     const after = await button.boundingBox();
     assert.ok(
       Math.abs(before.x - after.x) < 1 && Math.abs(before.y - after.y) < 1,

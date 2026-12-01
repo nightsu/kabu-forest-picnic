@@ -1,7 +1,7 @@
-import { motion } from 'motion/react';
-import { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Animal, Discovery, PicnicAction, PicnicState } from '../game/model';
-import { ANIMALS } from '../game/model';
+import { ANIMALS, favorites } from '../game/model';
 import { animalNames, discoveryNames, foodNames } from '../game/content';
 import { AnimalArt, BasketArt, BlanketArt, Icon } from './Illustrations';
 import { Landscape } from './Landscape';
@@ -10,7 +10,13 @@ import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
 
+import type { Puppets } from './AnimalPuppet';
+
+const AnimalPuppet = lazy(() => import('./AnimalPuppet'));
+
 interface Props {
+  puppets: Puppets;
+  daisy?: boolean;
   state: PicnicState;
   message: string;
   onAction: (action: PicnicAction) => void;
@@ -25,9 +31,36 @@ const discoveries: { item: Discovery; label: string; aria: string }[] = [
   { item: 'acorn', label: '敲敲树洞', aria: '敲敲树洞' },
 ];
 
-export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, onReplay }: Props) {
+export function PicnicScene({
+  puppets,
+  daisy = false,
+  state,
+  message,
+  onAction,
+  onAnimal,
+  onDiscover,
+  onReplay,
+}: Props) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced || state.phase === 1) return;
+    function track(event: PointerEvent) {
+      for (const puppet of Object.values(puppets)) puppet.look(event.clientX, event.clientY);
+    }
+    function reset() {
+      for (const puppet of Object.values(puppets)) puppet.look(null, null);
+    }
+    window.addEventListener('pointermove', track, { passive: true });
+    window.addEventListener('pointerdown', track, { passive: true });
+    document.addEventListener('pointerleave', reset);
+    return () => {
+      window.removeEventListener('pointermove', track);
+      window.removeEventListener('pointerdown', track);
+      document.removeEventListener('pointerleave', reset);
+    };
+  }, [puppets, reduced, state.phase]);
   function play(friend: Animal | Discovery) {
     setPlays((previous) => ({ ...previous, [friend]: (previous[friend] ?? 0) + 1 }));
   }
@@ -83,7 +116,23 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
                 type="button"
                 className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''}`}
                 aria-label={animalNames[animal]}
-                onClick={() => {
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  const y = (event.clientY - rect.top) / rect.height;
+                  const x = (event.clientX - rect.left) / rect.width;
+                  const action =
+                    state.phase === 2 && state.selected
+                      ? state.selected === favorites[animal]
+                        ? 'onEatFavorite'
+                        : 'onEatNormal'
+                      : !event.detail
+                        ? 'onWave'
+                        : y < 0.66
+                          ? 'onPatHead'
+                          : x < 0.28 || x > 0.72
+                            ? 'onWave'
+                            : 'onPokeBelly';
+                  puppets[animal]?.play(action);
                   setLastAction((previous) => ({
                     ...previous,
                     [animal]: state.phase === 2 && state.selected ? 'eat' : 'greet',
@@ -92,13 +141,13 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
                   onAnimal(animal);
                 }}
                 whileHover={{ y: -5 }}
-                whileTap={{ scale: 0.92 }}
+                whileTap={reduced ? { scale: 0.92 } : undefined}
               >
-                <motion.div
-                  key={`${servings.length}-${plays[animal] ?? 0}`}
-                  className={plays[animal] ? 'animal-playing' : ''}
+                <div
+                  className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}
                 >
                   <AnimalArt
+                    key={plays[animal] ?? 0}
                     animal={animal}
                     happy={state.phase === 3}
                     gesture={
@@ -109,7 +158,18 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
                           : undefined
                     }
                   />
-                </motion.div>
+                  {!reduced && (
+                    <Suspense fallback={null}>
+                      <AnimalPuppet
+                        animal={animal}
+                        selected={state.selected}
+                        rain={state.weather === 'rain'}
+                        daisy={daisy}
+                        puppets={puppets}
+                      />
+                    </Suspense>
+                  )}
+                </div>
                 <span className="sr-only">
                   {animalNames[animal]}
                   {servings.length > 0 && <span className="tiny-heart">♥</span>}
@@ -184,6 +244,7 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
                   play(item);
                   if (item === 'acorn') {
                     play('squirrel');
+                    puppets.squirrel?.play('onEatFavorite');
                     onAction({ type: 'GIVE_ACORN' });
                   } else onDiscover(item);
                 }}

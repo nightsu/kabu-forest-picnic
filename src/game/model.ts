@@ -1,5 +1,6 @@
 export const FOODS = ['apple', 'banana', 'bread', 'strawberry', 'carrot', 'water'] as const;
 export const ANIMALS = ['rabbit', 'bear', 'squirrel'] as const;
+export const favorites = { rabbit: 'carrot', bear: 'strawberry', squirrel: 'acorn' } as const;
 export const DISCOVERIES = ['butterfly', 'frog', 'acorn'] as const;
 export type Food = (typeof FOODS)[number];
 export type Animal = (typeof ANIMALS)[number];

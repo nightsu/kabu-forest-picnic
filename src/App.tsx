@@ -12,8 +12,13 @@ import { MemoryCard } from './components/MemoryCard';
 import { Icon, Sprout } from './components/Illustrations';
 import { JourneyArt } from './components/JourneyArt';
 
+import { ANIMALS } from './game/model';
+import type { Puppets, Portraits } from './components/AnimalPuppet';
+
 export default function App() {
   const { state, dispatch } = usePicnic();
+  const puppets = useRef<Puppets>({});
+  const [portraits, setPortraits] = useState<Portraits>({});
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
@@ -96,6 +101,14 @@ export default function App() {
   }
 
   function move(type: 'NEXT' | 'BACK' | 'RESET') {
+    if (type === 'NEXT' && state.phase === 2) {
+      const photos: Portraits = {};
+      for (const animal of ANIMALS) {
+        const portrait = puppets.current[animal]?.snapshot();
+        if (portrait) photos[animal] = portrait;
+      }
+      setPortraits(photos);
+    }
     dispatch({ type });
     setFeedback('');
     audio.chime();
@@ -112,7 +125,7 @@ export default function App() {
     setSaving(true);
     try {
       const { exportMemory } = await import('./lib/exportMemory');
-      await exportMemory(state, date);
+      await exportMemory(state, date, portraits);
       say('纪念照准备好啦！可以在下载的图片里找到它。');
     } catch (error) {
       say(error instanceof Error ? error.message : '纪念照暂时没有保存成功，请再试一次。');
@@ -176,7 +189,7 @@ export default function App() {
               <section className="memory-section" aria-label="野餐纪念照">
                 <div className="memory-picture">
                   <span className="paper-tape" />
-                  <MemoryCard state={state} date={date} />
+                  <MemoryCard portraits={portraits} state={state} date={date} />
                 </div>
                 <div className="memory-copy">
                   <button
@@ -197,6 +210,7 @@ export default function App() {
               </section>
             ) : (
               <PicnicScene
+                puppets={puppets.current}
                 state={state}
                 message={message}
                 onAction={act}

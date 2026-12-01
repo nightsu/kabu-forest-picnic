@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { PicnicState } from '../game/model';
+import type { Portraits } from '../components/AnimalPuppet';
 import { MemoryCard } from '../components/MemoryCard';
 
 async function embedArtwork(markup: string): Promise<string> {
@@ -9,7 +10,9 @@ async function embedArtwork(markup: string): Promise<string> {
   const defs = document.createElementNS(ns, 'defs');
   svg.prepend(defs);
   const images = [...svg.querySelectorAll('image')];
-  const sources = [...new Set(images.map((image) => image.getAttribute('href')!))];
+  const sources = [...new Set(images.map((image) => image.getAttribute('href')!))].filter(
+    (url) => !url.startsWith('data:'),
+  );
   // SVG-as-image cannot fetch external assets. Embed each atlas once, then reuse it.
   await Promise.all(
     sources.map(async (source, index) => {
@@ -39,8 +42,14 @@ async function embedArtwork(markup: string): Promise<string> {
   return new XMLSerializer().serializeToString(svg);
 }
 
-export async function exportMemory(state: PicnicState, date: string): Promise<void> {
-  const svg = await embedArtwork(renderToStaticMarkup(<MemoryCard state={state} date={date} />));
+export async function exportMemory(
+  state: PicnicState,
+  date: string,
+  portraits: Portraits = {},
+): Promise<void> {
+  const svg = await embedArtwork(
+    renderToStaticMarkup(<MemoryCard portraits={portraits} state={state} date={date} />),
+  );
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const image = new Image();
