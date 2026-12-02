@@ -16,6 +16,7 @@ body {
 }
 .picnic-scene {
   container-type: size;
+  overflow: clip;
   --flight-width: min(250px, 44cqw);
   --flight-rise: min(140px, 28cqh);
   --jump-height: min(130px, 30cqh);

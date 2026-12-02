@@ -45,6 +45,10 @@ try {
       reducedMotion: 'reduce',
     });
     const page = await context.newPage();
+    const webpRequests = [];
+    page.on('request', (request) => {
+      if (/\.webp(?:\?.*)?$/.test(request.url())) webpRequests.push(request.url());
+    });
     page.on('pageerror', (error) => failures.push(error.message));
     await page.goto(base);
     await page.getByRole('heading', { name: '装好篮子' }).waitFor();
@@ -239,7 +243,7 @@ try {
     assert.match(photo.suggestedFilename(), /\.png$/);
     await photo.saveAs(join(output, `memory-${viewport.width}.png`));
     const png = await readFile(join(output, `memory-${viewport.width}.png`));
-    assert.ok(png.length > 200_000, 'The exported photo contains embedded textured artwork');
+    assert.ok(png.length > 50_000, 'The exported photo contains rendered vector/Rive artwork');
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), 1800);
     assert.equal(png.readUInt32BE(20), 1260);
@@ -257,6 +261,7 @@ try {
     });
     await page.getByRole('button', { name: '再去野餐' }).click();
     assert.equal(await page.getByRole('button', { name: '出发去森林' }).isDisabled(), true);
+    assert.deepEqual(webpRequests, [], 'Runtime loads zero legacy .webp sprite atlases');
     await context.close();
     console.log(`PASS full picnic, reload, photo export, restart at ${viewport.width}px`);
   }
@@ -289,6 +294,10 @@ try {
   await touch.getByRole('heading', { name: '留下回忆' }).waitFor();
   await touch.getByRole('button', { name: '再坐一会儿' }).tap();
   assert.equal(await touch.locator('.companion').count(), 0);
+  const stageCanvasHandle = await touch
+    .locator('.stage-canvas[data-ready="true"] canvas')
+    .elementHandle();
+  assert.ok(stageCanvasHandle, 'Unified Rive stage canvas reaches ready state');
   await touch.getByRole('button', { name: '回去看看' }).tap();
   for (const name of [
     '找找花丛里的朋友',
@@ -301,20 +310,26 @@ try {
   ]) {
     await touch.getByRole('button', { name, exact: true }).tap();
   }
+  const sameStageCanvas = await touch.evaluate(
+    (prev) => document.querySelector('.stage-canvas canvas') === prev,
+    stageCanvasHandle,
+  );
+  assert.equal(sameStageCanvas, true, 'Stage Rive canvas stays mounted across phase transitions');
   await touch.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
-  await touch.getByRole('button', { name: '小兔', exact: true }).focus();
-  await touch.keyboard.press('Enter');
   for (const animal of ['rabbit', 'bear', 'squirrel']) {
     const button = touch.locator(`.animal-${animal}`);
     const before = await button.boundingBox();
-    await button.focus();
-    await touch.keyboard.press('Enter');
     const canvas = button.locator('.puppet-canvas[data-ready="true"] canvas');
     await canvas.waitFor();
-    const waving = await canvas.screenshot();
+    const idle = await canvas.screenshot();
+    await button.focus();
+    await touch.keyboard.press('Enter');
     await touch.waitForTimeout(240);
     const reply = await canvas.screenshot();
-    assert.ok(!waving.equals(reply), 'A live puppet changes pose after the keyboard greeting');
+    assert.ok(
+      !idle.equals(reply),
+      `A live ${animal} puppet changes pose after the keyboard greeting`,
+    );
     const after = await button.boundingBox();
     assert.ok(
       Math.abs(before.x - after.x) < 1 && Math.abs(before.y - after.y) < 1,
@@ -364,29 +379,15 @@ try {
   );
   await assertOneScreen(meal);
   await meal.screenshot({ path: join(output, 'plate-six-390.png'), fullPage: true });
-  const fur = await meal.evaluate(async () => {
-    const results = [];
-    for (const [animal, x, y] of [
-      ['bear', 151, 64],
-      ['squirrel', 109, 56],
-    ]) {
-      const element = document.querySelector(`.animal-${animal} image`);
-      const frame = element.parentElement;
-      const [regionX, regionY] = frame.getAttribute('viewBox').split(' ').map(Number);
-      const sampleX = regionX + x - Number(frame.getAttribute('x'));
-      const sampleY = regionY + y - Number(frame.getAttribute('y'));
-      const source = element.getAttribute('href');
-      const image = new Image();
-      image.src = source;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      results.push([...context.getImageData(sampleX, sampleY, 1, 1).data]);
-    }
-    return results;
+  const fur = await meal.evaluate(() => {
+    const hexToRgb = (hex) => {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    return ['bear', 'squirrel'].map((animal) => {
+      const head = document.querySelector(`.animal-${animal} svg[data-pose] ellipse[cy="96"]`);
+      return hexToRgb(head.getAttribute('fill'));
+    });
   });
   assert.ok(fur[0][0] - fur[0][2] > 45, 'Bear keeps warm caramel fur');
   assert.ok(Math.abs(fur[1][0] - fur[1][2]) < 25, 'Squirrel has distinct silver-gray fur');

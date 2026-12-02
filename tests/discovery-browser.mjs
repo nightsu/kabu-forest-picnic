@@ -241,7 +241,7 @@ try {
   const offlineArt = await fallback.newPage();
   const fallbackErrors = [];
   offlineArt.on('pageerror', (error) => fallbackErrors.push(error.message));
-  await offlineArt.route(/\/motion(?:-[\w-]+)?\.webp(?:\?.*)?$/, (route) => route.abort());
+  await offlineArt.route(/\.webp(?:\?.*)?$/, (route) => route.abort());
   await offlineArt.goto(base);
   await offlineArt.getByRole('button', { name: '装入苹果', exact: true }).click();
   await offlineArt.getByRole('button', { name: '出发去森林', exact: true }).click();
@@ -249,13 +249,13 @@ try {
   await offlineArt.locator('.discovery-butterfly .friend-playing').waitFor();
   assert.equal(
     await offlineArt.locator('[data-butterfly-part]').count(),
-    0,
-    'Failed detailed art falls back to the original intact butterfly',
+    3,
+    'Inline vector butterfly works offline without any external webp atlas',
   );
   await offlineArt.getByRole('button', { name: '看看池塘里的朋友', exact: true }).click();
   await offlineArt.locator('.discovery-frog .friend-playing').waitFor();
-  assert.equal(await offlineArt.locator('.frog-poses').count(), 0);
-  assert.deepEqual(fallbackErrors, [], 'Missing optional motion art never breaks the game');
+  assert.equal(await offlineArt.locator('.frog-poses').count(), 1);
+  assert.deepEqual(fallbackErrors, [], 'Offline vector discovery art never breaks the game');
   await fallback.close();
   console.log('PASS replayable exploration, picnic companions, gift placement, and reduced motion');
 } finally {

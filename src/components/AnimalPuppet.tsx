@@ -34,23 +34,25 @@ function AnimalPuppetCanvas({
   paused: boolean;
   puppets: Puppets;
 }) {
+  const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const { rive, canvas, RiveComponent } = useRive(
     {
       buffer,
       artboard: animal[0]!.toUpperCase() + animal.slice(1),
-      stateMachines: 'MainSM',
-      autoplay: !paused,
+      stateMachine: 'MainSM',
+      autoplay: true,
       autoBind: true,
+      onLoad: () => setLoaded(true),
       onLoadError: () => setFailed(true),
     },
     { useOffscreenRenderer: true },
   );
-  const vm = rive?.viewModelInstance;
+  const vm = loaded ? rive?.viewModelInstance : undefined;
 
   useEffect(() => {
-    if (!rive || !vm || failed) return;
+    if (!loaded || !rive || !vm || failed) return;
     let active = true;
     void waitForFirstRiveFrame(rive).then(() => {
       if (active) setReady(true);
@@ -58,13 +60,22 @@ function AnimalPuppetCanvas({
     return () => {
       active = false;
     };
-  }, [rive, vm, failed]);
+  }, [loaded, rive, vm, failed]);
 
   useEffect(() => {
-    if (!rive || failed) return;
-    if (paused) rive.pause();
-    else rive.play();
-  }, [rive, paused, failed]);
+    if (!loaded || !rive || failed) return;
+    if (paused) {
+      rive.pause();
+      return;
+    }
+    rive.resizeDrawingSurfaceToCanvas();
+    rive.play('MainSM');
+    const frame = window.requestAnimationFrame(() => {
+      rive.resizeDrawingSurfaceToCanvas();
+      rive.play('MainSM');
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loaded, rive, paused, failed]);
 
   useEffect(() => {
     if (!vm || !canvas || failed) return;
@@ -99,7 +110,14 @@ function AnimalPuppetCanvas({
     };
 
     puppets[animal] = {
-      play: (action) => vm.trigger(action)?.trigger(),
+      play: (action) => {
+        if (rive && !rive.isPlaying) {
+          rive.resizeDrawingSurfaceToCanvas();
+          rive.play();
+        }
+        vm.trigger(action)?.trigger();
+        rive?.drawFrame();
+      },
       look: (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
         const clamp = (value: number) => Math.max(-1, Math.min(1, value));

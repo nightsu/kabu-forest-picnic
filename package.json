@@ -26,11 +26,7 @@
     "rive:rabbit": "rive art/rive/rabbit --publish",
     "rive:rabbit-vector": "rive art/rive/rabbit-vector --publish",
     "rive:rabbit-vector:preview": "rive art/rive/rabbit-vector",
-    "rive:push": "rive push art/rive/rabbit",
-    "predev": "npm run art:build",
-    "prebuild": "npm run art:build",
-    "precheck": "npm run art:build",
-    "pretest": "npm run art:build"
+    "rive:push": "rive push art/rive/rabbit"
   },
   "dependencies": {
     "@rive-app/react-webgl2": "^4.41.0",

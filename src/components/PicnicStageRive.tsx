@@ -126,28 +126,30 @@ function PicnicStageCanvas({
   puppets: Puppets;
   controllerRef: RefObject<StageController | null>;
 }) {
+  const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const { rive, canvas, RiveComponent } = useRive(
     {
       buffer,
       artboard: 'PicnicStage',
-      stateMachines: 'StageSM',
-      autoplay: !reducedMotion && !paused,
+      stateMachine: 'StageSM',
+      autoplay: !reducedMotion,
       autoBind: true,
       layout: new Layout({
         fit: Fit.Cover,
         alignment: Alignment.Center,
       }),
+      onLoad: () => setLoaded(true),
       onLoadError: () => setFailed(true),
     },
     { useOffscreenRenderer: true },
   );
 
-  const vm = rive?.viewModelInstance;
+  const vm = loaded ? rive?.viewModelInstance : undefined;
 
   useEffect(() => {
-    if (!rive || !vm || failed) return;
+    if (!loaded || !rive || !vm || failed) return;
     let active = true;
     void waitForFirstRiveFrame(rive).then(() => {
       if (active) setReady(true);
@@ -155,7 +157,7 @@ function PicnicStageCanvas({
     return () => {
       active = false;
     };
-  }, [rive, vm, failed]);
+  }, [loaded, rive, vm, failed]);
 
   useEffect(() => {
     if (!vm || failed) return;
@@ -189,14 +191,20 @@ function PicnicStageCanvas({
   }, [vm, rive, state, daisy, failed, reducedMotion]);
 
   useEffect(() => {
-    if (!rive || failed) return;
+    if (!loaded || !rive || failed) return;
     if (paused || reducedMotion) {
       rive.pause();
       rive.drawFrame();
-    } else {
-      rive.play();
+      return;
     }
-  }, [rive, paused, reducedMotion, failed]);
+    rive.resizeDrawingSurfaceToCanvas();
+    rive.play();
+    const frame = window.requestAnimationFrame(() => {
+      rive.resizeDrawingSurfaceToCanvas();
+      if (!rive.isPlaying) rive.play();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loaded, rive, paused, reducedMotion, failed]);
 
   useImperativeHandle(
     controllerRef,
