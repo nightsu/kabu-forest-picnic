@@ -32,9 +32,21 @@
       "speed": 0.95,
       "pitch": 0,
       "emotion": "happy"
+    },
+    "butterfly": {
+      "voice_id": "tianxin_xiaoling",
+      "speed": 1.05,
+      "pitch": 2,
+      "emotion": "happy"
+    },
+    "frog": {
+      "voice_id": "cute_boy",
+      "speed": 1.02,
+      "pitch": -1,
+      "emotion": "happy"
     }
   },
   "format": "MP3 mono 44100 Hz 128 kbps, normalized to -19 LUFS",
-  "generatedAt": "2026-12-02T11:36:31.415Z",
+  "generatedAt": "2026-12-02T11:47:44.633Z",
   "documentation": "https://platform.minimax.cn/docs/api-reference/speech-t2a-http"
 }
