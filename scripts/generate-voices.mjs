@@ -84,12 +84,17 @@ if (process.argv.includes('--list-voices')) {
 
 const only = parseCsvArg('--only=');
 const roles = parseCsvArg('--roles=');
+const fromId = process.argv.find((arg) => arg.startsWith('--from='))?.slice(7) || null;
 const force = process.argv.includes('--force');
+const delayMs = Number(process.env.MINIMAX_DELAY_MS ?? 3500);
 
 if (only?.some((id) => !lines.some((line) => line.id === id))) throw new Error('Unknown voice id');
 if (roles?.some((role) => !ROLE_PROFILES[role])) throw new Error('Unknown role');
+if (fromId && !lines.some((line) => line.id === fromId))
+  throw new Error(`Unknown --from id: ${fromId}`);
 
-const selected = lines.filter((line) => {
+const fromIndex = fromId ? lines.findIndex((line) => line.id === fromId) : 0;
+const selected = lines.slice(fromIndex).filter((line) => {
   if (only && !only.includes(line.id)) return false;
   if (roles && !roles.includes(line.role || 'narrator')) return false;
   return true;
@@ -169,7 +174,8 @@ async function synthesizeWithRetry(line, profile) {
     subtitle_enable: false,
   });
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  const retryBackoffMs = [3000, 6000, 10000, 15000, 20000];
+  for (let attempt = 1; attempt <= retryBackoffMs.length + 1; attempt++) {
     let response;
     let result;
     try {
@@ -184,11 +190,11 @@ async function synthesizeWithRetry(line, profile) {
       });
       result = await response.json();
     } catch (error) {
-      if (attempt < 3) {
-        const waitMs = attempt * 1500;
+      if (attempt <= retryBackoffMs.length) {
+        const waitMs = retryBackoffMs[attempt - 1];
         const reason = error?.cause?.code || error?.message || 'network error';
         console.warn(
-          `  [${line.id}] 网络连接超时/中断 (${reason})，${waitMs}ms 后重试 (${attempt}/2)...`,
+          `  [${line.id}] 网络连接超时/中断 (${reason})，${waitMs}ms 后重试 (${attempt}/${retryBackoffMs.length})...`,
         );
         await new Promise((resolve) => setTimeout(resolve, waitMs));
         continue;
@@ -200,10 +206,10 @@ async function synthesizeWithRetry(line, profile) {
       return Buffer.from(result.data.audio, 'hex');
     }
     const retriable = response.status === 429 || response.status >= 500 || statusCode === 1002;
-    if (retriable && attempt < 3) {
-      const waitMs = attempt * 1500;
+    if (retriable && attempt <= retryBackoffMs.length) {
+      const waitMs = retryBackoffMs[attempt - 1];
       console.warn(
-        `  [${line.id}] 遇到限流/临时错误 (HTTP ${response.status}, code=${statusCode})，${waitMs}ms 后重试 (${attempt}/2)...`,
+        `  [${line.id}] 遇到限流/临时错误 (HTTP ${response.status}, code=${statusCode})，${waitMs}ms 后重试 (${attempt}/${retryBackoffMs.length})...`,
       );
       await new Promise((resolve) => setTimeout(resolve, waitMs));
       continue;
@@ -261,8 +267,8 @@ try {
     console.log(
       `[${i + 1}/${pending.length}] 已保存 ${line.id}.mp3 (${role} -> ${profile.voice_id}, ${[...line.text].length} 字)`,
     );
-    if (i + 1 < pending.length) {
-      await new Promise((resolve) => setTimeout(resolve, 150));
+    if (i + 1 < pending.length && delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
 
