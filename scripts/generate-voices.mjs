@@ -59,7 +59,7 @@ function parseCsvArg(prefix) {
 }
 
 if (process.argv.includes('--list-voices')) {
-  const key = process.env.MINIMAX_API_KEY;
+  const key = (process.env.MINIMAX_API_KEY || '').trim().replace(/^Bearer\s+/i, '');
   if (!key) throw new Error('请先设置环境变量 MINIMAX_API_KEY 再查询音色列表。');
   const response = await fetch(withGroupId('/get_voice'), {
     method: 'POST',
@@ -130,10 +130,11 @@ if (!process.argv.includes('--generate')) {
   process.exit(0);
 }
 
-const key = process.env.MINIMAX_API_KEY;
-if (!key) {
+const rawKey = (process.env.MINIMAX_API_KEY || '').trim().replace(/^Bearer\s+/i, '');
+if (!rawKey) {
   throw new Error('请先在本地环境变量设置 MINIMAX_API_KEY（切勿写入代码或提交到仓库）。');
 }
+const key = rawKey;
 
 const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
 const hasFfmpeg = spawnSync(ffmpeg, ['-version'], { stdio: 'ignore' }).status === 0;
@@ -167,16 +168,31 @@ async function synthesizeWithRetry(line, profile) {
   });
 
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const response = await fetch(withGroupId('/t2a_v2'), {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-      },
-      body: payload,
-      signal: AbortSignal.timeout(60000),
-    });
-    const result = await response.json();
+    let response;
+    let result;
+    try {
+      response = await fetch(withGroupId('/t2a_v2'), {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+        },
+        body: payload,
+        signal: AbortSignal.timeout(60000),
+      });
+      result = await response.json();
+    } catch (error) {
+      if (attempt < 3) {
+        const waitMs = attempt * 1500;
+        const reason = error?.cause?.code || error?.message || 'network error';
+        console.warn(
+          `  [${line.id}] 网络连接超时/中断 (${reason})，${waitMs}ms 后重试 (${attempt}/2)...`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+      throw error;
+    }
     const statusCode = result.base_resp?.status_code;
     if (response.ok && statusCode === 0 && result.data?.audio) {
       return Buffer.from(result.data.audio, 'hex');
