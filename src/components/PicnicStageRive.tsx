@@ -204,19 +204,47 @@ function PicnicStageCanvas({
 
   useEffect(() => {
     if (!loaded || !rive || failed) return;
+    const updateResponsiveLayout = () => {
+      const host = canvas?.parentElement;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const ratio = rect.width / rect.height;
+      rive.layout = new Layout({
+        fit: Fit.Cover,
+        alignment: ratio < 1.5 ? Alignment.BottomCenter : Alignment.Center,
+      });
+      rive.resizeDrawingSurfaceToCanvas();
+      if (paused || reducedMotion) {
+        rive.drawFrame();
+      }
+    };
+    updateResponsiveLayout();
+    const host = canvas?.parentElement;
+    let observer: ResizeObserver | undefined;
+    if (host && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        updateResponsiveLayout();
+      });
+      observer.observe(host);
+    }
     if (paused || reducedMotion) {
       rive.pause();
       rive.drawFrame();
-      return;
+      return () => {
+        observer?.disconnect();
+      };
     }
-    rive.resizeDrawingSurfaceToCanvas();
     rive.play();
     const frame = window.requestAnimationFrame(() => {
-      rive.resizeDrawingSurfaceToCanvas();
+      updateResponsiveLayout();
       if (!rive.isPlaying) rive.play();
     });
-    return () => window.cancelAnimationFrame(frame);
-  }, [loaded, rive, paused, reducedMotion, failed]);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [loaded, rive, canvas, paused, reducedMotion, failed]);
 
   useImperativeHandle(
     controllerRef,
@@ -236,13 +264,37 @@ function PicnicStageCanvas({
       capturePhoto: () => {
         if (!rive || !vm || !canvas || failed) return undefined;
         return captureCenteredStage(vm, rive, () => {
+          const prevLayout = rive.layout;
           try {
+            // Render with Fit.Contain + Center and extract the exact 1200x520 artboard
+            // region so exported photos never stretch or crop regardless of screen ratio.
+            // stopRendering() clears the frameRequestId scheduled by captureCenteredStage's
+            // initial drawFrame() so our layout change flushes synchronously.
+            rive.layout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
+            rive.stopRendering?.();
+            rive.drawFrame();
             const copy = document.createElement('canvas');
             copy.width = 1200;
             copy.height = 520;
             const ctx = copy.getContext('2d');
             if (!ctx) return undefined;
-            ctx.drawImage(canvas, 0, 0, 1200, 520);
+            const cw = canvas.width;
+            const ch = canvas.height;
+            const artRatio = 1200 / 520;
+            let sx = 0;
+            let sy = 0;
+            let sw = cw;
+            let sh = ch;
+            if (cw > 0 && ch > 0) {
+              if (cw / ch <= artRatio) {
+                sh = cw / artRatio;
+                sy = (ch - sh) / 2;
+              } else {
+                sw = ch * artRatio;
+                sx = (cw - sw) / 2;
+              }
+            }
+            ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, 1200, 520);
             // Composite the three centered animal puppets on top of the stage background.
             const slots: Record<Animal, { x: number; y: number; w: number; h: number }> = {
               rabbit: { x: 325, y: 146, w: 235, h: 235 },
@@ -259,6 +311,10 @@ function PicnicStageCanvas({
             return copy.toDataURL('image/png');
           } catch {
             return undefined;
+          } finally {
+            rive.layout = prevLayout;
+            rive.stopRendering?.();
+            rive.drawFrame();
           }
         });
       },

@@ -395,6 +395,50 @@ try {
   console.log(
     'PASS persistent picture plates, six foods for one friend, and distinct character colors',
   );
+  const landscapeContext = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  const landscape = await landscapeContext.newPage();
+  landscape.on('pageerror', (error) => failures.push(error.message));
+  await landscape.goto(base);
+  await landscape.getByRole('heading', { name: '装好篮子' }).waitFor();
+  const landscapeScene = await landscape.locator('.picnic-scene').boundingBox();
+  assert.ok(
+    landscapeScene.width >= 840 && landscapeScene.height >= 388,
+    'Landscape mobile mode renders an immersive full-screen storybook stage',
+  );
+  assert.equal(
+    await landscape.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        document.documentElement.scrollHeight <= innerHeight + 1,
+    ),
+    true,
+    'Landscape mode fits one screen without overflow',
+  );
+  await landscape.getByRole('button', { name: '装入苹果' }).tap();
+  await landscape.getByRole('button', { name: '出发去森林' }).tap();
+  await landscape.getByRole('button', { name: '找找花丛里的朋友' }).tap();
+  await landscape.getByRole('button', { name: '去野餐' }).tap();
+  await landscape.locator('.serving-plate').first().waitFor();
+  const foodDock = await landscape.locator('.food-tray').boundingBox();
+  const landscapeBack = await landscape.getByRole('button', { name: '回去看看' }).boundingBox();
+  const landscapeNext = await landscape.getByRole('button', { name: '拍张纪念照' }).boundingBox();
+  assert.ok(
+    foodDock.x >= landscapeBack.x + landscapeBack.width &&
+      foodDock.x + foodDock.width <= landscapeNext.x,
+    'Floating food dock stays clear of bottom corner navigation buttons in landscape',
+  );
+  await landscape.getByRole('button', { name: '选择苹果' }).tap();
+  await landscape.getByRole('button', { name: '小熊', exact: true }).tap();
+  await landscape.getByRole('button', { name: '拍张纪念照' }).tap();
+  await landscape.getByRole('img', { name: '卡布的野餐纪念照' }).waitFor();
+  await landscape.screenshot({ path: join(output, 'photo-landscape-844.png'), fullPage: true });
+  await landscapeContext.close();
+  console.log('PASS mobile landscape immersive storybook mode at 844x390');
   assert.deepEqual(failures, []);
   console.log('PASS touch companions, keyboard gestures, reduced motion, and optional exploration');
 } finally {
