@@ -8,44 +8,47 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const lines = JSON.parse(await readFile(join(root, 'src/game/voiceLines.json'), 'utf8'));
 
 const model = process.env.MINIMAX_TTS_MODEL || 'speech-2.6-hd';
-// Mainland China default: https://api.minimaxi.com/v1
-// Global / overseas key:  https://api.minimax.io/v1
+// MiniMax 国内版默认地址；若使用海外版 Key 可设 MINIMAX_API_BASE=https://api.minimax.io/v1
 const apiBase = (process.env.MINIMAX_API_BASE || 'https://api.minimaxi.com/v1').replace(/\/$/, '');
+// 若账号为旧版需要 GroupId 的 Key，可额外传 MINIMAX_GROUP_ID
+const groupId = process.env.MINIMAX_GROUP_ID?.trim() || '';
+const withGroupId = (path) =>
+  groupId ? `${apiBase}${path}?GroupId=${encodeURIComponent(groupId)}` : `${apiBase}${path}`;
 
 /**
- * Distinct MiniMax voice profiles per character role.
- * Override any role via env var, e.g. MINIMAX_VOICE_RABBIT=...
- * Run `MINIMAX_API_KEY=... node scripts/generate-voices.mjs --list-voices` to inspect account voices.
+ * MiniMax 国内版（platform.minimaxi.com）内置中文系统音色分角色配置。
+ * 可通过环境变量覆盖任意角色音色，例如 MINIMAX_VOICE_RABBIT=lovely_girl。
+ * 运行 `MINIMAX_API_KEY=... node scripts/generate-voices.mjs --list-voices` 可查看账号下全部可用音色。
  */
 const ROLE_PROFILES = {
   narrator: {
-    voice_id: process.env.MINIMAX_VOICE_NARRATOR || 'Chinese (Mandarin)_Warm_Bestie',
+    voice_id: process.env.MINIMAX_VOICE_NARRATOR || 'female-tianmei',
     speed: 0.94,
     pitch: 0,
     emotion: 'happy',
   },
   rabbit: {
-    voice_id: process.env.MINIMAX_VOICE_RABBIT || 'Chinese (Mandarin)_Soft_Girl',
+    voice_id: process.env.MINIMAX_VOICE_RABBIT || 'lovely_girl',
     speed: 1.0,
-    pitch: 2,
+    pitch: 1,
     emotion: 'happy',
   },
   bear: {
-    voice_id: process.env.MINIMAX_VOICE_BEAR || 'Chinese (Mandarin)_Pure-hearted_Boy',
-    speed: 0.92,
+    voice_id: process.env.MINIMAX_VOICE_BEAR || 'cute_boy',
+    speed: 0.9,
     pitch: -2,
     emotion: 'happy',
   },
   squirrel: {
-    voice_id: process.env.MINIMAX_VOICE_SQUIRREL || 'Chinese (Mandarin)_Crisp_Girl',
+    voice_id: process.env.MINIMAX_VOICE_SQUIRREL || 'female-shaonv',
     speed: 1.06,
-    pitch: 3,
+    pitch: 2,
     emotion: 'happy',
   },
   owl: {
-    voice_id: process.env.MINIMAX_VOICE_OWL || 'Chinese (Mandarin)_Straightforward_Boy',
-    speed: 0.96,
-    pitch: 1,
+    voice_id: process.env.MINIMAX_VOICE_OWL || 'clever_boy',
+    speed: 0.95,
+    pitch: 0,
     emotion: 'happy',
   },
 };
@@ -57,8 +60,8 @@ function parseCsvArg(prefix) {
 
 if (process.argv.includes('--list-voices')) {
   const key = process.env.MINIMAX_API_KEY;
-  if (!key) throw new Error('Set MINIMAX_API_KEY locally to query available MiniMax voices.');
-  const response = await fetch(`${apiBase}/get_voice`, {
+  if (!key) throw new Error('请先设置环境变量 MINIMAX_API_KEY 再查询音色列表。');
+  const response = await fetch(withGroupId('/get_voice'), {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ voice_type: 'system' }),
@@ -67,14 +70,14 @@ if (process.argv.includes('--list-voices')) {
   const result = await response.json();
   if (!response.ok || result.base_resp?.status_code !== 0) {
     throw new Error(
-      `MiniMax get_voice failed: HTTP ${response.status}, ${result.base_resp?.status_msg || 'unknown error'}`,
+      `MiniMax get_voice 失败: HTTP ${response.status}, code=${result.base_resp?.status_code}, msg=${result.base_resp?.status_msg || 'unknown'}`,
     );
   }
   const voices = result.system_voice || [];
   for (const v of voices) {
     console.log(`${v.voice_id}  —  ${v.voice_name || ''} ${(v.description || []).join(' ')}`);
   }
-  console.log(`Total system voices: ${voices.length}`);
+  console.log(`共查询到 ${voices.length} 个系统音色`);
   process.exit(0);
 }
 
@@ -112,77 +115,99 @@ const byRole = pending.reduce((acc, line) => {
 }, {});
 
 console.log(
-  `${pending.length} recordings queued (${characters} characters); provider MiniMax (${apiBase}), model ${model}.`,
+  `待生成 ${pending.length} 条语音（共 ${characters} 字）; 平台 MiniMax 国内版 (${apiBase}), 模型 ${model}`,
 );
-console.log('By role:', byRole);
+console.log('角色分布:', byRole);
+console.log(
+  '音色配置:',
+  Object.fromEntries(Object.entries(ROLE_PROFILES).map(([r, p]) => [r, p.voice_id])),
+);
 
 if (!process.argv.includes('--generate')) {
   console.log(
-    'Dry run only. Add --generate with MINIMAX_API_KEY set to synthesize audio (or --force --roles=rabbit,bear,squirrel,owl to re-voice all characters).',
+    '当前为预览模式（Dry run），未调用接口。全部重录请加上 --generate --force 并传入 MINIMAX_API_KEY。',
   );
   process.exit(0);
 }
 
 const key = process.env.MINIMAX_API_KEY;
 if (!key) {
-  throw new Error('Set MINIMAX_API_KEY locally; never use a VITE_ variable or commit a key.');
+  throw new Error('请先在本地环境变量设置 MINIMAX_API_KEY（切勿写入代码或提交到仓库）。');
 }
 
 const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
 const hasFfmpeg = spawnSync(ffmpeg, ['-version'], { stdio: 'ignore' }).status === 0;
 if (!hasFfmpeg) {
-  console.warn(
-    'Warning: ffmpeg not found; saving MiniMax MP3 directly without LUFS normalization.',
-  );
+  console.warn('提示: 未检测到 ffmpeg，将直接保存 MiniMax 输出的 MP3（不做 -19 LUFS 响度统一）。');
+}
+
+async function synthesizeWithRetry(line, profile) {
+  const payload = JSON.stringify({
+    model,
+    text: line.text,
+    stream: false,
+    language_boost: 'Chinese',
+    output_format: 'hex',
+    voice_setting: {
+      voice_id: profile.voice_id,
+      speed: profile.speed,
+      vol: 1.0,
+      pitch: profile.pitch,
+      emotion: profile.emotion,
+    },
+    audio_setting: {
+      sample_rate: 32000,
+      bitrate: 128000,
+      format: 'mp3',
+      channel: 1,
+    },
+    pronunciation_dict: {
+      tone: ['卡布/ka3 bu4'],
+    },
+  });
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const response = await fetch(withGroupId('/t2a_v2'), {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: payload,
+      signal: AbortSignal.timeout(60000),
+    });
+    const result = await response.json();
+    const statusCode = result.base_resp?.status_code;
+    if (response.ok && statusCode === 0 && result.data?.audio) {
+      return Buffer.from(result.data.audio, 'hex');
+    }
+    const retriable = response.status === 429 || response.status >= 500 || statusCode === 1002;
+    if (retriable && attempt < 3) {
+      const waitMs = attempt * 1500;
+      console.warn(
+        `  [${line.id}] 遇到限流/临时错误 (HTTP ${response.status}, code=${statusCode})，${waitMs}ms 后重试 (${attempt}/2)...`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+    throw new Error(
+      `MiniMax TTS 在 ${line.id} (${line.role || 'narrator'}/${profile.voice_id}) 中断: HTTP ${response.status}, code=${statusCode}, msg=${result.base_resp?.status_msg || 'missing_audio'}`,
+    );
+  }
+  throw new Error(`MiniMax TTS 在 ${line.id} 重试失败`);
 }
 
 await mkdir(join(root, 'src/assets/audio'), { recursive: true });
 const temporary = await mkdtemp(join(tmpdir(), 'kabu-voice-'));
 
 try {
-  for (const line of pending) {
+  for (let i = 0; i < pending.length; i++) {
+    const line = pending[i];
     const role = line.role || 'narrator';
     const profile = ROLE_PROFILES[role] || ROLE_PROFILES.narrator;
-    const response = await fetch(`${apiBase}/t2a_v2`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        text: line.text,
-        stream: false,
-        language_boost: 'Chinese',
-        output_format: 'hex',
-        voice_setting: {
-          voice_id: profile.voice_id,
-          speed: profile.speed,
-          vol: 1.0,
-          pitch: profile.pitch,
-          emotion: profile.emotion,
-        },
-        audio_setting: {
-          sample_rate: 44100,
-          bitrate: 128000,
-          format: 'mp3',
-          channel: 1,
-        },
-        pronunciation_dict: {
-          tone: ['卡布/ka3 bu4'],
-        },
-      }),
-      signal: AbortSignal.timeout(60000),
-    });
-    const result = await response.json();
-    if (!response.ok || result.base_resp?.status_code !== 0 || !result.data?.audio) {
-      throw new Error(
-        `MiniMax TTS stopped at ${line.id} (${role}/${profile.voice_id}): HTTP ${response.status}, code=${result.base_resp?.status_code}, msg=${result.base_resp?.status_msg || 'missing_audio'}`,
-      );
-    }
-
-    const rawBytes = Buffer.from(result.data.audio, 'hex');
+    const rawBytes = await synthesizeWithRetry(line, profile);
     const outPath = join(root, `src/assets/audio/${line.id}.mp3`);
+
     if (hasFfmpeg) {
       const srcMp3 = join(temporary, 'source.mp3');
       const normMp3 = join(temporary, 'voice.mp3');
@@ -209,22 +234,25 @@ try {
         ],
         { encoding: 'utf8' },
       );
-      if (conversion.status !== 0) throw new Error(`Audio normalization failed at ${line.id}`);
+      if (conversion.status !== 0) throw new Error(`ffmpeg 响度处理失败: ${line.id}`);
       await writeFile(outPath, await readFile(normMp3));
     } else {
       await writeFile(outPath, rawBytes);
     }
 
     console.log(
-      `Saved ${line.id}.mp3 [${role} -> ${profile.voice_id}] (${[...line.text].length} chars)`,
+      `[${i + 1}/${pending.length}] 已保存 ${line.id}.mp3 (${role} -> ${profile.voice_id}, ${[...line.text].length} 字)`,
     );
+    if (i + 1 < pending.length) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
   }
 
   await writeFile(
     join(root, 'public/audio/credits.json'),
     JSON.stringify(
       {
-        provider: 'MiniMax Speech',
+        provider: 'MiniMax Speech (Mainland China)',
         apiBase,
         model,
         roles: ROLE_PROFILES,
@@ -236,6 +264,7 @@ try {
       2,
     ) + '\n',
   );
+  console.log('全部完成！可运行 `npm run audio:check` 校验所有 MP3 文件。');
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

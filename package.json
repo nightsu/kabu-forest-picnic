@@ -16,6 +16,7 @@
     "deploy": "node scripts/deploy.mjs",
     "audio:plan": "node scripts/generate-voices.mjs",
     "audio:generate": "node scripts/generate-voices.mjs --generate",
+    "audio:generate:all": "node scripts/generate-voices.mjs --generate --force",
     "audio:check": "node scripts/verify-audio.mjs",
     "test:audio": "node tests/audio-browser.mjs",
     "art:build": "node scripts/build-art.mjs",
