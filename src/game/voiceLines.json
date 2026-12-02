@@ -1,301 +1,433 @@
 [
   {
     "id": "chapter-0",
+    "role": "narrator",
     "message": "卡布，点一点你想带的食物吧！",
     "text": "卡布，点一点你想带的食物吧！"
   },
   {
     "id": "chapter-1",
+    "role": "narrator",
     "message": "点点花丛、池塘和树洞，和小伙伴打个招呼吧。",
     "text": "点点花丛、池塘和树洞，和小伙伴打个招呼吧。"
   },
   {
     "id": "chapter-2",
+    "role": "narrator",
     "message": "先选一样食物，再点一位小动物，就能分享啦。",
     "text": "先选一样食物，再点一位小动物，就能分享啦。"
   },
   {
     "id": "chapter-3",
+    "role": "narrator",
     "message": "咔嚓！谢谢卡布，今天真开心。挥挥手，我们下次再见！",
     "text": "咔嚓！谢谢卡布，今天真开心。挥挥手，我们下次再见！"
   },
   {
     "id": "pack-apple",
+    "role": "narrator",
     "message": "苹果装好啦！还想带什么呢？",
     "text": "苹果装好啦！"
   },
   {
     "id": "unpack-apple",
+    "role": "narrator",
     "message": "苹果先留在这里。还想带什么呢？",
     "text": "苹果先留在这里。"
   },
   {
     "id": "select-apple",
+    "role": "narrator",
     "message": "想把苹果分享给谁呢？点点小动物吧。",
     "text": "想把苹果分享给谁呢？"
   },
   {
     "id": "pack-banana",
+    "role": "narrator",
     "message": "香蕉装好啦！还想带什么呢？",
     "text": "香蕉装好啦！"
   },
   {
     "id": "unpack-banana",
+    "role": "narrator",
     "message": "香蕉先留在这里。还想带什么呢？",
     "text": "香蕉先留在这里。"
   },
   {
     "id": "select-banana",
+    "role": "narrator",
     "message": "想把香蕉分享给谁呢？点点小动物吧。",
     "text": "想把香蕉分享给谁呢？"
   },
   {
     "id": "pack-bread",
+    "role": "narrator",
     "message": "面包装好啦！还想带什么呢？",
     "text": "面包装好啦！"
   },
   {
     "id": "unpack-bread",
+    "role": "narrator",
     "message": "面包先留在这里。还想带什么呢？",
     "text": "面包先留在这里。"
   },
   {
     "id": "select-bread",
+    "role": "narrator",
     "message": "想把面包分享给谁呢？点点小动物吧。",
     "text": "想把面包分享给谁呢？"
   },
   {
     "id": "pack-strawberry",
+    "role": "narrator",
     "message": "草莓装好啦！还想带什么呢？",
     "text": "草莓装好啦！"
   },
   {
     "id": "unpack-strawberry",
+    "role": "narrator",
     "message": "草莓先留在这里。还想带什么呢？",
     "text": "草莓先留在这里。"
   },
   {
     "id": "select-strawberry",
+    "role": "narrator",
     "message": "想把草莓分享给谁呢？点点小动物吧。",
     "text": "想把草莓分享给谁呢？"
   },
   {
     "id": "pack-carrot",
+    "role": "narrator",
     "message": "胡萝卜装好啦！还想带什么呢？",
     "text": "胡萝卜装好啦！"
   },
   {
     "id": "unpack-carrot",
+    "role": "narrator",
     "message": "胡萝卜先留在这里。还想带什么呢？",
     "text": "胡萝卜先留在这里。"
   },
   {
     "id": "select-carrot",
+    "role": "narrator",
     "message": "想把胡萝卜分享给谁呢？点点小动物吧。",
     "text": "想把胡萝卜分享给谁呢？"
   },
   {
     "id": "pack-water",
+    "role": "narrator",
     "message": "水壶装好啦！还想带什么呢？",
     "text": "水壶装好啦！"
   },
   {
     "id": "unpack-water",
+    "role": "narrator",
     "message": "水壶先留在这里。还想带什么呢？",
     "text": "水壶先留在这里。"
   },
   {
     "id": "select-water",
+    "role": "narrator",
     "message": "想把水壶分享给谁呢？点点小动物吧。",
     "text": "想把水壶分享给谁呢？"
   },
   {
     "id": "hello-rabbit",
+    "role": "rabbit",
     "message": "我是小兔。卡布，我在森林等你哦！",
-    "text": "我是小兔。卡布，我在森林等你哦！"
+    "text": "我是小兔！卡布，我在森林等你哦！"
   },
   {
     "id": "bye-rabbit",
+    "role": "rabbit",
     "message": "小兔挥挥手：下次再一起玩吧！",
-    "text": "小兔挥挥手：下次再一起玩吧！"
+    "text": "挥挥手，下次再一起玩吧！"
   },
   {
     "id": "invite-rabbit",
+    "role": "rabbit",
     "message": "我是小兔，想和你一起野餐。先点一样食物吧！",
-    "text": "我是小兔，想和你一起野餐。先点一样食物吧！"
+    "text": "我是小兔，想和你一起野餐！先点一样食物吧！"
+  },
+  {
+    "id": "pat-rabbit",
+    "role": "rabbit",
+    "message": "嘿嘿，摸摸长耳朵好舒服呀！",
+    "text": "嘿嘿，摸摸长耳朵好舒服呀！"
+  },
+  {
+    "id": "belly-rabbit",
+    "role": "rabbit",
+    "message": "哎呀，我的小肚子软绵绵的！",
+    "text": "哎呀，我的小肚子软绵绵的！"
+  },
+  {
+    "id": "tickle-rabbit",
+    "role": "rabbit",
+    "message": "哈哈哈，脚底好痒好痒呀！",
+    "text": "哈哈哈，脚底好痒好痒呀！"
+  },
+  {
+    "id": "favorite-rabbit",
+    "role": "rabbit",
+    "message": "哇，是我最喜欢的胡萝卜！啊呜，谢谢卡布！",
+    "text": "哇，是我最喜欢的胡萝卜！啊呜，谢谢卡布！"
   },
   {
     "id": "share-rabbit-apple",
+    "role": "rabbit",
     "message": "小兔吃到了苹果：啊呜，谢谢卡布！",
-    "text": "小兔吃到了苹果：啊呜，谢谢卡布！"
+    "text": "啊呜！苹果脆脆的，谢谢卡布！"
   },
   {
     "id": "share-rabbit-banana",
+    "role": "rabbit",
     "message": "小兔吃到了香蕉：啊呜，谢谢卡布！",
-    "text": "小兔吃到了香蕉：啊呜，谢谢卡布！"
+    "text": "啊呜！香蕉香香的，谢谢卡布！"
   },
   {
     "id": "share-rabbit-bread",
+    "role": "rabbit",
     "message": "小兔吃到了面包：啊呜，谢谢卡布！",
-    "text": "小兔吃到了面包：啊呜，谢谢卡布！"
+    "text": "啊呜！面包软软的，谢谢卡布！"
   },
   {
     "id": "share-rabbit-strawberry",
+    "role": "rabbit",
     "message": "小兔吃到了草莓：啊呜，谢谢卡布！",
-    "text": "小兔吃到了草莓：啊呜，谢谢卡布！"
+    "text": "啊呜！草莓甜甜的，谢谢卡布！"
   },
   {
     "id": "share-rabbit-carrot",
+    "role": "rabbit",
     "message": "小兔吃到了胡萝卜：啊呜，谢谢卡布！",
-    "text": "小兔吃到了胡萝卜：啊呜，谢谢卡布！"
+    "text": "啊呜！胡萝卜真好吃，谢谢卡布！"
   },
   {
     "id": "share-rabbit-water",
+    "role": "rabbit",
     "message": "小兔咕嘟咕嘟喝了水：谢谢卡布，真舒服！",
-    "text": "小兔咕嘟咕嘟喝了水：谢谢卡布，真舒服！"
+    "text": "咕嘟咕嘟！谢谢卡布，喝水真舒服！"
   },
   {
     "id": "hello-bear",
+    "role": "bear",
     "message": "我是小熊。卡布，我在森林等你哦！",
-    "text": "我是小熊。卡布，我在森林等你哦！"
+    "text": "我是小熊，卡布，我在森林等你哦！"
   },
   {
     "id": "bye-bear",
+    "role": "bear",
     "message": "小熊挥挥手：下次再一起玩吧！",
-    "text": "小熊挥挥手：下次再一起玩吧！"
+    "text": "挥挥手，下次再一起玩吧！"
   },
   {
     "id": "invite-bear",
+    "role": "bear",
     "message": "我是小熊，想和你一起野餐。先点一样食物吧！",
-    "text": "我是小熊，想和你一起野餐。先点一样食物吧！"
+    "text": "我是小熊，想和你一起野餐，先点一样食物吧！"
+  },
+  {
+    "id": "pat-bear",
+    "role": "bear",
+    "message": "嗯，摸摸头，暖洋洋的！",
+    "text": "嗯，摸摸头，暖洋洋的！"
+  },
+  {
+    "id": "belly-bear",
+    "role": "bear",
+    "message": "咕噜噜，小肚子有点饿啦！",
+    "text": "咕噜噜，小肚子有点饿啦！"
+  },
+  {
+    "id": "tickle-bear",
+    "role": "bear",
+    "message": "哎呀呀，脚底好痒好痒，快停下哈哈！",
+    "text": "哎呀呀，脚底好痒好痒，快停下哈哈！"
+  },
+  {
+    "id": "favorite-bear",
+    "role": "bear",
+    "message": "哇，是我最喜欢的草莓！甜甜的，谢谢卡布！",
+    "text": "哇，是我最喜欢的草莓！甜甜的，谢谢卡布！"
   },
   {
     "id": "share-bear-apple",
+    "role": "bear",
     "message": "小熊吃到了苹果：啊呜，谢谢卡布！",
-    "text": "小熊吃到了苹果：啊呜，谢谢卡布！"
+    "text": "啊呜！苹果真甜，谢谢卡布！"
   },
   {
     "id": "share-bear-banana",
+    "role": "bear",
     "message": "小熊吃到了香蕉：啊呜，谢谢卡布！",
-    "text": "小熊吃到了香蕉：啊呜，谢谢卡布！"
+    "text": "啊呜！香蕉软软的，谢谢卡布！"
   },
   {
     "id": "share-bear-bread",
+    "role": "bear",
     "message": "小熊吃到了面包：啊呜，谢谢卡布！",
-    "text": "小熊吃到了面包：啊呜，谢谢卡布！"
+    "text": "啊呜！面包香喷喷的，谢谢卡布！"
   },
   {
     "id": "share-bear-strawberry",
+    "role": "bear",
     "message": "小熊吃到了草莓：啊呜，谢谢卡布！",
-    "text": "小熊吃到了草莓：啊呜，谢谢卡布！"
+    "text": "啊呜！草莓真好吃，谢谢卡布！"
   },
   {
     "id": "share-bear-carrot",
+    "role": "bear",
     "message": "小熊吃到了胡萝卜：啊呜，谢谢卡布！",
-    "text": "小熊吃到了胡萝卜：啊呜，谢谢卡布！"
+    "text": "啊呜！咔嚓咔嚓，谢谢卡布！"
   },
   {
     "id": "share-bear-water",
+    "role": "bear",
     "message": "小熊咕嘟咕嘟喝了水：谢谢卡布，真舒服！",
-    "text": "小熊咕嘟咕嘟喝了水：谢谢卡布，真舒服！"
+    "text": "咕嘟咕嘟！谢谢卡布，喝水真舒服！"
   },
   {
     "id": "hello-squirrel",
+    "role": "squirrel",
     "message": "我是小松鼠。卡布，我在森林等你哦！",
-    "text": "我是小松鼠。卡布，我在森林等你哦！"
+    "text": "我是小松鼠！卡布，我在森林等你哦！"
   },
   {
     "id": "bye-squirrel",
+    "role": "squirrel",
     "message": "小松鼠挥挥手：下次再一起玩吧！",
-    "text": "小松鼠挥挥手：下次再一起玩吧！"
+    "text": "拜拜啦，下次再一起玩吧！"
   },
   {
     "id": "invite-squirrel",
+    "role": "squirrel",
     "message": "我是小松鼠，想和你一起野餐。先点一样食物吧！",
-    "text": "我是小松鼠，想和你一起野餐。先点一样食物吧！"
+    "text": "我是小松鼠，想和你一起野餐！先点一样食物吧！"
+  },
+  {
+    "id": "pat-squirrel",
+    "role": "squirrel",
+    "message": "哇，轻轻摸，别弄乱我的小毛毛啦！",
+    "text": "哇，轻轻摸，别弄乱我的小毛毛啦！"
+  },
+  {
+    "id": "belly-squirrel",
+    "role": "squirrel",
+    "message": "嘿嘿，小肚子里装满了开心！",
+    "text": "嘿嘿，小肚子里装满了开心！"
+  },
+  {
+    "id": "tickle-squirrel",
+    "role": "squirrel",
+    "message": "咯咯咯，别挠我的小脚丫，好痒呀！",
+    "text": "咯咯咯，别挠我的小脚丫，好痒呀！"
+  },
+  {
+    "id": "favorite-squirrel",
+    "role": "squirrel",
+    "message": "哇，是我最喜欢的香蕉！太开心啦，谢谢卡布！",
+    "text": "哇，是我最喜欢的香蕉！太开心啦，谢谢卡布！"
   },
   {
     "id": "share-squirrel-apple",
+    "role": "squirrel",
     "message": "小松鼠吃到了苹果：啊呜，谢谢卡布！",
-    "text": "小松鼠吃到了苹果：啊呜，谢谢卡布！"
+    "text": "啊呜！苹果脆脆甜甜的，谢谢卡布！"
   },
   {
     "id": "share-squirrel-banana",
+    "role": "squirrel",
     "message": "小松鼠吃到了香蕉：啊呜，谢谢卡布！",
-    "text": "小松鼠吃到了香蕉：啊呜，谢谢卡布！"
+    "text": "啊呜！香蕉真好吃，谢谢卡布！"
   },
   {
     "id": "share-squirrel-bread",
+    "role": "squirrel",
     "message": "小松鼠吃到了面包：啊呜，谢谢卡布！",
-    "text": "小松鼠吃到了面包：啊呜，谢谢卡布！"
+    "text": "啊呜！面包好香呀，谢谢卡布！"
   },
   {
     "id": "share-squirrel-strawberry",
+    "role": "squirrel",
     "message": "小松鼠吃到了草莓：啊呜，谢谢卡布！",
-    "text": "小松鼠吃到了草莓：啊呜，谢谢卡布！"
+    "text": "啊呜！草莓酸酸甜甜的，谢谢卡布！"
   },
   {
     "id": "share-squirrel-carrot",
+    "role": "squirrel",
     "message": "小松鼠吃到了胡萝卜：啊呜，谢谢卡布！",
-    "text": "小松鼠吃到了胡萝卜：啊呜，谢谢卡布！"
+    "text": "啊呜！胡萝卜咔嚓脆，谢谢卡布！"
   },
   {
     "id": "share-squirrel-water",
+    "role": "squirrel",
     "message": "小松鼠咕嘟咕嘟喝了水：谢谢卡布，真舒服！",
-    "text": "小松鼠咕嘟咕嘟喝了水：谢谢卡布，真舒服！"
+    "text": "咕嘟咕嘟！谢谢卡布，真解渴！"
   },
   {
     "id": "discover-butterfly",
+    "role": "butterfly",
     "message": "蝴蝶飞出来啦！扑扇扑扇，你好，卡布。",
-    "text": "蝴蝶飞出来啦！扑扇扑扇，你好，卡布。"
+    "text": "扑扇扑扇！卡布你好呀，我是花丛里的小蝴蝶，飞来陪你野餐啦！"
   },
   {
     "id": "discover-frog",
+    "role": "frog",
     "message": "呱，呱！小青蛙跳上了荷叶，和你打招呼。",
-    "text": "呱，呱！小青蛙跳上了荷叶，和你打招呼。"
+    "text": "呱，呱！卡布你好呀，我是池塘里的小青蛙，跳上来和你一起玩啦！"
   },
   {
-    "id": "discover-acorn",
-    "message": "笃笃笃！树洞里有一颗橡果，是小松鼠的宝贝。",
-    "text": "笃笃笃！树洞里有一颗橡果，是小松鼠的宝贝。"
+    "id": "discover-owl",
+    "role": "owl",
+    "message": "咕咕，咕咕！小猫头鹰从树洞里探出头，和你打招呼。",
+    "text": "咕咕，咕咕！卡布你好呀，我是树洞里的小猫头鹰！"
   },
   {
     "id": "blanket-peach",
+    "role": "narrator",
     "message": "铺上蜜桃粉的小毯子，真好看。",
     "text": "铺上蜜桃粉的小毯子，真好看。"
   },
   {
     "id": "blanket-sage",
+    "role": "narrator",
     "message": "铺上鼠尾草绿的小毯子，真好看。",
     "text": "铺上鼠尾草绿的小毯子，真好看。"
   },
   {
     "id": "blanket-lavender",
+    "role": "narrator",
     "message": "铺上薰衣草紫的小毯子，真好看。",
     "text": "铺上薰衣草紫的小毯子，真好看。"
   },
   {
     "id": "weather-rain",
+    "role": "narrator",
     "message": "滴答滴答，下小雨啦。撑起伞，也可以一起野餐。",
     "text": "滴答滴答，下小雨啦。撑起伞，也可以一起野餐。"
   },
   {
     "id": "weather-sun",
+    "role": "narrator",
     "message": "太阳出来啦！小花也抬起了头。",
     "text": "太阳出来啦！小花也抬起了头。"
   },
   {
     "id": "choose-again",
+    "role": "narrator",
     "message": "没关系，再挑一样喜欢的吧。",
     "text": "没关系，再挑一样喜欢的吧。"
   },
   {
     "id": "photo-saved",
+    "role": "narrator",
     "message": "纪念照准备好啦！可以在下载的图片里找到它。",
     "text": "纪念照准备好啦！可以在下载的图片里找到它。"
   },
   {
     "id": "photo-error",
+    "role": "narrator",
     "message": "纪念照暂时没有保存成功，请再试一次。",
     "text": "纪念照暂时没有保存成功，请再试一次。"
   }

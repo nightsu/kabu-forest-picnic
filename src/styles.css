@@ -105,20 +105,6 @@ svg {
   color: #6b7d65;
   min-height: 44px;
 }
-.header-divider {
-  height: 20px;
-  width: 1px;
-  background: var(--line);
-}
-.parent-link {
-  background: none;
-  font-size: 12px;
-  color: #838977;
-  padding: 14px 0;
-}
-.parent-link > span {
-  margin-left: 10px;
-}
 .intro {
   display: flex;
   justify-content: space-between;
@@ -528,12 +514,9 @@ h1:focus {
   right: 6%;
   bottom: 40px;
 }
-.companion-acorn {
-  left: 18%;
-  bottom: 32px;
-}
-.companion-acorn.gifted {
-  left: 78%;
+.companion-owl {
+  left: 22%;
+  bottom: 34px;
 }
 .gift-invitation {
   position: absolute;
@@ -816,7 +799,7 @@ h2 {
 .discovery-frog {
   left: 51%;
 }
-.discovery-acorn {
+.discovery-owl {
   left: 75%;
 }
 .discovery-art {
@@ -860,10 +843,11 @@ h2 {
 .discovery-frog .found-friend {
   top: 37%;
 }
-.discovery-acorn .found-friend {
-  top: 45%;
-  width: 48px;
-  left: 34%;
+.discovery-owl .found-friend {
+  top: -8%;
+  width: 68px;
+  left: 50%;
+  translate: -50% 0;
 }
 .explore-note {
   display: flex;
@@ -1020,61 +1004,6 @@ footer > span:last-child {
   font-size: 21px;
   color: #b2b69c;
 }
-.parent-note {
-  max-width: 460px;
-  width: calc(100% - 36px);
-  max-height: calc(100dvh - 48px);
-  padding: 0;
-  border: 1px solid #e5e4d7;
-  background: #fffdf3;
-  color: var(--ink);
-  border-radius: 21px;
-  box-shadow: 0 20px 80px #21362233;
-}
-.parent-note::backdrop {
-  background: #364d3f77;
-  backdrop-filter: blur(4px);
-}
-.note-content {
-  padding: 32px;
-}
-.note-content > svg {
-  width: 35px;
-  margin: 0 auto 16px;
-  color: #7e946d;
-}
-.note-content > .eyebrow {
-  text-align: center;
-  font-size: 8px;
-}
-.note-content h2 {
-  text-align: center;
-  font-size: 27px;
-  margin: 12px 0 22px;
-}
-.note-content p {
-  font-size: 13px;
-  line-height: 1.95;
-  color: #7a846f;
-}
-.note-details {
-  background: #f2f3e8;
-  border-radius: 12px;
-  padding: 18px;
-  margin: 22px 0;
-}
-.note-details strong {
-  font-size: 12px;
-  font-weight: 500;
-}
-.note-details p {
-  font-size: 11px;
-  margin-bottom: 0;
-}
-.note-content > button {
-  display: flex;
-  width: 100%;
-}
 @keyframes invitation-pulse {
   50% {
     opacity: 0.5;
@@ -1185,12 +1114,6 @@ footer > span:last-child {
   }
   .sound-toggle > span {
     display: none;
-  }
-  .parent-link {
-    font-size: 10px;
-  }
-  .parent-link > span {
-    margin-left: 4px;
   }
   .intro {
     padding: 30px 0 23px;
@@ -1384,7 +1307,7 @@ footer > span:last-child {
   .discovery-frog {
     left: 51%;
   }
-  .discovery-acorn {
+  .discovery-owl {
     left: 79%;
   }
   .explore-note {
@@ -1436,12 +1359,6 @@ footer > span:last-child {
   }
   .header-actions {
     gap: 14px;
-  }
-  .parent-link {
-    font-size: 9px;
-  }
-  .parent-link span {
-    display: none;
   }
   .intro {
     padding: 26px 0 21px;
@@ -1699,12 +1616,9 @@ footer > span:last-child {
     right: 3%;
     bottom: 25px;
   }
-  .companion-acorn {
-    left: 35%;
-    bottom: 29px;
-  }
-  .companion-acorn.gifted {
-    left: 65%;
+  .companion-owl {
+    left: 26%;
+    bottom: 24px;
   }
   .discovery {
     width: 105px;
@@ -1716,7 +1630,7 @@ footer > span:last-child {
   .discovery-frog {
     left: 50%;
   }
-  .discovery-acorn {
+  .discovery-owl {
     left: 82%;
   }
   .discovery-name {
@@ -1733,9 +1647,10 @@ footer > span:last-child {
     width: 49px;
     left: 24%;
   }
-  .discovery-acorn .found-friend {
-    width: 37px;
-    left: 31%;
+  .discovery-owl .found-friend {
+    width: 52px;
+    left: 50%;
+    translate: -50% 0;
   }
   .explore-note {
     flex-direction: column;
@@ -1792,9 +1707,6 @@ footer > span:last-child {
   .footer-flower {
     margin-left: 0;
     font-size: 17px;
-  }
-  .note-content {
-    padding: 25px;
   }
 }
 .sr-only {

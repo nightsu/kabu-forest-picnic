@@ -56,11 +56,11 @@ async function trace(locator, item) {
       rangeY >= Math.min(70, result.scene.height * 0.2),
       `Frog makes a visible high jump: ${rangeY.toFixed(1)}px`,
     );
-  if (item === 'acorn') {
-    assert.ok(rangeX >= 20, `Acorn rolls out instead of turning in place: ${rangeX.toFixed(1)}px`);
+  if (item === 'owl') {
+    assert.ok(rangeY >= 20, `Owl peeks and flutters vertically: ${rangeY.toFixed(1)}px`);
     assert.ok(
       result.samples.every((sample) => sample.rotation < 1),
-      'Acorn never flips upside down',
+      'Owl stays upright while fluttering',
     );
   }
   assert.ok(
@@ -101,7 +101,7 @@ try {
     for (const [item, label] of [
       ['butterfly', '找找花丛里的朋友'],
       ['frog', '看看池塘里的朋友'],
-      ['acorn', '敲敲树洞'],
+      ['owl', '敲敲树洞'],
     ]) {
       const button = page.getByRole('button', { name: label, exact: true });
       await button.click();
@@ -202,13 +202,12 @@ try {
     for (const [item, label] of [
       ['butterfly', '和蝴蝶玩'],
       ['frog', '和小青蛙玩'],
+      ['owl', '和小猫头鹰玩'],
     ]) {
       const button = page.getByRole('button', { name: label, exact: true });
       await button.click();
       await trace(button, item);
     }
-    await page.getByRole('button', { name: '把橡果送给小松鼠', exact: true }).click();
-    await page.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -241,7 +240,7 @@ try {
   const offlineArt = await fallback.newPage();
   const fallbackErrors = [];
   offlineArt.on('pageerror', (error) => fallbackErrors.push(error.message));
-  await offlineArt.route(/\/motion(?:-[\w-]+)?\.webp(?:\?.*)?$/, (route) => route.abort());
+  await offlineArt.route(/\.webp(?:\?.*)?$/, (route) => route.abort());
   await offlineArt.goto(base);
   await offlineArt.getByRole('button', { name: '装入苹果', exact: true }).click();
   await offlineArt.getByRole('button', { name: '出发去森林', exact: true }).click();
@@ -249,13 +248,13 @@ try {
   await offlineArt.locator('.discovery-butterfly .friend-playing').waitFor();
   assert.equal(
     await offlineArt.locator('[data-butterfly-part]').count(),
-    0,
-    'Failed detailed art falls back to the original intact butterfly',
+    3,
+    'Inline vector butterfly works offline without any external webp atlas',
   );
   await offlineArt.getByRole('button', { name: '看看池塘里的朋友', exact: true }).click();
   await offlineArt.locator('.discovery-frog .friend-playing').waitFor();
-  assert.equal(await offlineArt.locator('.frog-poses').count(), 0);
-  assert.deepEqual(fallbackErrors, [], 'Missing optional motion art never breaks the game');
+  assert.equal(await offlineArt.locator('.frog-poses').count(), 1);
+  assert.deepEqual(fallbackErrors, [], 'Offline vector discovery art never breaks the game');
   await fallback.close();
   console.log('PASS replayable exploration, picnic companions, gift placement, and reduced motion');
 } finally {

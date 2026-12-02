@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ANIMALS } from '../game/model';
-import { UmbrellaArt } from './PlushArt';
+import { UmbrellaArt } from './SvgArtwork';
 
 const headProfiles = {
   rabbit: { top: 0.12, eyes: 0.5 },

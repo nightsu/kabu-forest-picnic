@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 const git = (args, cwd = root) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 
-for (const task of ['check', 'test', 'build'])
+for (const task of ['check', 'test', 'audio:check', 'build'])
   run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', task]);
 const remote = git(['remote', 'get-url', 'origin']);
 const sourceCommit = git(['rev-parse', '--short', 'HEAD']);

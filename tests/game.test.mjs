@@ -38,25 +38,18 @@ test('forest surprises are optional and discoveries do not duplicate', () => {
   assert.equal(step(state, 'NEXT').phase, 2);
 });
 
-test('a discovered acorn can be given at the picnic without consuming selected food', () => {
+test('all three forest friends can be discovered and preserved across saves', () => {
   let state = step(packed(), 'NEXT');
-  assert.equal(step(state, 'GIVE_ACORN').acornGifted, false);
-  state = step(state, 'DISCOVER', { item: 'acorn' });
-  assert.equal(step(state, 'GIVE_ACORN').acornGifted, false);
-  state = step(step(state, 'NEXT'), 'SELECT', { food: 'apple' });
-  const gifted = step(state, 'GIVE_ACORN');
-  assert.equal(gifted.acornGifted, true);
-  assert.equal(gifted.selected, 'apple');
-  assert.deepEqual(gifted.served, []);
-  assert.deepEqual(step(gifted, 'GIVE_ACORN'), gifted);
-  assert.deepEqual(restore(JSON.parse(JSON.stringify(gifted))), gifted);
-  assert.equal(step(gifted, 'RESET').acornGifted, false);
+  state = step(state, 'DISCOVER', { item: 'butterfly' });
+  state = step(state, 'DISCOVER', { item: 'frog' });
+  state = step(state, 'DISCOVER', { item: 'owl' });
+  assert.deepEqual(state.discoveries, ['butterfly', 'frog', 'owl']);
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(state))), state);
+  assert.deepEqual(step(state, 'RESET').discoveries, []);
 });
 
-test('older saves keep their picnic and impossible acorn gifts are rejected', () => {
-  const { acornGifted: _acornGifted, ...oldSave } = sharing();
-  assert.deepEqual(restore(oldSave), sharing());
-  assert.deepEqual(restore({ ...oldSave, acornGifted: true }), initialState());
+test('older saves with retired discovery items safely start a fresh picnic', () => {
+  assert.deepEqual(restore({ ...sharing(), discoveries: ['acorn'] }), initialState());
 });
 
 test('all six foods can go to the same animal without a score or failure', () => {

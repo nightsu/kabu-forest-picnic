@@ -16,15 +16,17 @@
     "deploy": "node scripts/deploy.mjs",
     "audio:plan": "node scripts/generate-voices.mjs",
     "audio:generate": "node scripts/generate-voices.mjs --generate",
+    "audio:generate:all": "node scripts/generate-voices.mjs --generate --force",
     "audio:check": "node scripts/verify-audio.mjs",
     "test:audio": "node tests/audio-browser.mjs",
-    "art:build": "node scripts/build-art.mjs",
-    "predev": "npm run art:build",
-    "prebuild": "npm run art:build",
-    "precheck": "npm run art:build",
-    "pretest": "npm run art:build"
+    "rive:verify": "rive art/rive/rabbit-vector --verify && rive art/rive/bear-vector --verify && rive art/rive/squirrel-vector --verify && rive art/rive/picnic-stage --verify",
+    "rive:stage:verify": "rive art/rive/picnic-stage --verify",
+    "rive:stage": "rive art/rive/picnic-stage --publish=local --output-dir=../../../src/assets/rive",
+    "rive:rabbit-vector": "rive art/rive/rabbit-vector --publish",
+    "rive:rabbit-vector:preview": "rive art/rive/rabbit-vector"
   },
   "dependencies": {
+    "@rive-app/react-webgl2": "^4.41.0",
     "motion": "14.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"

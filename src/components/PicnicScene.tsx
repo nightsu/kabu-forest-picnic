@@ -1,20 +1,28 @@
-import { motion } from 'motion/react';
-import { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState, type RefObject } from 'react';
 import type { Animal, Discovery, PicnicAction, PicnicState } from '../game/model';
-import { ANIMALS } from '../game/model';
+import { ANIMALS, favorites } from '../game/model';
 import { animalNames, discoveryNames, foodNames } from '../game/content';
-import { AnimalArt, BasketArt, BlanketArt, Icon } from './Illustrations';
+import { AnimalArt, BasketArt, BlanketArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
-import { DiscoveryArt, WeatherArt } from './PlushArt';
+import { DiscoveryArt, StageUmbrellaCanopy, WeatherArt } from './SvgArtwork';
 import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
+import AnimalPuppet, { type Puppets } from './AnimalPuppet';
+import { PicnicStageRive, type StageController } from './PicnicStageRive';
+
+export type TouchZone = 'head' | 'belly' | 'feet' | 'wave';
 
 interface Props {
+  puppets: Puppets;
+  stageRef: RefObject<StageController | null>;
+  daisy?: boolean;
+  hidden?: boolean;
   state: PicnicState;
   message: string;
   onAction: (action: PicnicAction) => void;
-  onAnimal: (animal: Animal) => void;
+  onAnimal: (animal: Animal, zone: TouchZone) => void;
   onDiscover: (item: Discovery) => void;
   onReplay: () => void;
 }
@@ -22,21 +30,77 @@ interface Props {
 const discoveries: { item: Discovery; label: string; aria: string }[] = [
   { item: 'butterfly', label: '看看花丛', aria: '找找花丛里的朋友' },
   { item: 'frog', label: '听听池塘', aria: '看看池塘里的朋友' },
-  { item: 'acorn', label: '敲敲树洞', aria: '敲敲树洞' },
+  { item: 'owl', label: '敲敲树洞', aria: '敲敲树洞' },
 ];
 
-export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, onReplay }: Props) {
+export function PicnicScene({
+  puppets,
+  stageRef,
+  daisy = false,
+  hidden = false,
+  state,
+  message,
+  onAction,
+  onAnimal,
+  onDiscover,
+  onReplay,
+}: Props) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
+  const reduced = Boolean(useReducedMotion());
+  const animalsVisible = !hidden && state.phase !== 1;
+
+  useEffect(() => {
+    if (reduced || !animalsVisible) return;
+    function track(event: PointerEvent) {
+      stageRef.current?.lookAt(event.clientX, event.clientY);
+    }
+    function reset() {
+      stageRef.current?.lookAt(null, null);
+    }
+    window.addEventListener('pointermove', track, { passive: true });
+    window.addEventListener('pointerdown', track, { passive: true });
+    document.addEventListener('pointerleave', reset);
+    return () => {
+      window.removeEventListener('pointermove', track);
+      window.removeEventListener('pointerdown', track);
+      document.removeEventListener('pointerleave', reset);
+    };
+  }, [stageRef, reduced, animalsVisible]);
+
   function play(friend: Animal | Discovery) {
     setPlays((previous) => ({ ...previous, [friend]: (previous[friend] ?? 0) + 1 }));
   }
+
   return (
     <section
-      className={`picnic-scene phase-${state.phase} weather-${state.weather}`}
+      className={`picnic-scene phase-${state.phase} weather-${state.weather} ${!reduced ? 'rive-enhanced' : ''}`}
       aria-label="森林游戏场景"
+      hidden={hidden}
     >
       <Landscape className="landscape" weather={state.weather} />
+      {!reduced && (
+        <>
+          <PicnicStageRive
+            state={state}
+            daisy={daisy}
+            paused={hidden}
+            reducedMotion={reduced}
+            puppets={puppets}
+            controllerRef={stageRef}
+          />
+          <div className="stage-loading" aria-hidden="true">
+            <span className="stage-loading-badge">
+              <Sprout />
+            </span>
+            <span className="stage-loading-dots">
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+        </>
+      )}
       <motion.button
         className="weather-button"
         aria-label={state.weather === 'sun' ? '变成下雨天' : '变成晴天'}
@@ -70,69 +134,100 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
               )}
             />
           </div>
-          {ANIMALS.map((animal) => {
-            const servings = state.served.filter((item) => item.animal === animal);
-            const acorn = animal === 'squirrel' && state.acornGifted;
-            const plateContents = [
-              ...servings.map((item) => foodNames[item.food]),
-              ...(acorn ? ['橡果'] : []),
-            ];
-            return (
-              <motion.button
-                key={animal}
-                type="button"
-                className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''}`}
-                aria-label={animalNames[animal]}
-                onClick={() => {
-                  setLastAction((previous) => ({
-                    ...previous,
-                    [animal]: state.phase === 2 && state.selected ? 'eat' : 'greet',
-                  }));
-                  play(animal);
-                  onAnimal(animal);
-                }}
-                whileHover={{ y: -5 }}
-                whileTap={{ scale: 0.92 }}
-              >
-                <motion.div
-                  key={`${servings.length}-${plays[animal] ?? 0}`}
-                  className={plays[animal] ? 'animal-playing' : ''}
-                >
-                  <AnimalArt
-                    animal={animal}
-                    happy={state.phase === 3}
-                    gesture={
-                      servings.length > 0 && lastAction[animal] === 'eat'
-                        ? 'eat'
-                        : plays[animal]
-                          ? 'greet'
-                          : undefined
-                    }
-                  />
-                </motion.div>
-                <span className="sr-only">
-                  {animalNames[animal]}
-                  {servings.length > 0 && <span className="tiny-heart">♥</span>}
-                </span>
-                {state.phase === 2 && (
-                  <span
-                    className="serving-plate"
-                    role="img"
-                    data-animal-plate={animal}
-                    aria-label={
-                      plateContents.length
-                        ? `${animalNames[animal]}的餐盘：${plateContents.join('、')}`
-                        : `${animalNames[animal]}的小餐盘`
-                    }
-                  >
-                    <ServingArt foods={servings.map((item) => item.food)} acorn={acorn} />
-                  </span>
-                )}
-              </motion.button>
-            );
-          })}
         </>
       )}
+      {/* Keep animal buttons and Rive instances mounted across phases to prevent WebGL black flashes. */}
+      {ANIMALS.map((animal) => {
+        const servings = state.served.filter((item) => item.animal === animal);
+        const plateContents = servings.map((item) => foodNames[item.food]);
+        return (
+          <motion.button
+            key={animal}
+            type="button"
+            className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''}`}
+            aria-label={animalNames[animal]}
+            hidden={!animalsVisible}
+            onClick={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              const y = (event.clientY - rect.top) / rect.height;
+              const x = (event.clientX - rect.left) / rect.width;
+              const zone: TouchZone = !event.detail
+                ? 'wave'
+                : y < 0.56
+                  ? 'head'
+                  : y >= 0.8
+                    ? 'feet'
+                    : x < 0.25 || x > 0.75
+                      ? 'wave'
+                      : 'belly';
+              const action =
+                state.phase === 2 && state.selected
+                  ? state.selected === favorites[animal]
+                    ? 'onEatFavorite'
+                    : 'onEatNormal'
+                  : zone === 'head'
+                    ? 'onPatHead'
+                    : zone === 'feet'
+                      ? 'onTickleFeet'
+                      : zone === 'wave'
+                        ? 'onWave'
+                        : 'onPokeBelly';
+              puppets[animal]?.play(action);
+              setLastAction((previous) => ({
+                ...previous,
+                [animal]: state.phase === 2 && state.selected ? 'eat' : 'greet',
+              }));
+              play(animal);
+              onAnimal(animal, zone);
+            }}
+            whileHover={{ y: -5 }}
+            whileTap={reduced ? { scale: 0.92 } : undefined}
+          >
+            <div className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}>
+              <AnimalArt
+                key={plays[animal] ?? 0}
+                animal={animal}
+                happy={state.phase === 3}
+                gesture={
+                  servings.length > 0 && lastAction[animal] === 'eat'
+                    ? 'eat'
+                    : plays[animal]
+                      ? 'greet'
+                      : undefined
+                }
+              />
+              {!reduced && (
+                <AnimalPuppet
+                  animal={animal}
+                  selected={state.selected}
+                  rain={state.weather === 'rain'}
+                  daisy={daisy}
+                  paused={!animalsVisible}
+                  puppets={puppets}
+                />
+              )}
+            </div>
+            <span className="sr-only">
+              {animalNames[animal]}
+              {servings.length > 0 && <span className="tiny-heart">♥</span>}
+            </span>
+            {state.phase === 2 && (
+              <span
+                className="serving-plate"
+                role="img"
+                data-animal-plate={animal}
+                aria-label={
+                  plateContents.length
+                    ? `${animalNames[animal]}的餐盘：${plateContents.join('、')}`
+                    : `${animalNames[animal]}的小餐盘`
+                }
+              >
+                <ServingArt foods={servings.map((item) => item.food)} />
+              </span>
+            )}
+          </motion.button>
+        );
+      })}
       {state.phase === 1 && (
         <div className="discoveries">
           {discoveries.map(({ item, label, aria }) => {
@@ -143,6 +238,7 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
                 className={`discovery discovery-${item} ${found ? 'found' : ''}`}
                 aria-label={aria}
                 onClick={() => {
+                  stageRef.current?.playDiscovery(item);
                   play(item);
                   onDiscover(item);
                 }}
@@ -166,39 +262,21 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
       )}
       {state.phase === 2 && (
         <div className="picnic-companions">
-          {state.discoveries
-            .filter((item) => item !== 'acorn' || !state.acornGifted)
-            .map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={`companion companion-${item} ${state.acornGifted && item === 'acorn' ? 'gifted' : ''}`}
-                aria-label={
-                  item === 'acorn'
-                    ? state.acornGifted
-                      ? '看看小松鼠的橡果'
-                      : '把橡果送给小松鼠'
-                    : `和${discoveryNames[item]}玩`
-                }
-                onClick={() => {
-                  play(item);
-                  if (item === 'acorn') {
-                    play('squirrel');
-                    onAction({ type: 'GIVE_ACORN' });
-                  } else onDiscover(item);
-                }}
-              >
-                <DiscoveryFriend item={item} playCount={plays[item] ?? 0} />
-                {item === 'acorn' && !state.acornGifted && (
-                  <span className="sr-only">送给小松鼠</span>
-                )}
-                {item === 'acorn' && state.acornGifted && (
-                  <span className="gift-heart" aria-hidden="true">
-                    ♥
-                  </span>
-                )}
-              </button>
-            ))}
+          {state.discoveries.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`companion companion-${item}`}
+              aria-label={`和${discoveryNames[item]}玩`}
+              onClick={() => {
+                stageRef.current?.playDiscovery(item);
+                play(item);
+                onDiscover(item);
+              }}
+            >
+              <DiscoveryFriend item={item} playCount={plays[item] ?? 0} />
+            </button>
+          ))}
         </div>
       )}
       {state.weather === 'rain' && (
@@ -221,7 +299,12 @@ export function PicnicScene({ state, message, onAction, onAnimal, onDiscover, on
                 />
               ))}
           </svg>
-          {state.phase !== 1 && <PicnicShelter />}
+          {state.phase !== 1 && (
+            <>
+              <PicnicShelter />
+              {!reduced && <StageUmbrellaCanopy className="stage-canopy" />}
+            </>
+          )}
         </>
       )}
     </section>

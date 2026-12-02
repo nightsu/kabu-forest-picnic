@@ -45,6 +45,10 @@ try {
       reducedMotion: 'reduce',
     });
     const page = await context.newPage();
+    const webpRequests = [];
+    page.on('request', (request) => {
+      if (/\.webp(?:\?.*)?$/.test(request.url())) webpRequests.push(request.url());
+    });
     page.on('pageerror', (error) => failures.push(error.message));
     await page.goto(base);
     await page.getByRole('heading', { name: '装好篮子' }).waitFor();
@@ -122,13 +126,7 @@ try {
     await page.getByRole('button', { name: '和蝴蝶玩', exact: true }).click();
     await assertOneScreen(page);
     await page.getByRole('button', { name: '和小青蛙玩', exact: true }).click();
-    await page.getByRole('button', { name: '把橡果送给小松鼠' }).click();
-    await page.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
-    assert.equal(
-      await page.locator('.companion-acorn').count(),
-      0,
-      'Gifted acorn leaves the ground',
-    );
+    await page.getByRole('button', { name: '和小猫头鹰玩', exact: true }).click();
     await page.getByRole('button', { name: '小兔', exact: true }).click();
     assert.equal(await page.locator('.animal-rabbit .animal-playing').count(), 1);
     assert.equal(
@@ -139,7 +137,7 @@ try {
       'Reduced-motion preference disables the new gestures',
     );
     await page.reload();
-    await page.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
+    await page.locator('.companion-owl').waitFor();
     await page.getByRole('button', { name: '选择苹果' }).click();
     await page.getByRole('button', { name: '小熊', exact: true }).click();
     await page.locator('.animal-bear [data-gesture="eat"]').waitFor();
@@ -222,11 +220,11 @@ try {
     await assertOneScreen(page);
     const photoNextBox = await page.getByRole('button', { name: '再去野餐' }).boundingBox();
     assert.ok(Math.abs(photoNextBox.y - nextBox.y) < 2, 'Photo keeps the same navigation anchor');
-    assert.equal(await page.locator('[data-memory-discovery]').count(), 2);
+    assert.equal(await page.locator('[data-memory-discovery]').count(), 3);
     assert.equal(
-      await page.locator('[data-memory-plate="squirrel"] [data-plate-acorn]').count(),
+      await page.locator('[data-memory-discovery="owl"]').count(),
       1,
-      'Photo places the gifted acorn in the squirrel plate',
+      'Photo includes the baby owl companion',
     );
     assert.equal(
       await page.locator('[data-memory-plate="bear"] [data-plate-food="apple"]').count(),
@@ -239,13 +237,10 @@ try {
     assert.match(photo.suggestedFilename(), /\.png$/);
     await photo.saveAs(join(output, `memory-${viewport.width}.png`));
     const png = await readFile(join(output, `memory-${viewport.width}.png`));
-    assert.ok(png.length > 200_000, 'The exported photo contains embedded textured artwork');
+    assert.ok(png.length > 50_000, 'The exported photo contains rendered vector/Rive artwork');
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), 1800);
     assert.equal(png.readUInt32BE(20), 1260);
-    await page.getByRole('button', { name: '给大人的小纸条' }).click();
-    assert.equal(await page.getByRole('dialog').isVisible(), true);
-    await page.getByRole('button', { name: '知道啦' }).click();
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
@@ -257,6 +252,7 @@ try {
     });
     await page.getByRole('button', { name: '再去野餐' }).click();
     assert.equal(await page.getByRole('button', { name: '出发去森林' }).isDisabled(), true);
+    assert.deepEqual(webpRequests, [], 'Runtime loads zero legacy .webp sprite atlases');
     await context.close();
     console.log(`PASS full picnic, reload, photo export, restart at ${viewport.width}px`);
   }
@@ -289,6 +285,10 @@ try {
   await touch.getByRole('heading', { name: '留下回忆' }).waitFor();
   await touch.getByRole('button', { name: '再坐一会儿' }).tap();
   assert.equal(await touch.locator('.companion').count(), 0);
+  const stageCanvasHandle = await touch
+    .locator('.stage-canvas[data-ready="true"] canvas')
+    .elementHandle();
+  assert.ok(stageCanvasHandle, 'Unified Rive stage canvas reaches ready state');
   await touch.getByRole('button', { name: '回去看看' }).tap();
   for (const name of [
     '找找花丛里的朋友',
@@ -297,36 +297,29 @@ try {
     '去野餐',
     '和蝴蝶玩',
     '和小青蛙玩',
-    '把橡果送给小松鼠',
+    '和小猫头鹰玩',
   ]) {
     await touch.getByRole('button', { name, exact: true }).tap();
   }
-  await touch.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
-  await touch.getByRole('button', { name: '小兔', exact: true }).focus();
-  await touch.keyboard.press('Enter');
+  const sameStageCanvas = await touch.evaluate(
+    (prev) => document.querySelector('.stage-canvas canvas') === prev,
+    stageCanvasHandle,
+  );
+  assert.equal(sameStageCanvas, true, 'Stage Rive canvas stays mounted across phase transitions');
+  await touch.locator('.companion-owl').waitFor();
   for (const animal of ['rabbit', 'bear', 'squirrel']) {
     const button = touch.locator(`.animal-${animal}`);
     const before = await button.boundingBox();
+    const canvas = button.locator('.puppet-canvas[data-ready="true"] canvas');
+    await canvas.waitFor();
+    const idle = await canvas.screenshot();
     await button.focus();
     await touch.keyboard.press('Enter');
-    const sprite = button.locator('svg[data-gesture="greet"]');
-    await sprite.waitFor();
-    await touch.waitForFunction(
-      (animal) =>
-        document.querySelector(`.animal-${animal} [data-pose]`)?.getAttribute('data-pose') === '1',
-      animal,
-    );
-    await button.screenshot({ path: join(output, `gesture-${animal}-wave.png`) });
-    await touch.waitForFunction(
-      (animal) =>
-        document.querySelector(`.animal-${animal} [data-pose]`)?.getAttribute('data-pose') === '2',
-      animal,
-    );
-    await button.screenshot({ path: join(output, `gesture-${animal}-reply.png`) });
-    await touch.waitForFunction(
-      (animal) =>
-        document.querySelector(`.animal-${animal} [data-pose]`)?.getAttribute('data-pose') === '0',
-      animal,
+    await touch.waitForTimeout(240);
+    const reply = await canvas.screenshot();
+    assert.ok(
+      !idle.equals(reply),
+      `A live ${animal} puppet changes pose after the keyboard greeting`,
     );
     const after = await button.boundingBox();
     assert.ok(
@@ -353,7 +346,6 @@ try {
   await meal.getByRole('button', { name: '出发去森林', exact: true }).click();
   await meal.getByRole('button', { name: '敲敲树洞', exact: true }).click();
   await meal.getByRole('button', { name: '去野餐', exact: true }).click();
-  await meal.getByRole('button', { name: '把橡果送给小松鼠', exact: true }).click();
   for (const food of ['苹果', '香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
     await meal.getByRole('button', { name: `选择${food}`, exact: true }).click();
     await meal.getByRole('button', { name: '小松鼠', exact: true }).click();
@@ -365,11 +357,7 @@ try {
     6,
     'One friend can receive all six distinct foods',
   );
-  assert.equal(
-    await plate.locator('[data-plate-acorn]').count(),
-    1,
-    'The gift shares the plate with all six foods',
-  );
+  assert.equal(await meal.locator('.companion-owl').count(), 1, 'Owl stays beside the picnic');
   assert.equal(
     await plate.innerText(),
     '',
@@ -377,29 +365,15 @@ try {
   );
   await assertOneScreen(meal);
   await meal.screenshot({ path: join(output, 'plate-six-390.png'), fullPage: true });
-  const fur = await meal.evaluate(async () => {
-    const results = [];
-    for (const [animal, x, y] of [
-      ['bear', 151, 64],
-      ['squirrel', 109, 56],
-    ]) {
-      const element = document.querySelector(`.animal-${animal} image`);
-      const frame = element.parentElement;
-      const [regionX, regionY] = frame.getAttribute('viewBox').split(' ').map(Number);
-      const sampleX = regionX + x - Number(frame.getAttribute('x'));
-      const sampleY = regionY + y - Number(frame.getAttribute('y'));
-      const source = element.getAttribute('href');
-      const image = new Image();
-      image.src = source;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      results.push([...context.getImageData(sampleX, sampleY, 1, 1).data]);
-    }
-    return results;
+  const fur = await meal.evaluate(() => {
+    const hexToRgb = (hex) => {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    return ['bear', 'squirrel'].map((animal) => {
+      const head = document.querySelector(`.animal-${animal} svg[data-pose] ellipse[cy="96"]`);
+      return hexToRgb(head.getAttribute('fill'));
+    });
   });
   assert.ok(fur[0][0] - fur[0][2] > 45, 'Bear keeps warm caramel fur');
   assert.ok(Math.abs(fur[1][0] - fur[1][2]) < 25, 'Squirrel has distinct silver-gray fur');
@@ -407,6 +381,50 @@ try {
   console.log(
     'PASS persistent picture plates, six foods for one friend, and distinct character colors',
   );
+  const landscapeContext = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  const landscape = await landscapeContext.newPage();
+  landscape.on('pageerror', (error) => failures.push(error.message));
+  await landscape.goto(base);
+  await landscape.getByRole('heading', { name: '装好篮子' }).waitFor();
+  const landscapeScene = await landscape.locator('.picnic-scene').boundingBox();
+  assert.ok(
+    landscapeScene.width >= 840 && landscapeScene.height >= 388,
+    'Landscape mobile mode renders an immersive full-screen storybook stage',
+  );
+  assert.equal(
+    await landscape.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        document.documentElement.scrollHeight <= innerHeight + 1,
+    ),
+    true,
+    'Landscape mode fits one screen without overflow',
+  );
+  await landscape.getByRole('button', { name: '装入苹果' }).tap();
+  await landscape.getByRole('button', { name: '出发去森林' }).tap();
+  await landscape.getByRole('button', { name: '找找花丛里的朋友' }).tap();
+  await landscape.getByRole('button', { name: '去野餐' }).tap();
+  await landscape.locator('.serving-plate').first().waitFor();
+  const foodDock = await landscape.locator('.food-tray').boundingBox();
+  const landscapeBack = await landscape.getByRole('button', { name: '回去看看' }).boundingBox();
+  const landscapeNext = await landscape.getByRole('button', { name: '拍张纪念照' }).boundingBox();
+  assert.ok(
+    foodDock.x >= landscapeBack.x + landscapeBack.width &&
+      foodDock.x + foodDock.width <= landscapeNext.x,
+    'Floating food dock stays clear of bottom corner navigation buttons in landscape',
+  );
+  await landscape.getByRole('button', { name: '选择苹果' }).tap();
+  await landscape.getByRole('button', { name: '小熊', exact: true }).tap();
+  await landscape.getByRole('button', { name: '拍张纪念照' }).tap();
+  await landscape.getByRole('img', { name: '卡布的野餐纪念照' }).waitFor();
+  await landscape.screenshot({ path: join(output, 'photo-landscape-844.png'), fullPage: true });
+  await landscapeContext.close();
+  console.log('PASS mobile landscape immersive storybook mode at 844x390');
   assert.deepEqual(failures, []);
   console.log('PASS touch companions, keyboard gestures, reduced motion, and optional exploration');
 } finally {
