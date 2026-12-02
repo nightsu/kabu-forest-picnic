@@ -441,17 +441,22 @@ export function ButterflyArt({ animated = false }: { animated?: boolean } = {}) 
   if (!animated) {
     return (
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <g stroke="#5b4338" strokeWidth="3" strokeLinejoin="round">
-          <ellipse cx="42" cy="52" rx="24" ry="18" transform="rotate(-18 42 52)" fill="#f7c86a" />
-          <ellipse cx="78" cy="52" rx="24" ry="18" transform="rotate(18 78 52)" fill="#f7c86a" />
-          <ellipse cx="46" cy="76" rx="16" ry="13" transform="rotate(14 46 76)" fill="#f3a668" />
-          <ellipse cx="74" cy="76" rx="16" ry="13" transform="rotate(-14 74 76)" fill="#f3a668" />
-          <rect x="55" y="38" width="10" height="48" rx="5" fill="#63483b" />
+        <g stroke="#5b4338" strokeWidth="2.8" strokeLinejoin="round">
+          <path d="M57 58C38 30 14 26 14 48c0 16 18 22 40 16Z" fill="#f9d06d" />
+          <circle cx="32" cy="46" r="6" fill="#fff6d4" stroke="none" opacity=".75" />
+          <path d="M63 58C82 30 106 26 106 48c0 16-18 22-40 16Z" fill="#f9d06d" />
+          <circle cx="88" cy="46" r="6" fill="#fff6d4" stroke="none" opacity=".75" />
+          <path d="M56 64C34 68 24 84 36 92c10 7 20-4 22-22Z" fill="#f3a668" />
+          <path d="M64 64C86 68 96 84 84 92c-10 7-20-4-22-22Z" fill="#f3a668" />
+          <rect x="55" y="42" width="10" height="44" rx="5" fill="#684a3c" />
+          <circle cx="60" cy="40" r="6.5" fill="#684a3c" />
           <path
-            d="M58 40c-6-12-12-15-16-14M62 40c6-12 12-15 16-14"
+            d="M57 34c-6-11-12-15-17-13M63 34c6-11 12-15 17-13"
             fill="none"
             strokeLinecap="round"
           />
+          <circle cx="40" cy="21" r="2.2" fill="#684a3c" stroke="none" />
+          <circle cx="80" cy="21" r="2.2" fill="#684a3c" stroke="none" />
         </g>
       </svg>
     );
@@ -459,58 +464,64 @@ export function ButterflyArt({ animated = false }: { animated?: boolean } = {}) 
   return (
     <svg viewBox="0 0 520 480" className="butterfly-puppet" aria-hidden="true">
       <g className="butterfly-wing butterfly-wing-left" data-butterfly-part="left-wing">
-        <ellipse
-          cx="185"
-          cy="210"
-          rx="108"
-          ry="82"
-          transform="rotate(-18 185 210)"
-          fill="#f7c86a"
+        <path
+          d="M248 232C168 110 66 96 66 190c0 68 78 96 176 70Z"
+          fill="#f9d06d"
           stroke="#5b4338"
           strokeWidth="10"
+          strokeLinejoin="round"
         />
-        <ellipse
-          cx="205"
-          cy="316"
-          rx="72"
-          ry="56"
-          transform="rotate(14 205 316)"
+        <circle cx="144" cy="182" r="26" fill="#fff6d4" opacity=".78" />
+        <circle cx="192" cy="214" r="14" fill="#f28c6b" opacity=".6" />
+        <path
+          d="M244 260C150 278 108 346 158 380c44 28 84-16 92-92Z"
           fill="#f3a668"
           stroke="#5b4338"
           strokeWidth="10"
+          strokeLinejoin="round"
         />
+        <circle cx="176" cy="332" r="15" fill="#fff4d2" opacity=".72" />
       </g>
       <g className="butterfly-wing butterfly-wing-right" data-butterfly-part="right-wing">
-        <ellipse
-          cx="335"
-          cy="210"
-          rx="108"
-          ry="82"
-          transform="rotate(18 335 210)"
-          fill="#f7c86a"
+        <path
+          d="M272 232C352 110 454 96 454 190c0 68-78 96-176 70Z"
+          fill="#f9d06d"
           stroke="#5b4338"
           strokeWidth="10"
+          strokeLinejoin="round"
         />
-        <ellipse
-          cx="315"
-          cy="316"
-          rx="72"
-          ry="56"
-          transform="rotate(-14 315 316)"
+        <circle cx="376" cy="182" r="26" fill="#fff6d4" opacity=".78" />
+        <circle cx="328" cy="214" r="14" fill="#f28c6b" opacity=".6" />
+        <path
+          d="M276 260C370 278 412 346 362 380c-44 28-84-16-92-92Z"
           fill="#f3a668"
           stroke="#5b4338"
           strokeWidth="10"
+          strokeLinejoin="round"
         />
+        <circle cx="344" cy="332" r="15" fill="#fff4d2" opacity=".72" />
       </g>
       <g data-butterfly-part="body">
-        <rect x="242" y="150" width="36" height="196" rx="18" fill="#63483b" />
+        <rect
+          x="242"
+          y="168"
+          width="36"
+          height="178"
+          rx="18"
+          fill="#684a3c"
+          stroke="#5b4338"
+          strokeWidth="8"
+        />
+        <circle cx="260" cy="160" r="24" fill="#684a3c" stroke="#5b4338" strokeWidth="8" />
         <path
-          d="M254 156c-20-44-42-56-56-50M266 156c20-44 42-56 56-50"
+          d="M250 138c-22-44-44-58-62-50M270 138c22-44 44-58 62-50"
           fill="none"
           stroke="#5b4338"
           strokeWidth="9"
           strokeLinecap="round"
         />
+        <circle cx="188" cy="88" r="9" fill="#684a3c" />
+        <circle cx="332" cy="88" r="9" fill="#684a3c" />
       </g>
     </svg>
   );
@@ -528,15 +539,31 @@ function FrogPoseArt({ pose }: { pose: FrogPose }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <ellipse cx="155" cy="135" rx="34" ry="34" fill="#82bd6e" />
-      <ellipse cx="275" cy="135" rx="34" ry="34" fill="#82bd6e" />
-      <circle cx="155" cy="132" r="14" fill="#2e3b2e" stroke="none" />
-      <circle cx="275" cy="132" r="14" fill="#2e3b2e" stroke="none" />
-      <ellipse cx="215" cy="225" rx="122" ry="92" fill="#82bd6e" />
-      <ellipse cx="215" cy="248" rx="82" ry="54" fill="#d9ebb8" stroke="none" />
-      <path d="M170 218q45 28 90 0" fill="none" />
-      <ellipse cx="122" cy="306" rx="36" ry="20" fill="#6ea95c" />
-      <ellipse cx="308" cy="306" rx="36" ry="20" fill="#6ea95c" />
+      {/* Back legs */}
+      <ellipse cx="106" cy="272" rx="46" ry="34" transform="rotate(-18 106 272)" fill="#73b160" />
+      <ellipse cx="324" cy="272" rx="46" ry="34" transform="rotate(18 324 272)" fill="#73b160" />
+      {/* Webbed feet */}
+      <ellipse cx="104" cy="314" rx="40" ry="18" fill="#6aa557" />
+      <ellipse cx="326" cy="314" rx="40" ry="18" fill="#6aa557" />
+      {/* Plump body */}
+      <ellipse cx="215" cy="228" rx="118" ry="88" fill="#88c474" />
+      <ellipse cx="215" cy="252" rx="80" ry="52" fill="#e1f1c4" stroke="none" />
+      {/* Eye bumps */}
+      <circle cx="152" cy="136" r="38" fill="#88c474" />
+      <circle cx="278" cy="136" r="38" fill="#88c474" />
+      <circle cx="152" cy="134" r="24" fill="#fffdf6" stroke="none" />
+      <circle cx="278" cy="134" r="24" fill="#fffdf6" stroke="none" />
+      <circle cx="154" cy="134" r="13" fill="#2b382b" stroke="none" />
+      <circle cx="276" cy="134" r="13" fill="#2b382b" stroke="none" />
+      <circle cx="159" cy="128" r="5" fill="#ffffff" stroke="none" />
+      <circle cx="281" cy="128" r="5" fill="#ffffff" stroke="none" />
+      {/* Rosy cheeks & gentle smile */}
+      <ellipse cx="136" cy="204" rx="22" ry="14" fill="#f5a7a7" stroke="none" opacity=".6" />
+      <ellipse cx="294" cy="204" rx="22" ry="14" fill="#f5a7a7" stroke="none" opacity=".6" />
+      <path d="M166 206q49 32 98 0" fill="none" strokeWidth="9" />
+      {/* Little front hands */}
+      <path d="M168 270l-14 38M262 270l14 38" strokeWidth="14" stroke="#78b564" />
+      <path d="M168 270l-14 38M262 270l14 38" strokeWidth="7" stroke="#3c5e3a" />
     </g>
   );
 }
@@ -567,15 +594,22 @@ export function AcornArt(props: ArtProps) {
   return (
     <svg viewBox="0 0 120 120" aria-hidden="true" {...props}>
       <g stroke="#5b3a24" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="60" cy="104" rx="24" ry="6" fill="#3a5d42" opacity=".15" stroke="none" />
-        <path d="M60 22c3-8 9-12 15-12" fill="none" strokeWidth="5" />
-        <path d="M32 52c0 28 14 48 28 50 14-2 28-22 28-50H32Z" fill="#c98548" />
-        <path d="M25 54c0-18 16-30 35-30s35 12 35 30c-12 6-58 6-70 0Z" fill="#8c5430" />
+        <ellipse cx="60" cy="105" rx="24" ry="6" fill="#3a5d42" opacity=".16" stroke="none" />
+        <path d="M60 22c3-8 10-13 17-12" fill="none" strokeWidth="5.5" />
+        <path d="M32 52c0 28 14 48 28 51 14-3 28-23 28-51H32Z" fill="#d38e4d" />
         <path
-          d="M40 38l8 12M56 34l8 16M72 36l6 14"
-          stroke="#6c3d20"
-          strokeWidth="2.4"
-          opacity=".6"
+          d="M44 60c0 16 6 28 13 33"
+          fill="none"
+          stroke="#f6d29c"
+          strokeWidth="4.5"
+          opacity=".7"
+        />
+        <path d="M24 54c0-18 16-30 36-30s36 12 36 30c-14 7-58 7-72 0Z" fill="#8b532e" />
+        <path
+          d="M36 38l10 14M52 33l10 18M68 33l10 18M80 39l6 11M34 46l18-12M48 52l22-16M68 52l16-12"
+          stroke="#65381c"
+          strokeWidth="2.2"
+          opacity=".65"
         />
       </g>
     </svg>
@@ -586,25 +620,101 @@ export function DiscoveryArt({ item }: { item: Discovery }) {
   return (
     <svg viewBox="0 0 160 120" aria-hidden="true">
       {item === 'butterfly' && (
-        <g stroke="#4b6845" strokeWidth="3" strokeLinejoin="round">
-          <ellipse cx="80" cy="86" rx="64" ry="26" fill="#7cb36d" />
-          <circle cx="52" cy="70" r="10" fill="#f7b2b7" />
-          <circle cx="82" cy="62" r="11" fill="#ffe17d" />
-          <circle cx="110" cy="74" r="10" fill="#d9b8f5" />
+        <g stroke="#4b6845" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+          <ellipse cx="80" cy="102" rx="64" ry="12" fill="#3f6239" opacity=".16" stroke="none" />
+          {/* Layered leafy bush */}
+          <circle cx="42" cy="84" r="24" fill="#6ca85e" />
+          <circle cx="118" cy="84" r="24" fill="#6ca85e" />
+          <circle cx="64" cy="70" r="28" fill="#7cb86c" />
+          <circle cx="96" cy="70" r="28" fill="#7cb86c" />
+          <ellipse cx="80" cy="90" rx="62" ry="20" fill="#86c274" />
+          {/* Soft grass tufts */}
+          <path
+            d="M36 96l-4-10M44 96l3-9M118 96l4-10M110 96l-3-8"
+            stroke="#538049"
+            strokeWidth="2.4"
+          />
+          {/* Five-petal blossoms */}
+          <g stroke="#6b4e42" strokeWidth="1.8">
+            <circle cx="44" cy="66" r="7" fill="#f7b2b7" />
+            <circle cx="54" cy="66" r="7" fill="#f7b2b7" />
+            <circle cx="49" cy="58" r="7" fill="#f7b2b7" />
+            <circle cx="49" cy="73" r="7" fill="#f7b2b7" />
+            <circle cx="49" cy="66" r="4.5" fill="#ffe680" stroke="none" />
+
+            <circle cx="77" cy="54" r="7.5" fill="#fff2a6" />
+            <circle cx="88" cy="54" r="7.5" fill="#fff2a6" />
+            <circle cx="82.5" cy="46" r="7.5" fill="#fff2a6" />
+            <circle cx="82.5" cy="62" r="7.5" fill="#fff2a6" />
+            <circle cx="82.5" cy="54" r="4.8" fill="#f3a668" stroke="none" />
+
+            <circle cx="106" cy="72" r="6.5" fill="#dfc0f7" />
+            <circle cx="116" cy="72" r="6.5" fill="#dfc0f7" />
+            <circle cx="111" cy="65" r="6.5" fill="#dfc0f7" />
+            <circle cx="111" cy="78" r="6.5" fill="#dfc0f7" />
+            <circle cx="111" cy="72" r="4.2" fill="#ffe680" stroke="none" />
+          </g>
         </g>
       )}
       {item === 'frog' && (
-        <g stroke="#44707a" strokeWidth="3" strokeLinejoin="round">
-          <ellipse cx="80" cy="84" rx="66" ry="26" fill="#89c9d4" />
-          <ellipse cx="62" cy="82" rx="22" ry="12" fill="#7ab86b" />
-          <ellipse cx="104" cy="90" rx="18" ry="10" fill="#7ab86b" />
+        <g stroke="#44707a" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+          {/* Pond water with subtle highlight */}
+          <ellipse cx="80" cy="86" rx="68" ry="26" fill="#82c5d2" />
+          <ellipse cx="80" cy="82" rx="56" ry="18" fill="#9cd6e0" stroke="none" opacity=".7" />
+          <path
+            d="M40 88c14 5 30 6 44 4"
+            fill="none"
+            stroke="#e4f7fa"
+            strokeWidth="2.4"
+            opacity=".8"
+          />
+          {/* Reeds on pond edge */}
+          <path
+            d="M24 84c-2-14-5-24-8-32M30 82c1-12 2-20 4-28M136 82c3-14 6-22 8-30"
+            stroke="#5c8a52"
+            strokeWidth="2.8"
+          />
+          {/* Notched lily pads */}
+          <path d="M42 82a20 11 0 1 0 38-3l-18 3Z" fill="#78b868" stroke="#426c47" />
+          <path d="M90 92a17 9 0 1 0 32-2l-15 2Z" fill="#78b868" stroke="#426c47" />
+          {/* Tiny pink lotus bud */}
+          <path
+            d="M104 82c0-10 6-16 8-16s8 6 8 16c-5 2-11 2-16 0Z"
+            fill="#f7b7c2"
+            stroke="#7d4f58"
+            strokeWidth="2"
+          />
         </g>
       )}
       {item === 'acorn' && (
-        <g stroke="#5b3d28" strokeWidth="3" strokeLinejoin="round">
-          <path d="M44 96l8-56h56l8 56c-20 10-52 10-72 0Z" fill="#a87248" />
-          <ellipse cx="80" cy="40" rx="28" ry="10" fill="#e1bc8c" />
-          <ellipse cx="80" cy="74" rx="14" ry="16" fill="#4f3320" />
+        <g stroke="#5b3d28" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+          <ellipse cx="80" cy="104" rx="54" ry="11" fill="#3f6239" opacity=".16" stroke="none" />
+          {/* Tree stump with flared roots */}
+          <path
+            d="M32 100c10-6 14-18 16-34l4-26h56l4 26c2 16 6 28 16 34-16 6-30 6-48 6s-32 0-48-6Z"
+            fill="#a97349"
+          />
+          {/* Bark grain lines */}
+          <path
+            d="M56 54v36M104 56v34M46 86l6-10M114 86l-6-10"
+            stroke="#7b4f30"
+            strokeWidth="2.2"
+            opacity=".7"
+          />
+          {/* Stump top with growth rings */}
+          <ellipse cx="80" cy="40" rx="28" ry="10" fill="#e5c293" />
+          <ellipse cx="80" cy="40" rx="18" ry="6" fill="none" stroke="#c39561" strokeWidth="2" />
+          <ellipse cx="80" cy="40" rx="8" ry="2.8" fill="none" stroke="#c39561" strokeWidth="1.8" />
+          {/* Cozy dark tree hollow */}
+          <ellipse cx="80" cy="76" rx="16" ry="18" fill="#492e1c" />
+          <ellipse cx="80" cy="79" rx="11" ry="12" fill="#2f1c10" stroke="none" />
+          {/* Little sprout leaf on the side */}
+          <path
+            d="M112 72c8-8 16-8 18-2-6 6-14 6-18 2Z"
+            fill="#7cb86c"
+            stroke="#476c42"
+            strokeWidth="2.2"
+          />
         </g>
       )}
     </svg>

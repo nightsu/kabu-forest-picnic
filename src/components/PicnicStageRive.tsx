@@ -151,13 +151,16 @@ function PicnicStageCanvas({
   useEffect(() => {
     if (!loaded || !rive || !vm || failed) return;
     let active = true;
-    void waitForFirstRiveFrame(rive).then(() => {
+    void waitForFirstRiveFrame(rive, requestAnimationFrame, {
+      canvas,
+      expectOpaqueStage: true,
+    }).then(() => {
       if (active) setReady(true);
     });
     return () => {
       active = false;
     };
-  }, [loaded, rive, vm, failed]);
+  }, [loaded, rive, vm, canvas, failed]);
 
   useEffect(() => {
     if (!vm || failed) return;

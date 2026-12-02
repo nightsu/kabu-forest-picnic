@@ -37,21 +37,38 @@ body {
   animation: none;
 }
 .scene-basket {
-  transform: translateX(-50%);
+  z-index: 3;
+  left: 14%;
+  bottom: 12%;
+  width: 148px;
+  transform: translateX(-50%) rotate(-4deg);
 }
 .scene-blanket {
-  height: 35%;
-  bottom: 7%;
-  width: 56%;
-  left: 67%;
+  height: 36%;
+  bottom: 6%;
+  width: 66%;
+  left: 50%;
 }
 .phase-2 .scene-blanket {
-  width: 80%;
-  height: 35%;
-  bottom: 7%;
+  width: 66%;
+  height: 36%;
+  bottom: 6%;
+  left: 50%;
 }
 .picnic-scene .animal {
   bottom: 16%;
+}
+.picnic-scene .animal-rabbit {
+  left: 34%;
+}
+.picnic-scene .animal-bear {
+  left: 50%;
+}
+.picnic-scene .animal-squirrel {
+  left: 66%;
+}
+.picnic-scene .discoveries {
+  z-index: 3;
 }
 .picnic-scene .weather-button {
   z-index: 4;
@@ -519,8 +536,24 @@ body {
   background-image: var(--fabric);
 }
 @media (max-width: 760px) {
+  .scene-blanket,
   .phase-2 .scene-blanket {
-    width: 96%;
+    width: 88%;
+    left: 50%;
+  }
+  .picnic-scene .animal-rabbit {
+    left: 28%;
+  }
+  .picnic-scene .animal-bear {
+    left: 50%;
+  }
+  .picnic-scene .animal-squirrel {
+    left: 72%;
+  }
+  .picnic-scene .scene-basket {
+    left: 11%;
+    width: 96px;
+    bottom: 9%;
   }
   .discovery-art > svg {
     height: 110px;
@@ -565,7 +598,22 @@ body {
     left: 67%;
   }
   .phase-0 .scene-blanket {
-    width: 76%;
+    width: 92%;
+    left: 50%;
+  }
+  .picnic-scene .animal-rabbit {
+    left: 26%;
+  }
+  .picnic-scene .animal-bear {
+    left: 50%;
+  }
+  .picnic-scene .animal-squirrel {
+    left: 74%;
+  }
+  .picnic-scene .scene-basket {
+    left: 10%;
+    bottom: 4%;
+    width: 68px;
   }
   .discovery-art > svg {
     height: 94px;
@@ -608,7 +656,9 @@ body {
   background: transparent;
 }
 .picnic-scene:has(.stage-canvas[data-ready='true']) > .landscape,
-.picnic-scene:has(.stage-canvas[data-ready='true']) > .scene-blanket {
+.picnic-scene:has(.stage-canvas[data-ready='true']) > .scene-blanket,
+.picnic-scene:has(.stage-canvas[data-ready='true']) > .rain-overlay,
+.picnic-scene:has(.stage-canvas[data-ready='true']) > .shelter-anchor .umbrella {
   opacity: 0;
   transition: opacity 160ms ease-out;
 }
