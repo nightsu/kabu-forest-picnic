@@ -9,7 +9,7 @@ import '../src/styles.css';
 import '../src/plush.css';
 
 function start(): PicnicState {
-  return { ...initialState(), phase: 2, packed: [...FOODS], discoveries: ['acorn'] };
+  return { ...initialState(), phase: 2, packed: [...FOODS], discoveries: ['owl'] };
 }
 function Sandbox() {
   const [state, dispatch] = useReducer(update, undefined, start);

@@ -1,5 +1,5 @@
 import type { Discovery } from '../game/model';
-import { AcornArt, ButterflyArt, FrogArt } from './SvgArtwork';
+import { ButterflyArt, FrogArt, OwlArt } from './SvgArtwork';
 
 export function DiscoveryFriend({ item, playCount }: { item: Discovery; playCount: number }) {
   const playing = playCount > 0;
@@ -21,7 +21,7 @@ export function DiscoveryFriend({ item, playCount }: { item: Discovery; playCoun
         ) : item === 'frog' ? (
           <FrogArt animated={playing} />
         ) : (
-          <AcornArt />
+          <OwlArt animated={playing} />
         )}
       </span>
     </span>

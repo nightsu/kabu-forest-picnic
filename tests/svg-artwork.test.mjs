@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FOODS, ANIMALS } from '../src/game/model';
 import {
-  AcornArt,
+  OwlArt,
   AnimalArt,
   BasketArt,
   BlanketArt,
@@ -34,14 +34,11 @@ test('blanket colors change vector fill palette for peach, sage, and lavender', 
   assert.equal(peach.includes('<image'), false);
 });
 
-test('serving plate, acorn, weather, journey icons, and animal fallbacks contain zero raster images', () => {
-  const plate = renderToStaticMarkup(
-    createElement(ServingArt, { foods: ['apple', 'water'], acorn: true }),
-  );
+test('serving plate, owl, weather, journey icons, and animal fallbacks contain zero raster images', () => {
+  const plate = renderToStaticMarkup(createElement(ServingArt, { foods: ['apple', 'water'] }));
   assert.equal(plate.includes('<image'), false);
   assert.ok(plate.includes('data-plate-food="apple"'));
   assert.ok(plate.includes('data-plate-food="water"'));
-  assert.ok(plate.includes('data-plate-acorn="true"'));
 
   for (const phase of [0, 1, 2, 3]) {
     const icon = renderToStaticMarkup(createElement(JourneyArt, { phase }));
@@ -51,7 +48,7 @@ test('serving plate, acorn, weather, journey icons, and animal fallbacks contain
     const fallback = renderToStaticMarkup(createElement(AnimalArt, { animal, happy: true }));
     assert.equal(fallback.includes('<image'), false);
   }
-  assert.equal(renderToStaticMarkup(createElement(AcornArt)).includes('<image'), false);
+  assert.equal(renderToStaticMarkup(createElement(OwlArt)).includes('<image'), false);
   assert.equal(
     renderToStaticMarkup(createElement(WeatherArt, { weather: 'rain' })).includes('<image'),
     false,

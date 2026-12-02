@@ -7,7 +7,13 @@ import bear from '../assets/rive/bear.riv?url';
 import squirrel from '../assets/rive/squirrel.riv?url';
 
 const files = { rabbit, bear, squirrel };
-export type PuppetAction = 'onPatHead' | 'onPokeBelly' | 'onWave' | 'onEatNormal' | 'onEatFavorite';
+export type PuppetAction =
+  | 'onPatHead'
+  | 'onPokeBelly'
+  | 'onTickleFeet'
+  | 'onWave'
+  | 'onEatNormal'
+  | 'onEatFavorite';
 export interface Puppet {
   play: (action: PuppetAction) => void;
   look: (x: number | null, y: number | null) => void;

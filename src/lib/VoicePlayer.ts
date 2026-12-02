@@ -17,8 +17,10 @@ export class VoicePlayer {
     const id = recordings.get(message);
     if (!id) return;
     if (this.current?.id === id) return;
+    const url = this.resolveUrl(id);
+    if (!url) return;
     this.stop();
-    const clip = this.createClip(this.resolveUrl(id));
+    const clip = this.createClip(url);
     clip.volume = 0.85;
     this.current = { id, clip };
     const finish = () => {

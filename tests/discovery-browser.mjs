@@ -56,11 +56,11 @@ async function trace(locator, item) {
       rangeY >= Math.min(70, result.scene.height * 0.2),
       `Frog makes a visible high jump: ${rangeY.toFixed(1)}px`,
     );
-  if (item === 'acorn') {
-    assert.ok(rangeX >= 20, `Acorn rolls out instead of turning in place: ${rangeX.toFixed(1)}px`);
+  if (item === 'owl') {
+    assert.ok(rangeY >= 20, `Owl peeks and flutters vertically: ${rangeY.toFixed(1)}px`);
     assert.ok(
       result.samples.every((sample) => sample.rotation < 1),
-      'Acorn never flips upside down',
+      'Owl stays upright while fluttering',
     );
   }
   assert.ok(
@@ -101,7 +101,7 @@ try {
     for (const [item, label] of [
       ['butterfly', '找找花丛里的朋友'],
       ['frog', '看看池塘里的朋友'],
-      ['acorn', '敲敲树洞'],
+      ['owl', '敲敲树洞'],
     ]) {
       const button = page.getByRole('button', { name: label, exact: true });
       await button.click();
@@ -202,13 +202,12 @@ try {
     for (const [item, label] of [
       ['butterfly', '和蝴蝶玩'],
       ['frog', '和小青蛙玩'],
+      ['owl', '和小猫头鹰玩'],
     ]) {
       const button = page.getByRole('button', { name: label, exact: true });
       await button.click();
       await trace(button, item);
     }
-    await page.getByRole('button', { name: '把橡果送给小松鼠', exact: true }).click();
-    await page.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
     assert.deepEqual(errors, []);
     await context.close();
   }

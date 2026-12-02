@@ -126,13 +126,7 @@ try {
     await page.getByRole('button', { name: '和蝴蝶玩', exact: true }).click();
     await assertOneScreen(page);
     await page.getByRole('button', { name: '和小青蛙玩', exact: true }).click();
-    await page.getByRole('button', { name: '把橡果送给小松鼠' }).click();
-    await page.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
-    assert.equal(
-      await page.locator('.companion-acorn').count(),
-      0,
-      'Gifted acorn leaves the ground',
-    );
+    await page.getByRole('button', { name: '和小猫头鹰玩', exact: true }).click();
     await page.getByRole('button', { name: '小兔', exact: true }).click();
     assert.equal(await page.locator('.animal-rabbit .animal-playing').count(), 1);
     assert.equal(
@@ -143,7 +137,7 @@ try {
       'Reduced-motion preference disables the new gestures',
     );
     await page.reload();
-    await page.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
+    await page.locator('.companion-owl').waitFor();
     await page.getByRole('button', { name: '选择苹果' }).click();
     await page.getByRole('button', { name: '小熊', exact: true }).click();
     await page.locator('.animal-bear [data-gesture="eat"]').waitFor();
@@ -226,11 +220,11 @@ try {
     await assertOneScreen(page);
     const photoNextBox = await page.getByRole('button', { name: '再去野餐' }).boundingBox();
     assert.ok(Math.abs(photoNextBox.y - nextBox.y) < 2, 'Photo keeps the same navigation anchor');
-    assert.equal(await page.locator('[data-memory-discovery]').count(), 2);
+    assert.equal(await page.locator('[data-memory-discovery]').count(), 3);
     assert.equal(
-      await page.locator('[data-memory-plate="squirrel"] [data-plate-acorn]').count(),
+      await page.locator('[data-memory-discovery="owl"]').count(),
       1,
-      'Photo places the gifted acorn in the squirrel plate',
+      'Photo includes the baby owl companion',
     );
     assert.equal(
       await page.locator('[data-memory-plate="bear"] [data-plate-food="apple"]').count(),
@@ -247,9 +241,6 @@ try {
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), 1800);
     assert.equal(png.readUInt32BE(20), 1260);
-    await page.getByRole('button', { name: '给大人的小纸条' }).click();
-    assert.equal(await page.getByRole('dialog').isVisible(), true);
-    await page.getByRole('button', { name: '知道啦' }).click();
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
@@ -306,7 +297,7 @@ try {
     '去野餐',
     '和蝴蝶玩',
     '和小青蛙玩',
-    '把橡果送给小松鼠',
+    '和小猫头鹰玩',
   ]) {
     await touch.getByRole('button', { name, exact: true }).tap();
   }
@@ -315,7 +306,7 @@ try {
     stageCanvasHandle,
   );
   assert.equal(sameStageCanvas, true, 'Stage Rive canvas stays mounted across phase transitions');
-  await touch.locator('[data-animal-plate="squirrel"] [data-plate-acorn]').waitFor();
+  await touch.locator('.companion-owl').waitFor();
   for (const animal of ['rabbit', 'bear', 'squirrel']) {
     const button = touch.locator(`.animal-${animal}`);
     const before = await button.boundingBox();
@@ -355,7 +346,6 @@ try {
   await meal.getByRole('button', { name: '出发去森林', exact: true }).click();
   await meal.getByRole('button', { name: '敲敲树洞', exact: true }).click();
   await meal.getByRole('button', { name: '去野餐', exact: true }).click();
-  await meal.getByRole('button', { name: '把橡果送给小松鼠', exact: true }).click();
   for (const food of ['苹果', '香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
     await meal.getByRole('button', { name: `选择${food}`, exact: true }).click();
     await meal.getByRole('button', { name: '小松鼠', exact: true }).click();
@@ -367,11 +357,7 @@ try {
     6,
     'One friend can receive all six distinct foods',
   );
-  assert.equal(
-    await plate.locator('[data-plate-acorn]').count(),
-    1,
-    'The gift shares the plate with all six foods',
-  );
+  assert.equal(await meal.locator('.companion-owl').count(), 1, 'Owl stays beside the picnic');
   assert.equal(
     await plate.innerText(),
     '',

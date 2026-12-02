@@ -26,7 +26,13 @@ export function preloadStageRiveAssets(): Promise<void> {
   return preloadRiveAssets(RIVE_STAGE_URLS);
 }
 
-export type AnimalAction = 'Wave' | 'PatHead' | 'PokeBelly' | 'EatNormal' | 'EatFavorite';
+export type AnimalAction =
+  | 'Wave'
+  | 'PatHead'
+  | 'PokeBelly'
+  | 'TickleFeet'
+  | 'EatNormal'
+  | 'EatFavorite';
 
 export interface StageController {
   playAnimal: (animal: Animal, action: AnimalAction) => void;
@@ -45,7 +51,7 @@ const BLANKET_INDEX: Record<Blanket, number> = {
 const DISCOVERY_TRIGGER: Record<Discovery, string> = {
   butterfly: 'onPlayButterfly',
   frog: 'onPlayFrog',
-  acorn: 'onPlayAcorn',
+  owl: 'onPlayAcorn',
 };
 
 const ANIMAL_LOOK_PROPS = [
@@ -194,8 +200,8 @@ function PicnicStageCanvas({
     setBool('showDaisy', daisy);
     setBool('butterflyFound', state.discoveries.includes('butterfly'));
     setBool('frogFound', state.discoveries.includes('frog'));
-    setBool('acornFound', state.discoveries.includes('acorn'));
-    setBool('acornGifted', state.acornGifted);
+    setBool('acornFound', state.discoveries.includes('owl'));
+    setBool('acornGifted', false);
 
     if (reducedMotion) {
       rive?.drawFrame();

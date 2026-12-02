@@ -1,5 +1,5 @@
 export {
-  AcornArt,
+  OwlArt,
   AnimalArt,
   BasketArt,
   BlanketArt,

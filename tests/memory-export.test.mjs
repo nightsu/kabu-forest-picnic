@@ -9,9 +9,8 @@ test('MemoryCard renders unified stagePhoto and inline vector plates without ext
   let state = update(initialState(), { type: 'PACK', food: 'apple' });
   state = update(state, { type: 'NEXT' });
   state = update(state, { type: 'DISCOVER', item: 'butterfly' });
-  state = update(state, { type: 'DISCOVER', item: 'acorn' });
+  state = update(state, { type: 'DISCOVER', item: 'owl' });
   state = update(state, { type: 'NEXT' });
-  state = update(state, { type: 'GIVE_ACORN' });
   state = update(state, { type: 'SELECT', food: 'apple' });
   state = update(state, { type: 'FEED', animal: 'bear' });
   state = update(state, { type: 'NEXT' });
@@ -24,6 +23,5 @@ test('MemoryCard renders unified stagePhoto and inline vector plates without ext
   assert.equal(markup.includes('.webp'), false, 'No external webp atlas references');
   assert.ok(markup.includes('data-memory-plate="bear"'));
   assert.ok(markup.includes('data-plate-food="apple"'));
-  assert.ok(markup.includes('data-memory-plate="squirrel"'));
-  assert.ok(markup.includes('data-plate-acorn="true"'));
+  assert.ok(markup.includes('data-memory-discovery="owl"'));
 });

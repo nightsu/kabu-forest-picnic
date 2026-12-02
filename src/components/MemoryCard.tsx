@@ -1,12 +1,5 @@
 import { Landscape } from './Landscape';
-import {
-  AcornArt,
-  AnimalArt,
-  BlanketArt,
-  ButterflyArt,
-  FrogArt,
-  UmbrellaArt,
-} from './Illustrations';
+import { AnimalArt, BlanketArt, ButterflyArt, FrogArt, OwlArt, UmbrellaArt } from './Illustrations';
 import type { PicnicState } from '../game/model';
 import { ANIMALS } from '../game/model';
 import { WeatherArt } from './SvgArtwork';
@@ -90,7 +83,6 @@ export function MemoryCard({
           <g key={animal} data-memory-plate={animal}>
             <ServingArt
               foods={state.served.filter((item) => item.animal === animal).map((item) => item.food)}
-              acorn={animal === 'squirrel' && state.acornGifted}
               x={370 + i * 158}
               y={358}
               width={150}
@@ -108,27 +100,19 @@ export function MemoryCard({
             height={167}
           />
         )}
-        {state.discoveries
-          .filter((item) => item !== 'acorn' || !state.acornGifted)
-          .map((item) => (
-            <svg
-              key={item}
-              data-memory-discovery={item}
-              x={item === 'butterfly' ? 300 : item === 'frog' ? 900 : state.acornGifted ? 735 : 300}
-              y={item === 'butterfly' ? 200 : 425}
-              width={65}
-              height={65}
-              viewBox="0 0 100 100"
-            >
-              {item === 'butterfly' ? (
-                <ButterflyArt />
-              ) : item === 'frog' ? (
-                <FrogArt />
-              ) : (
-                <AcornArt />
-              )}
-            </svg>
-          ))}
+        {state.discoveries.map((item) => (
+          <svg
+            key={item}
+            data-memory-discovery={item}
+            x={item === 'butterfly' ? 280 : item === 'frog' ? 890 : 210}
+            y={item === 'butterfly' ? 195 : item === 'frog' ? 420 : 390}
+            width={item === 'owl' ? 76 : 65}
+            height={item === 'owl' ? 76 : 65}
+            viewBox="0 0 120 120"
+          >
+            {item === 'butterfly' ? <ButterflyArt /> : item === 'frog' ? <FrogArt /> : <OwlArt />}
+          </svg>
+        ))}
       </svg>
       <text
         x="600"

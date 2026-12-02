@@ -169,12 +169,42 @@
                 </Node>
             </Node>
 
-            <!-- Umbrella wooden pole behind animals -->
-            <Node x="600" y="318" scaleY="0.2" opacity="0" name="UmbrellaPole" id="0:150">
-                <Shape x="0" y="0">
-                    <Rectangle width="14" height="224" cornerRadiusTL="7"/>
+            <!-- Side-standing curved wooden umbrella pole planted in the right-rear grass -->
+            <Node x="954" y="356" scaleY="0.2" opacity="0" name="UmbrellaPole" id="0:150">
+                <!-- Tiny grass tufts hugging the base (front-most) -->
+                <Shape x="-16" y="7" name="BaseTuftLeft">
+                    <Ellipse width="16" height="10"/>
+                    <Fill><SolidColor colorValue="FF8BB870"/></Fill>
+                </Shape>
+                <Shape x="16" y="7" name="BaseTuftRight">
+                    <Ellipse width="16" height="10"/>
+                    <Fill><SolidColor colorValue="FF8BB870"/></Fill>
+                </Shape>
+                <!-- Wooden anchor base planted in grass -->
+                <Shape x="0" y="2" name="PoleBase">
+                    <Rectangle width="38" height="14" cornerRadiusTL="7"/>
                     <Fill><SolidColor colorValue="FF9C6B43"/></Fill>
                     <Stroke thickness="3"><SolidColor colorValue="FF614025"/></Stroke>
+                </Shape>
+                <!-- Curved wooden cantilever shaft: warm wood fill in front of dark outline -->
+                <Shape name="PoleShaftFill">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <CubicDetachedVertex x="0" y="-2" inRotation="0" inDistance="0" outRotation="-1.57" outDistance="125"/>
+                        <CubicDetachedVertex x="-126" y="-186" inRotation="0.12" inDistance="115" outRotation="0" outDistance="0"/>
+                    </PointsPath>
+                    <Stroke thickness="11" cap="1" join="1"><SolidColor colorValue="FF9C6B43"/></Stroke>
+                </Shape>
+                <Shape name="PoleShaftOutline">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <CubicDetachedVertex x="0" y="-2" inRotation="0" inDistance="0" outRotation="-1.57" outDistance="125"/>
+                        <CubicDetachedVertex x="-126" y="-186" inRotation="0.12" inDistance="115" outRotation="0" outDistance="0"/>
+                    </PointsPath>
+                    <Stroke thickness="17" cap="1" join="1"><SolidColor colorValue="FF614025"/></Stroke>
+                </Shape>
+                <!-- Soft ground shadow under stand -->
+                <Shape x="0" y="9" opacity="0.22" name="PoleShadow">
+                    <Ellipse width="58" height="16"/>
+                    <Fill><SolidColor colorValue="FF3A5B37"/></Fill>
                 </Shape>
             </Node>
         </Node>

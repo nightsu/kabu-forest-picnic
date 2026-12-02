@@ -6,7 +6,7 @@ export {
   BlanketArt,
   ButterflyArt,
   FrogArt,
-  AcornArt,
+  OwlArt,
 } from './SvgArtwork';
 
 export function Sprout({ className = '' }: { className?: string }) {

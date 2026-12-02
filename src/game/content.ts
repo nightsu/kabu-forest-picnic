@@ -26,7 +26,7 @@ export const blanketColors: Record<Blanket, string> = {
 export const discoveryNames: Record<Discovery, string> = {
   butterfly: '蝴蝶',
   frog: '小青蛙',
-  acorn: '橡果',
+  owl: '小猫头鹰',
 };
 export const chapters = [
   {

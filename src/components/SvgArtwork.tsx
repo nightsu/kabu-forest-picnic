@@ -361,23 +361,38 @@ export function UmbrellaArt({
           <path
             d={
               layer === 'canopy'
-                ? 'M0 0H600V120H330Q310 100 299 100Q288 100 268 120H0Z'
+                ? 'M0 0H600V120H0Z'
                 : layer === 'canopy-back'
                   ? 'M0 0H600V120H0Z'
                   : layer === 'pole'
-                    ? 'M270 120H325V330H270Z'
-                    : 'M0 0H600V120H325V330H270V120H0Z'
+                    ? 'M450 120H600V330H450Z'
+                    : 'M0 0H600V330H0Z'
             }
           />
         </clipPath>
       </defs>
       <g clipPath={`url(#${id})`}>
+        {/* Side-standing curved wooden pole planted on right-rear grass */}
+        <path
+          d="M498 106C554 128 576 196 574 316"
+          fill="none"
+          stroke="#614025"
+          strokeWidth="22"
+          strokeLinecap="round"
+        />
+        <path
+          d="M498 106C554 128 576 196 574 316"
+          fill="none"
+          stroke="#9c6b43"
+          strokeWidth="15"
+          strokeLinecap="round"
+        />
         <rect
-          x="291"
-          y="108"
-          width="18"
-          height="214"
-          rx="9"
+          x="552"
+          y="310"
+          width="42"
+          height="14"
+          rx="7"
           fill="#9c6b43"
           stroke="#614025"
           strokeWidth="3"
@@ -590,27 +605,71 @@ export function FrogArt({ animated = false, pose }: { animated?: boolean; pose?:
   );
 }
 
-export function AcornArt(props: ArtProps) {
+export function OwlArt({ animated = false, ...props }: ArtProps & { animated?: boolean }) {
   return (
-    <svg viewBox="0 0 120 120" aria-hidden="true" {...props}>
-      <g stroke="#5b3a24" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="60" cy="105" rx="24" ry="6" fill="#3a5d42" opacity=".16" stroke="none" />
-        <path d="M60 22c3-8 10-13 17-12" fill="none" strokeWidth="5.5" />
-        <path d="M32 52c0 28 14 48 28 51 14-3 28-23 28-51H32Z" fill="#d38e4d" />
+    <svg
+      viewBox="0 0 120 120"
+      className={animated ? 'owl-art owl-animated' : 'owl-art'}
+      aria-hidden="true"
+      {...props}
+    >
+      <g stroke="#5b3d28" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        {/* Soft perch shadow */}
+        <ellipse cx="60" cy="106" rx="28" ry="6" fill="#3a5d42" opacity=".18" stroke="none" />
+        {/* Tiny golden feet */}
         <path
-          d="M44 60c0 16 6 28 13 33"
+          d="M47 98v6M43 103l4-2 4 2M73 98v6M69 103l4-2 4 2"
           fill="none"
-          stroke="#f6d29c"
-          strokeWidth="4.5"
-          opacity=".7"
+          stroke="#d9913b"
+          strokeWidth="3.2"
         />
-        <path d="M24 54c0-18 16-30 36-30s36 12 36 30c-14 7-58 7-72 0Z" fill="#8b532e" />
+        {/* Left & right articulated wings */}
+        <g className="owl-wing owl-wing-left">
+          <path d="M32 62C17 65 13 81 24 91c6 5 14 2 16-6l-2-19Z" fill="#a57249" />
+          <path
+            d="M24 73c3 2 6 3 9 2M26 81c3 2 6 2 8 1"
+            fill="none"
+            stroke="#7d5231"
+            strokeWidth="2"
+          />
+        </g>
+        <g className="owl-wing owl-wing-right">
+          <path d="M88 62c15 3 19 19 8 29-6 5-14 2-16-6l2-19Z" fill="#a57249" />
+          <path
+            d="M96 73c-3 2-6 3-9 2M94 81c-3 2-6 2-8 1"
+            fill="none"
+            stroke="#7d5231"
+            strokeWidth="2"
+          />
+        </g>
+        {/* Plump round owl body + cute ear tufts */}
         <path
-          d="M36 38l10 14M52 33l10 18M68 33l10 18M80 39l6 11M34 46l18-12M48 52l22-16M68 52l16-12"
-          stroke="#65381c"
-          strokeWidth="2.2"
-          opacity=".65"
+          d="M32 40c-2-10 3-17 11-12 6-4 12-6 17-6s11 2 17 6c8-5 13 2 11 12 6 9 8 21 6 34-2 16-14 27-34 27S28 90 26 74c-2-13 0-25 6-34Z"
+          fill="#c48d5e"
         />
+        {/* Soft cream belly with scalloped feather marks */}
+        <ellipse cx="60" cy="77" rx="22" ry="20" fill="#fbf0dc" stroke="none" />
+        <path
+          d="M49 71q4 4 8 0M63 71q4 4 8 0M56 79q4 4 8 0M47 84q4 3 7 0M66 84q4 3 7 0"
+          fill="none"
+          stroke="#c9996d"
+          strokeWidth="2.1"
+        />
+        {/* Cream facial disc around big eyes */}
+        <circle cx="47" cy="50" r="14" fill="#fff7e8" stroke="#8a5d3b" strokeWidth="2.2" />
+        <circle cx="73" cy="50" r="14" fill="#fff7e8" stroke="#8a5d3b" strokeWidth="2.2" />
+        {/* Big expressive eyes with glossy catchlights */}
+        <circle cx="48" cy="50" r="6.8" fill="#3a281d" stroke="none" />
+        <circle cx="72" cy="50" r="6.8" fill="#3a281d" stroke="none" />
+        <circle cx="45.8" cy="47.8" r="2.4" fill="#fff" stroke="none" />
+        <circle cx="69.8" cy="47.8" r="2.4" fill="#fff" stroke="none" />
+        <circle cx="50.4" cy="52.4" r="1.2" fill="#fff" stroke="none" />
+        <circle cx="74.4" cy="52.4" r="1.2" fill="#fff" stroke="none" />
+        {/* Rosy cheeks */}
+        <ellipse cx="36" cy="59" rx="4.5" ry="2.6" fill="#f3a6a6" opacity=".7" stroke="none" />
+        <ellipse cx="84" cy="59" rx="4.5" ry="2.6" fill="#f3a6a6" opacity=".7" stroke="none" />
+        {/* Tiny warm golden beak */}
+        <path d="M55 56h10l-5 8-5-8Z" fill="#f2b24c" strokeWidth="2.4" />
       </g>
     </svg>
   );
@@ -686,7 +745,7 @@ export function DiscoveryArt({ item }: { item: Discovery }) {
           />
         </g>
       )}
-      {item === 'acorn' && (
+      {item === 'owl' && (
         <g stroke="#5b3d28" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
           <ellipse cx="80" cy="104" rx="54" ry="11" fill="#3f6239" opacity=".16" stroke="none" />
           {/* Tree stump with flared roots */}

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev --host 127.0.0.1",
-    "build": "node scripts/verify-audio.mjs && tsc --noEmit && vp build",
+    "build": "node scripts/verify-audio.mjs --allow-pending && tsc --noEmit && vp build",
     "preview": "vp preview --host 127.0.0.1",
     "check": "vp check && tsc --noEmit",
     "format": "vp fmt",

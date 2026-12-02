@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { animalNames, blanketNames, chapters, foodNames } from './game/content';
 import type { Animal, Discovery, Food, PicnicAction } from './game/model';
-import { ANIMALS } from './game/model';
+import { ANIMALS, favorites } from './game/model';
 import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
 import { FoodTray } from './components/FoodTray';
-import { PicnicScene } from './components/PicnicScene';
+import { PicnicScene, type TouchZone } from './components/PicnicScene';
 import { Progress } from './components/Progress';
-import { ParentNote } from './components/ParentNote';
 import { MemoryCard } from './components/MemoryCard';
 import { Icon, Sprout } from './components/Illustrations';
 import { JourneyArt } from './components/JourneyArt';
@@ -23,7 +22,6 @@ export default function App() {
   const [stagePhoto, setStagePhoto] = useState<string | undefined>(undefined);
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
-  const [noteOpen, setNoteOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const chapter = chapters[state.phase];
@@ -48,7 +46,6 @@ export default function App() {
           : '太阳出来啦！小花也抬起了头。',
       );
     if (action.type === 'BLANKET') say(`铺上${blanketNames[action.blanket]}的小毯子，真好看。`);
-    if (action.type === 'GIVE_ACORN') say('笃笃笃！树洞里有一颗橡果，是小松鼠的宝贝。');
   }
 
   function onFood(food: Food) {
@@ -70,25 +67,59 @@ export default function App() {
     }
   }
 
-  function onAnimal(animal: Animal) {
+  function onAnimal(animal: Animal, zone: TouchZone) {
     if (state.phase === 2 && state.selected) {
       const food = state.selected;
       dispatch({ type: 'FEED', animal });
       audio.chime();
-      say(
-        food === 'water'
-          ? `${animalNames[animal]}咕嘟咕嘟喝了水：谢谢卡布，真舒服！`
-          : `${animalNames[animal]}吃到了${foodNames[food]}：啊呜，谢谢卡布！`,
-      );
-    } else {
-      say(
-        state.phase === 0
-          ? `我是${animalNames[animal]}。卡布，我在森林等你哦！`
-          : state.phase === 3
-            ? `${animalNames[animal]}挥挥手：下次再一起玩吧！`
-            : `我是${animalNames[animal]}，想和你一起野餐。先点一样食物吧！`,
-      );
+      if (food === 'water') {
+        say(`${animalNames[animal]}咕嘟咕嘟喝了水：谢谢卡布，真舒服！`);
+      } else if (food === favorites[animal]) {
+        const favoriteWords: Record<Animal, string> = {
+          rabbit: '哇，是我最喜欢的胡萝卜！啊呜，谢谢卡布！',
+          bear: '哇，是我最喜欢的草莓！甜甜的，谢谢卡布！',
+          squirrel: '哇，是我最喜欢的香蕉！太开心啦，谢谢卡布！',
+        };
+        say(favoriteWords[animal]);
+      } else {
+        say(`${animalNames[animal]}吃到了${foodNames[food]}：啊呜，谢谢卡布！`);
+      }
+      return;
     }
+    if (zone === 'feet') {
+      const tickleWords: Record<Animal, string> = {
+        rabbit: '哈哈哈，脚底好痒好痒呀！',
+        bear: '哎呀呀，脚底好痒好痒，快停下哈哈！',
+        squirrel: '咯咯咯，别挠我的小脚丫，好痒呀！',
+      };
+      say(tickleWords[animal]);
+      return;
+    }
+    if (zone === 'head') {
+      const patWords: Record<Animal, string> = {
+        rabbit: '嘿嘿，摸摸长耳朵好舒服呀！',
+        bear: '嗯，摸摸头，暖洋洋的！',
+        squirrel: '哇，轻轻摸，别弄乱我的小毛毛啦！',
+      };
+      say(patWords[animal]);
+      return;
+    }
+    if (zone === 'belly') {
+      const bellyWords: Record<Animal, string> = {
+        rabbit: '哎呀，我的小肚子软绵绵的！',
+        bear: '咕噜噜，小肚子有点饿啦！',
+        squirrel: '嘿嘿，小肚子里装满了开心！',
+      };
+      say(bellyWords[animal]);
+      return;
+    }
+    say(
+      state.phase === 0
+        ? `我是${animalNames[animal]}。卡布，我在森林等你哦！`
+        : state.phase === 3
+          ? `${animalNames[animal]}挥挥手：下次再一起玩吧！`
+          : `我是${animalNames[animal]}，想和你一起野餐。先点一样食物吧！`,
+    );
   }
 
   function onDiscover(item: Discovery) {
@@ -97,7 +128,7 @@ export default function App() {
     const words: Record<Discovery, string> = {
       butterfly: '蝴蝶飞出来啦！扑扇扑扇，你好，卡布。',
       frog: '呱，呱！小青蛙跳上了荷叶，和你打招呼。',
-      acorn: '笃笃笃！树洞里有一颗橡果，是小松鼠的宝贝。',
+      owl: '咕咕，咕咕！小猫头鹰从树洞里探出头，和你打招呼。',
     };
     say(words[item]);
   }
@@ -168,10 +199,6 @@ export default function App() {
             aria-pressed={audio.enabled}
           >
             <Icon name={audio.enabled ? 'sound' : 'mute'} />
-          </button>
-          <span className="header-divider" />
-          <button className="parent-link" onClick={() => setNoteOpen(true)}>
-            给大人的小纸条<span aria-hidden="true">↗</span>
           </button>
         </div>
       </header>
@@ -256,7 +283,6 @@ export default function App() {
           </div>
         </div>
       </main>
-      {noteOpen && <ParentNote onClose={() => setNoteOpen(false)} />}
     </div>
   );
 }
