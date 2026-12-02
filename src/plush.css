@@ -588,6 +588,29 @@ body {
   }
 }
 
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.stage-canvas[data-ready='true'] {
+  opacity: 1;
+}
+.stage-canvas canvas,
+.puppet-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.picnic-scene:has(.stage-canvas[data-ready='true']) > .landscape,
+.picnic-scene:has(.stage-canvas[data-ready='true']) > .scene-blanket {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
 .animal-portrait {
   position: relative;
   aspect-ratio: 160 / 200;
@@ -600,14 +623,16 @@ body {
   aspect-ratio: 1;
   left: -25%;
   bottom: -2%;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
 }
 .animal-squirrel .puppet-canvas {
   left: -18%;
 }
 .puppet-canvas[data-ready='true'] {
-  visibility: visible;
+  opacity: 1;
 }
 .animal-portrait:has(.puppet-canvas[data-ready='true']) > svg {
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
 }

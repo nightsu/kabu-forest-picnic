@@ -1,0 +1,305 @@
+import { useEffect, useImperativeHandle, useState, type RefObject } from 'react';
+import { Alignment, Fit, Layout, useRive } from '@rive-app/react-webgl2';
+import {
+  ANIMALS,
+  favorites,
+  type Animal,
+  type Blanket,
+  type Discovery,
+  type PicnicState,
+} from '../game/model';
+import {
+  initRiveRuntime,
+  loadRiveBuffer,
+  preloadRiveAssets,
+  waitForFirstRiveFrame,
+} from '../lib/riveLoader';
+import stageUrl from '../assets/rive/picnic-stage.riv?url';
+import rabbitUrl from '../assets/rive/rabbit.riv?url';
+import bearUrl from '../assets/rive/bear.riv?url';
+import squirrelUrl from '../assets/rive/squirrel.riv?url';
+import type { PuppetAction, Puppets } from './AnimalPuppet';
+
+export const RIVE_STAGE_URLS = [stageUrl, rabbitUrl, bearUrl, squirrelUrl] as const;
+
+export function preloadStageRiveAssets(): Promise<void> {
+  return preloadRiveAssets(RIVE_STAGE_URLS);
+}
+
+export type AnimalAction = 'Wave' | 'PatHead' | 'PokeBelly' | 'EatNormal' | 'EatFavorite';
+
+export interface StageController {
+  playAnimal: (animal: Animal, action: AnimalAction) => void;
+  playDiscovery: (item: Discovery) => void;
+  lookAt: (clientX: number | null, clientY: number | null) => void;
+  capturePhoto: () => string | undefined;
+  setPaused: (paused: boolean) => void;
+}
+
+const BLANKET_INDEX: Record<Blanket, number> = {
+  peach: 0,
+  sage: 1,
+  lavender: 2,
+};
+
+const DISCOVERY_TRIGGER: Record<Discovery, string> = {
+  butterfly: 'onPlayButterfly',
+  frog: 'onPlayFrog',
+  acorn: 'onPlayAcorn',
+};
+
+const ANIMAL_LOOK_PROPS = [
+  ['rabbitLookX', 'rabbitLookY'],
+  ['bearLookX', 'bearLookY'],
+  ['squirrelLookX', 'squirrelLookY'],
+] as const;
+
+interface MinimalVm {
+  number: (name: string) => { value: number } | null | undefined;
+  boolean: (name: string) => { value: boolean } | null | undefined;
+}
+
+interface MinimalRive {
+  drawFrame: () => void;
+}
+
+export function computeCoverRect(
+  containerW: number,
+  containerH: number,
+  artW = 1200,
+  artH = 520,
+): { scale: number; offsetX: number; offsetY: number } {
+  const scale = Math.max(containerW / artW, containerH / artH);
+  return {
+    scale,
+    offsetX: (containerW - artW * scale) / 2,
+    offsetY: (containerH - artH * scale) / 2,
+  };
+}
+
+export function captureCenteredStage(
+  vm: MinimalVm | null | undefined,
+  rive: MinimalRive | null | undefined,
+  encode: () => string | undefined,
+): string | undefined {
+  if (!vm || !rive) return undefined;
+  const savedLooks: Array<[{ value: number }, number]> = [];
+  for (const [xName, yName] of ANIMAL_LOOK_PROPS) {
+    const xProp = vm.number(xName);
+    const yProp = vm.number(yName);
+    if (xProp) {
+      savedLooks.push([xProp, xProp.value]);
+      xProp.value = 0;
+    }
+    if (yProp) {
+      savedLooks.push([yProp, yProp.value]);
+      yProp.value = 0;
+    }
+  }
+  const photoMode = vm.boolean('isPhotoMode');
+  const prevPhotoMode = photoMode?.value ?? false;
+  if (photoMode) photoMode.value = true;
+  try {
+    rive.drawFrame();
+    return encode();
+  } finally {
+    if (photoMode) photoMode.value = prevPhotoMode;
+    for (const [prop, value] of savedLooks) prop.value = value;
+    rive.drawFrame();
+  }
+}
+
+function PicnicStageCanvas({
+  buffer,
+  state,
+  daisy,
+  paused,
+  reducedMotion,
+  puppets,
+  controllerRef,
+}: {
+  buffer: ArrayBuffer;
+  state: PicnicState;
+  daisy: boolean;
+  paused: boolean;
+  reducedMotion: boolean;
+  puppets: Puppets;
+  controllerRef: RefObject<StageController | null>;
+}) {
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { rive, canvas, RiveComponent } = useRive(
+    {
+      buffer,
+      artboard: 'PicnicStage',
+      stateMachines: 'StageSM',
+      autoplay: !reducedMotion && !paused,
+      autoBind: true,
+      layout: new Layout({
+        fit: Fit.Cover,
+        alignment: Alignment.Center,
+      }),
+      onLoadError: () => setFailed(true),
+    },
+    { useOffscreenRenderer: true },
+  );
+
+  const vm = rive?.viewModelInstance;
+
+  useEffect(() => {
+    if (!rive || !vm || failed) return;
+    let active = true;
+    void waitForFirstRiveFrame(rive).then(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [rive, vm, failed]);
+
+  useEffect(() => {
+    if (!vm || failed) return;
+    const setNum = (name: string, value: number) => {
+      const prop = vm.number(name);
+      if (prop) prop.value = value;
+    };
+    const setBool = (name: string, value: boolean) => {
+      const prop = vm.boolean(name);
+      if (prop) prop.value = value;
+    };
+
+    const favoriteIndex = state.selected
+      ? ANIMALS.findIndex((animal) => favorites[animal] === state.selected)
+      : -1;
+
+    setNum('phase', state.phase);
+    setBool('isRaining', state.weather === 'rain');
+    setNum('blanketIndex', BLANKET_INDEX[state.blanket]);
+    setBool('isHoldingFood', Boolean(state.selected));
+    setNum('favoriteAnimal', favoriteIndex);
+    setBool('showDaisy', daisy);
+    setBool('butterflyFound', state.discoveries.includes('butterfly'));
+    setBool('frogFound', state.discoveries.includes('frog'));
+    setBool('acornFound', state.discoveries.includes('acorn'));
+    setBool('acornGifted', state.acornGifted);
+
+    if (reducedMotion) {
+      rive?.drawFrame();
+    }
+  }, [vm, rive, state, daisy, failed, reducedMotion]);
+
+  useEffect(() => {
+    if (!rive || failed) return;
+    if (paused || reducedMotion) {
+      rive.pause();
+      rive.drawFrame();
+    } else {
+      rive.play();
+    }
+  }, [rive, paused, reducedMotion, failed]);
+
+  useImperativeHandle(
+    controllerRef,
+    () => ({
+      playAnimal: (animal, action) => {
+        puppets[animal]?.play(`on${action}` as PuppetAction);
+      },
+      playDiscovery: (item) => {
+        if (!vm || failed) return;
+        vm.trigger(DISCOVERY_TRIGGER[item])?.trigger();
+      },
+      lookAt: (clientX, clientY) => {
+        for (const puppet of Object.values(puppets)) {
+          puppet.look(clientX, clientY);
+        }
+      },
+      capturePhoto: () => {
+        if (!rive || !vm || !canvas || failed) return undefined;
+        return captureCenteredStage(vm, rive, () => {
+          try {
+            const copy = document.createElement('canvas');
+            copy.width = 1200;
+            copy.height = 520;
+            const ctx = copy.getContext('2d');
+            if (!ctx) return undefined;
+            ctx.drawImage(canvas, 0, 0, 1200, 520);
+            // Composite the three centered animal puppets on top of the stage background.
+            const slots: Record<Animal, { x: number; y: number; w: number; h: number }> = {
+              rabbit: { x: 325, y: 146, w: 235, h: 235 },
+              bear: { x: 483, y: 146, w: 235, h: 235 },
+              squirrel: { x: 641, y: 146, w: 235, h: 235 },
+            };
+            for (const animal of ANIMALS) {
+              const puppetCanvas = puppets[animal]?.captureCenteredCanvas?.();
+              if (puppetCanvas) {
+                const slot = slots[animal];
+                ctx.drawImage(puppetCanvas, slot.x, slot.y, slot.w, slot.h);
+              }
+            }
+            return copy.toDataURL('image/png');
+          } catch {
+            return undefined;
+          }
+        });
+      },
+      setPaused: (nextPaused) => {
+        if (!rive || failed) return;
+        if (nextPaused) rive.pause();
+        else if (!reducedMotion) rive.play();
+      },
+    }),
+    [rive, vm, canvas, failed, puppets, reducedMotion],
+  );
+
+  if (failed) return null;
+
+  return (
+    <div className="stage-canvas" data-ready={ready} aria-hidden="true">
+      <RiveComponent />
+    </div>
+  );
+}
+
+export function PicnicStageRive({
+  state,
+  daisy = false,
+  paused = false,
+  reducedMotion = false,
+  puppets,
+  controllerRef,
+}: {
+  state: PicnicState;
+  daisy?: boolean;
+  paused?: boolean;
+  reducedMotion?: boolean;
+  puppets: Puppets;
+  controllerRef: RefObject<StageController | null>;
+}) {
+  const [buffer, setBuffer] = useState<ArrayBuffer | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void initRiveRuntime()
+      .then(() => loadRiveBuffer(stageUrl))
+      .then((loaded) => {
+        if (active) setBuffer(loaded);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!buffer) return null;
+  return (
+    <PicnicStageCanvas
+      buffer={buffer}
+      state={state}
+      daisy={daisy}
+      paused={paused}
+      reducedMotion={reducedMotion}
+      puppets={puppets}
+      controllerRef={controllerRef}
+    />
+  );
+}
