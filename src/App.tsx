@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { animalNames, blanketNames, chapters, foodNames } from './game/content';
 import type { Animal, Discovery, Food, PicnicAction } from './game/model';
+import { ANIMALS } from './game/model';
 import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
 import { FoodTray } from './components/FoodTray';
@@ -11,14 +12,15 @@ import { ParentNote } from './components/ParentNote';
 import { MemoryCard } from './components/MemoryCard';
 import { Icon, Sprout } from './components/Illustrations';
 import { JourneyArt } from './components/JourneyArt';
-
-import { ANIMALS } from './game/model';
 import type { Puppets, Portraits } from './components/AnimalPuppet';
+import type { StageController } from './components/PicnicStageRive';
 
 export default function App() {
   const { state, dispatch } = usePicnic();
   const puppets = useRef<Puppets>({});
+  const stageRef = useRef<StageController | null>(null);
   const [portraits, setPortraits] = useState<Portraits>({});
+  const [stagePhoto, setStagePhoto] = useState<string | undefined>(undefined);
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
@@ -102,12 +104,18 @@ export default function App() {
 
   function move(type: 'NEXT' | 'BACK' | 'RESET') {
     if (type === 'NEXT' && state.phase === 2) {
+      const unified = stageRef.current?.capturePhoto();
+      setStagePhoto(unified);
       const photos: Portraits = {};
       for (const animal of ANIMALS) {
         const portrait = puppets.current[animal]?.snapshot();
         if (portrait) photos[animal] = portrait;
       }
       setPortraits(photos);
+    }
+    if (type === 'RESET') {
+      setStagePhoto(undefined);
+      setPortraits({});
     }
     dispatch({ type });
     setFeedback('');
@@ -125,7 +133,7 @@ export default function App() {
     setSaving(true);
     try {
       const { exportMemory } = await import('./lib/exportMemory');
-      await exportMemory(state, date, portraits);
+      await exportMemory(state, date, portraits, stagePhoto);
       say('纪念照准备好啦！可以在下载的图片里找到它。');
     } catch (error) {
       say(error instanceof Error ? error.message : '纪念照暂时没有保存成功，请再试一次。');
@@ -176,52 +184,49 @@ export default function App() {
           </div>
         </section>
         <Progress phase={state.phase} />
-        <AnimatePresence mode="wait">
-          <motion.div
-            className="play-stage"
-            key={state.phase}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22 }}
-          >
-            {state.phase === 3 ? (
-              <section className="memory-section" aria-label="野餐纪念照">
-                <div className="memory-picture">
-                  <span className="paper-tape" />
-                  <MemoryCard portraits={portraits} state={state} date={date} />
-                </div>
-                <div className="memory-copy">
-                  <button
-                    className="picture-button save-picture"
-                    onClick={() => void savePhoto()}
-                    disabled={saving}
-                    aria-label={saving ? '正在准备' : '保存纪念照'}
-                    aria-busy={saving}
-                    title="保存纪念照"
-                  >
-                    <JourneyArt phase={3} />
-                    <Icon name="download" />
-                  </button>
-                  <p className="photo-feedback" role="status">
-                    {feedback || '挥挥手，我们下次再见！'}
-                  </p>
-                </div>
-              </section>
-            ) : (
-              <PicnicScene
-                puppets={puppets.current}
-                state={state}
-                message={message}
-                onAction={act}
-                onAnimal={onAnimal}
-                onDiscover={onDiscover}
-                onReplay={() => audio.speak(message)}
-              />
-            )}
-            {(state.phase === 0 || state.phase === 2) && <FoodTray state={state} onFood={onFood} />}
-          </motion.div>
-        </AnimatePresence>
+        <div className="play-stage">
+          {state.phase === 3 && (
+            <section className="memory-section" aria-label="野餐纪念照">
+              <div className="memory-picture">
+                <span className="paper-tape" />
+                <MemoryCard
+                  portraits={portraits}
+                  stagePhoto={stagePhoto}
+                  state={state}
+                  date={date}
+                />
+              </div>
+              <div className="memory-copy">
+                <button
+                  className="picture-button save-picture"
+                  onClick={() => void savePhoto()}
+                  disabled={saving}
+                  aria-label={saving ? '正在准备' : '保存纪念照'}
+                  aria-busy={saving}
+                  title="保存纪念照"
+                >
+                  <JourneyArt phase={3} />
+                  <Icon name="download" />
+                </button>
+                <p className="photo-feedback" role="status">
+                  {feedback || '挥挥手，我们下次再见！'}
+                </p>
+              </div>
+            </section>
+          )}
+          <PicnicScene
+            puppets={puppets.current}
+            stageRef={stageRef}
+            hidden={state.phase === 3}
+            state={state}
+            message={message}
+            onAction={act}
+            onAnimal={onAnimal}
+            onDiscover={onDiscover}
+            onReplay={() => audio.speak(message)}
+          />
+          {(state.phase === 0 || state.phase === 2) && <FoodTray state={state} onFood={onFood} />}
+        </div>
         <div className="journey-actions">
           <div className="journey-secondary">
             {state.phase > 0 && (

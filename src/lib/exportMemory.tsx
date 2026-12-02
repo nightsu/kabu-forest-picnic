@@ -7,17 +7,18 @@ async function embedArtwork(markup: string): Promise<string> {
   const document = new DOMParser().parseFromString(markup, 'image/svg+xml');
   const svg = document.documentElement;
   const ns = 'http://www.w3.org/2000/svg';
-  const defs = document.createElementNS(ns, 'defs');
-  svg.prepend(defs);
   const images = [...svg.querySelectorAll('image')];
   const sources = [...new Set(images.map((image) => image.getAttribute('href')!))].filter(
     (url) => !url.startsWith('data:'),
   );
-  // SVG-as-image cannot fetch external assets. Embed each atlas once, then reuse it.
+  if (!sources.length) return new XMLSerializer().serializeToString(svg);
+  const defs = document.createElementNS(ns, 'defs');
+  svg.prepend(defs);
+  // SVG-as-image cannot fetch external assets. Embed each external image once, then reuse it.
   await Promise.all(
     sources.map(async (source, index) => {
       const response = await fetch(source);
-      if (!response.ok) throw new Error('毛绒照片还没有准备好，请再试一次。');
+      if (!response.ok) throw new Error('纪念照素材还没有准备好，请再试一次。');
       const blob = await response.blob();
       const data = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -46,9 +47,12 @@ export async function exportMemory(
   state: PicnicState,
   date: string,
   portraits: Portraits = {},
+  stagePhoto?: string,
 ): Promise<void> {
   const svg = await embedArtwork(
-    renderToStaticMarkup(<MemoryCard portraits={portraits} state={state} date={date} />),
+    renderToStaticMarkup(
+      <MemoryCard portraits={portraits} stagePhoto={stagePhoto} state={state} date={date} />,
+    ),
   );
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
   try {

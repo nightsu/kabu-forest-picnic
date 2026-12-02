@@ -1,22 +1,22 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import type { Animal, Discovery, PicnicAction, PicnicState } from '../game/model';
 import { ANIMALS, favorites } from '../game/model';
 import { animalNames, discoveryNames, foodNames } from '../game/content';
 import { AnimalArt, BasketArt, BlanketArt, Icon } from './Illustrations';
 import { Landscape } from './Landscape';
-import { DiscoveryArt, WeatherArt } from './PlushArt';
+import { DiscoveryArt, WeatherArt } from './SvgArtwork';
 import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
-
-import type { Puppets } from './AnimalPuppet';
-
-const AnimalPuppet = lazy(() => import('./AnimalPuppet'));
+import AnimalPuppet, { type Puppets } from './AnimalPuppet';
+import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
 interface Props {
   puppets: Puppets;
+  stageRef: RefObject<StageController | null>;
   daisy?: boolean;
+  hidden?: boolean;
   state: PicnicState;
   message: string;
   onAction: (action: PicnicAction) => void;
@@ -33,7 +33,9 @@ const discoveries: { item: Discovery; label: string; aria: string }[] = [
 
 export function PicnicScene({
   puppets,
+  stageRef,
   daisy = false,
+  hidden = false,
   state,
   message,
   onAction,
@@ -43,14 +45,16 @@ export function PicnicScene({
 }: Props) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
+  const animalsVisible = !hidden && state.phase !== 1;
+
   useEffect(() => {
-    if (reduced || state.phase === 1) return;
+    if (reduced || !animalsVisible) return;
     function track(event: PointerEvent) {
-      for (const puppet of Object.values(puppets)) puppet.look(event.clientX, event.clientY);
+      stageRef.current?.lookAt(event.clientX, event.clientY);
     }
     function reset() {
-      for (const puppet of Object.values(puppets)) puppet.look(null, null);
+      stageRef.current?.lookAt(null, null);
     }
     window.addEventListener('pointermove', track, { passive: true });
     window.addEventListener('pointerdown', track, { passive: true });
@@ -60,16 +64,29 @@ export function PicnicScene({
       window.removeEventListener('pointerdown', track);
       document.removeEventListener('pointerleave', reset);
     };
-  }, [puppets, reduced, state.phase]);
+  }, [stageRef, reduced, animalsVisible]);
+
   function play(friend: Animal | Discovery) {
     setPlays((previous) => ({ ...previous, [friend]: (previous[friend] ?? 0) + 1 }));
   }
+
   return (
     <section
       className={`picnic-scene phase-${state.phase} weather-${state.weather}`}
       aria-label="森林游戏场景"
+      hidden={hidden}
     >
       <Landscape className="landscape" weather={state.weather} />
+      {!reduced && (
+        <PicnicStageRive
+          state={state}
+          daisy={daisy}
+          paused={hidden}
+          reducedMotion={reduced}
+          puppets={puppets}
+          controllerRef={stageRef}
+        />
+      )}
       <motion.button
         className="weather-button"
         aria-label={state.weather === 'sun' ? '变成下雨天' : '变成晴天'}
@@ -103,96 +120,95 @@ export function PicnicScene({
               )}
             />
           </div>
-          {ANIMALS.map((animal) => {
-            const servings = state.served.filter((item) => item.animal === animal);
-            const acorn = animal === 'squirrel' && state.acornGifted;
-            const plateContents = [
-              ...servings.map((item) => foodNames[item.food]),
-              ...(acorn ? ['橡果'] : []),
-            ];
-            return (
-              <motion.button
-                key={animal}
-                type="button"
-                className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''}`}
-                aria-label={animalNames[animal]}
-                onClick={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  const y = (event.clientY - rect.top) / rect.height;
-                  const x = (event.clientX - rect.left) / rect.width;
-                  const action =
-                    state.phase === 2 && state.selected
-                      ? state.selected === favorites[animal]
-                        ? 'onEatFavorite'
-                        : 'onEatNormal'
-                      : !event.detail
-                        ? 'onWave'
-                        : y < 0.66
-                          ? 'onPatHead'
-                          : x < 0.28 || x > 0.72
-                            ? 'onWave'
-                            : 'onPokeBelly';
-                  puppets[animal]?.play(action);
-                  setLastAction((previous) => ({
-                    ...previous,
-                    [animal]: state.phase === 2 && state.selected ? 'eat' : 'greet',
-                  }));
-                  play(animal);
-                  onAnimal(animal);
-                }}
-                whileHover={{ y: -5 }}
-                whileTap={reduced ? { scale: 0.92 } : undefined}
-              >
-                <div
-                  className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}
-                >
-                  <AnimalArt
-                    key={plays[animal] ?? 0}
-                    animal={animal}
-                    happy={state.phase === 3}
-                    gesture={
-                      servings.length > 0 && lastAction[animal] === 'eat'
-                        ? 'eat'
-                        : plays[animal]
-                          ? 'greet'
-                          : undefined
-                    }
-                  />
-                  {!reduced && (
-                    <Suspense fallback={null}>
-                      <AnimalPuppet
-                        animal={animal}
-                        selected={state.selected}
-                        rain={state.weather === 'rain'}
-                        daisy={daisy}
-                        puppets={puppets}
-                      />
-                    </Suspense>
-                  )}
-                </div>
-                <span className="sr-only">
-                  {animalNames[animal]}
-                  {servings.length > 0 && <span className="tiny-heart">♥</span>}
-                </span>
-                {state.phase === 2 && (
-                  <span
-                    className="serving-plate"
-                    role="img"
-                    data-animal-plate={animal}
-                    aria-label={
-                      plateContents.length
-                        ? `${animalNames[animal]}的餐盘：${plateContents.join('、')}`
-                        : `${animalNames[animal]}的小餐盘`
-                    }
-                  >
-                    <ServingArt foods={servings.map((item) => item.food)} acorn={acorn} />
-                  </span>
-                )}
-              </motion.button>
-            );
-          })}
         </>
       )}
+      {/* Keep animal buttons and Rive instances mounted across phases to prevent WebGL black flashes. */}
+      {ANIMALS.map((animal) => {
+        const servings = state.served.filter((item) => item.animal === animal);
+        const acorn = animal === 'squirrel' && state.acornGifted;
+        const plateContents = [
+          ...servings.map((item) => foodNames[item.food]),
+          ...(acorn ? ['橡果'] : []),
+        ];
+        return (
+          <motion.button
+            key={animal}
+            type="button"
+            className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''}`}
+            aria-label={animalNames[animal]}
+            hidden={!animalsVisible}
+            onClick={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              const y = (event.clientY - rect.top) / rect.height;
+              const x = (event.clientX - rect.left) / rect.width;
+              const action =
+                state.phase === 2 && state.selected
+                  ? state.selected === favorites[animal]
+                    ? 'onEatFavorite'
+                    : 'onEatNormal'
+                  : !event.detail
+                    ? 'onWave'
+                    : y < 0.66
+                      ? 'onPatHead'
+                      : x < 0.28 || x > 0.72
+                        ? 'onWave'
+                        : 'onPokeBelly';
+              puppets[animal]?.play(action);
+              setLastAction((previous) => ({
+                ...previous,
+                [animal]: state.phase === 2 && state.selected ? 'eat' : 'greet',
+              }));
+              play(animal);
+              onAnimal(animal);
+            }}
+            whileHover={{ y: -5 }}
+            whileTap={reduced ? { scale: 0.92 } : undefined}
+          >
+            <div className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}>
+              <AnimalArt
+                key={plays[animal] ?? 0}
+                animal={animal}
+                happy={state.phase === 3}
+                gesture={
+                  servings.length > 0 && lastAction[animal] === 'eat'
+                    ? 'eat'
+                    : plays[animal]
+                      ? 'greet'
+                      : undefined
+                }
+              />
+              {!reduced && (
+                <AnimalPuppet
+                  animal={animal}
+                  selected={state.selected}
+                  rain={state.weather === 'rain'}
+                  daisy={daisy}
+                  paused={!animalsVisible}
+                  puppets={puppets}
+                />
+              )}
+            </div>
+            <span className="sr-only">
+              {animalNames[animal]}
+              {servings.length > 0 && <span className="tiny-heart">♥</span>}
+            </span>
+            {state.phase === 2 && (
+              <span
+                className="serving-plate"
+                role="img"
+                data-animal-plate={animal}
+                aria-label={
+                  plateContents.length
+                    ? `${animalNames[animal]}的餐盘：${plateContents.join('、')}`
+                    : `${animalNames[animal]}的小餐盘`
+                }
+              >
+                <ServingArt foods={servings.map((item) => item.food)} acorn={acorn} />
+              </span>
+            )}
+          </motion.button>
+        );
+      })}
       {state.phase === 1 && (
         <div className="discoveries">
           {discoveries.map(({ item, label, aria }) => {
@@ -203,6 +219,7 @@ export function PicnicScene({
                 className={`discovery discovery-${item} ${found ? 'found' : ''}`}
                 aria-label={aria}
                 onClick={() => {
+                  stageRef.current?.playDiscovery(item);
                   play(item);
                   onDiscover(item);
                 }}
@@ -241,6 +258,7 @@ export function PicnicScene({
                     : `和${discoveryNames[item]}玩`
                 }
                 onClick={() => {
+                  stageRef.current?.playDiscovery(item);
                   play(item);
                   if (item === 'acorn') {
                     play('squirrel');

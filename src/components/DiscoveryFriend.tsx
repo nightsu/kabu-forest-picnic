@@ -1,31 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { Discovery } from '../game/model';
-import { AcornArt, ButterflyArt, FrogArt } from './PlushArt';
-import { sprites } from '../assets/plush/artwork';
+import { AcornArt, ButterflyArt, FrogArt } from './SvgArtwork';
 
 export function DiscoveryFriend({ item, playCount }: { item: Discovery; playCount: number }) {
-  const source = item === 'acorn' ? null : sprites.butterflyBody.src;
-  const [loadedSource, setLoadedSource] = useState<string | null>(null);
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  useEffect(() => {
-    if (!source) return;
-    let active = true;
-    const image = new Image();
-    image.src = source;
-    void image.decode().then(
-      () => {
-        if (active) setLoadedSource(source);
-      },
-      () => {
-        if (active) setFailedSource(source);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [source]);
-  const detailed = source !== null && loadedSource === source;
-  const playing = playCount > 0 && (source === null || detailed || failedSource === source);
+  const playing = playCount > 0;
   return (
     <span
       key={playCount}
@@ -40,9 +17,9 @@ export function DiscoveryFriend({ item, playCount }: { item: Discovery; playCoun
       )}
       <span className={`friend-motion ${playing ? 'friend-playing' : ''}`}>
         {item === 'butterfly' ? (
-          <ButterflyArt animated={playing && detailed} />
+          <ButterflyArt animated={playing} />
         ) : item === 'frog' ? (
-          <FrogArt animated={playing && detailed} />
+          <FrogArt animated={playing} />
         ) : (
           <AcornArt />
         )}

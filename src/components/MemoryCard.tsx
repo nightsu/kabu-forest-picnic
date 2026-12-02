@@ -9,20 +9,22 @@ import {
 } from './Illustrations';
 import type { PicnicState } from '../game/model';
 import { ANIMALS } from '../game/model';
-import { WeatherArt } from './PlushArt';
+import { WeatherArt } from './SvgArtwork';
 import { ServingArt } from './ServingArt';
 
 import type { Portraits } from './AnimalPuppet';
 
-/** Shared composition; exportMemory embeds the raster artwork before PNG export. */
+/** Shared composition; exportMemory embeds any external raster artwork before PNG export. */
 export function MemoryCard({
   state,
   date,
   portraits = {},
+  stagePhoto,
 }: {
   state: PicnicState;
   date: string;
   portraits?: Portraits;
+  stagePhoto?: string;
 }) {
   return (
     <svg
@@ -42,42 +44,48 @@ export function MemoryCard({
         viewBox="0 0 1200 520"
         preserveAspectRatio="xMidYMid slice"
       >
-        <Landscape weather={state.weather} />
+        {stagePhoto ? (
+          <image href={stagePhoto} width="1200" height="520" preserveAspectRatio="xMidYMid slice" />
+        ) : (
+          <>
+            <Landscape weather={state.weather} />
+            {state.weather === 'rain' && (
+              <>
+                <UmbrellaArt layer="pole" x={295} y={227} width={620} height={260} />
+                <UmbrellaArt layer="canopy-back" x={295} y={78} width={620} height={167} />
+              </>
+            )}
+            <BlanketArt color={state.blanket} x={280} y={300} width={650} height={190} />
+            {ANIMALS.map((animal, i) =>
+              portraits[animal] ? (
+                <svg
+                  key={animal}
+                  x={365 + i * 158}
+                  y={170}
+                  width={155}
+                  height={224}
+                  viewBox="0 0 160 200"
+                  overflow={animal === 'squirrel' ? 'visible' : undefined}
+                >
+                  <image href={portraits[animal]} x={-40} y={-24} width={240} height={240} />
+                </svg>
+              ) : (
+                <AnimalArt
+                  key={animal}
+                  animal={animal}
+                  happy
+                  x={365 + i * 158}
+                  y={170}
+                  width={155}
+                  height={224}
+                />
+              ),
+            )}
+          </>
+        )}
         <svg x="865" y="24" width="115" height="115" viewBox="0 0 100 100">
           <WeatherArt weather={state.weather} />
         </svg>
-        {state.weather === 'rain' && (
-          <>
-            <UmbrellaArt layer="pole" x={295} y={227} width={620} height={260} />
-            <UmbrellaArt layer="canopy-back" x={295} y={78} width={620} height={167} />
-          </>
-        )}
-        <BlanketArt color={state.blanket} x={280} y={300} width={650} height={190} />
-        {ANIMALS.map((animal, i) =>
-          portraits[animal] ? (
-            <svg
-              key={animal}
-              x={365 + i * 158}
-              y={170}
-              width={155}
-              height={224}
-              viewBox="0 0 160 200"
-              overflow={animal === 'squirrel' ? 'visible' : undefined}
-            >
-              <image href={portraits[animal]} x={-40} y={-24} width={240} height={240} />
-            </svg>
-          ) : (
-            <AnimalArt
-              key={animal}
-              animal={animal}
-              happy
-              x={365 + i * 158}
-              y={170}
-              width={155}
-              height={224}
-            />
-          ),
-        )}
         {ANIMALS.map((animal, i) => (
           <g key={animal} data-memory-plate={animal}>
             <ServingArt
@@ -90,7 +98,7 @@ export function MemoryCard({
             />
           </g>
         ))}
-        {state.weather === 'rain' && (
+        {!stagePhoto && state.weather === 'rain' && (
           <UmbrellaArt
             layer="canopy"
             className="memory-canopy"

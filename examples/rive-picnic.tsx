@@ -3,6 +3,7 @@ import { useReducer, useRef, useState } from 'react';
 import { PicnicScene } from '../src/components/PicnicScene';
 import { FoodTray } from '../src/components/FoodTray';
 import type { Puppets } from '../src/components/AnimalPuppet';
+import type { StageController } from '../src/components/PicnicStageRive';
 import { FOODS, initialState, update, type PicnicState } from '../src/game/model';
 import '../src/styles.css';
 import '../src/plush.css';
@@ -14,6 +15,7 @@ function Sandbox() {
   const [state, dispatch] = useReducer(update, undefined, start);
   const [daisy, setDaisy] = useState(false);
   const puppets = useRef<Puppets>({});
+  const stageRef = useRef<StageController | null>(null);
   return (
     <main style={{ maxWidth: 1000, margin: 'auto', padding: 16 }}>
       <h1>三位野餐朋友</h1>
@@ -22,6 +24,7 @@ function Sandbox() {
           state={state}
           daisy={daisy}
           puppets={puppets.current}
+          stageRef={stageRef}
           message="点点朋友，或选食物分享。"
           onAction={dispatch}
           onDiscover={() => {}}
