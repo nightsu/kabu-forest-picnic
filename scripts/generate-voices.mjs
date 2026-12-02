@@ -7,22 +7,23 @@ import { spawnSync } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const lines = JSON.parse(await readFile(join(root, 'src/game/voiceLines.json'), 'utf8'));
 
-const model = process.env.MINIMAX_TTS_MODEL || 'speech-2.6-hd';
-// MiniMax 国内版默认地址；若使用海外版 Key 可设 MINIMAX_API_BASE=https://api.minimax.io/v1
-const apiBase = (process.env.MINIMAX_API_BASE || 'https://api.minimaxi.com/v1').replace(/\/$/, '');
+const model = process.env.MINIMAX_TTS_MODEL || 'speech-2.8-hd';
+// MiniMax 国内版官方接口地址（https://platform.minimax.cn/docs/api-reference/speech-t2a-http）
+// 若使用海外版 Key 可设 MINIMAX_API_BASE=https://api.minimax.io/v1
+const apiBase = (process.env.MINIMAX_API_BASE || 'https://api.minimax.cn/v1').replace(/\/$/, '');
 // 若账号为旧版需要 GroupId 的 Key，可额外传 MINIMAX_GROUP_ID
 const groupId = process.env.MINIMAX_GROUP_ID?.trim() || '';
 const withGroupId = (path) =>
   groupId ? `${apiBase}${path}?GroupId=${encodeURIComponent(groupId)}` : `${apiBase}${path}`;
 
 /**
- * MiniMax 国内版（platform.minimaxi.com）内置中文系统音色分角色配置。
+ * MiniMax 国内版（platform.minimax.cn/docs/faq/system-voice-id）官方系统音色分角色配置。
  * 可通过环境变量覆盖任意角色音色，例如 MINIMAX_VOICE_RABBIT=lovely_girl。
  * 运行 `MINIMAX_API_KEY=... node scripts/generate-voices.mjs --list-voices` 可查看账号下全部可用音色。
  */
 const ROLE_PROFILES = {
   narrator: {
-    voice_id: process.env.MINIMAX_VOICE_NARRATOR || 'female-tianmei',
+    voice_id: process.env.MINIMAX_VOICE_NARRATOR || 'Chinese (Mandarin)_Gentle_Senior',
     speed: 0.94,
     pitch: 0,
     emotion: 'happy',
@@ -34,15 +35,15 @@ const ROLE_PROFILES = {
     emotion: 'happy',
   },
   bear: {
-    voice_id: process.env.MINIMAX_VOICE_BEAR || 'cute_boy',
-    speed: 0.9,
-    pitch: -2,
+    voice_id: process.env.MINIMAX_VOICE_BEAR || 'Chinese (Mandarin)_Cute_Spirit',
+    speed: 0.94,
+    pitch: -1,
     emotion: 'happy',
   },
   squirrel: {
-    voice_id: process.env.MINIMAX_VOICE_SQUIRREL || 'female-shaonv',
-    speed: 1.06,
-    pitch: 2,
+    voice_id: process.env.MINIMAX_VOICE_SQUIRREL || 'qiaopi_mengmei',
+    speed: 1.04,
+    pitch: 1,
     emotion: 'happy',
   },
   owl: {
@@ -163,8 +164,9 @@ async function synthesizeWithRetry(line, profile) {
       channel: 1,
     },
     pronunciation_dict: {
-      tone: ['卡布/ka3 bu4'],
+      tone: ['卡布/(ka3)(bu4)'],
     },
+    subtitle_enable: false,
   });
 
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -274,7 +276,7 @@ try {
         roles: ROLE_PROFILES,
         format: 'MP3 mono 44100 Hz 128 kbps, normalized to -19 LUFS',
         generatedAt: new Date().toISOString(),
-        documentation: 'https://platform.minimaxi.com/document/T2A%20V2',
+        documentation: 'https://platform.minimax.cn/docs/api-reference/speech-t2a-http',
       },
       null,
       2,
