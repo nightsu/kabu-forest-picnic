@@ -89,9 +89,13 @@ function AnimalPuppetCanvas({
       if (!rive) return undefined;
       const prevX = x?.value ?? 0;
       const prevY = y?.value ?? 0;
+      const wasPlaying = rive.isPlaying;
       if (x) x.value = 0;
       if (y) y.value = 0;
       try {
+        // Rive's drawFrame() is a no-op while an animation frame is already queued;
+        // stopRendering() clears frameRequestId so drawFrame() synchronously renders the centered gaze.
+        rive.stopRendering();
         rive.drawFrame();
         const copy = document.createElement('canvas');
         copy.width = copy.height = 512;
@@ -108,7 +112,11 @@ function AnimalPuppetCanvas({
       } finally {
         if (x) x.value = prevX;
         if (y) y.value = prevY;
-        rive.drawFrame();
+        if (wasPlaying) {
+          rive.startRendering();
+        } else {
+          rive.drawFrame();
+        }
       }
     };
 

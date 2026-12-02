@@ -61,6 +61,9 @@ interface MinimalVm {
 
 interface MinimalRive {
   drawFrame: () => void;
+  stopRendering?: () => void;
+  startRendering?: () => void;
+  isPlaying?: boolean;
 }
 
 export function computeCoverRect(
@@ -98,14 +101,20 @@ export function captureCenteredStage(
   }
   const photoMode = vm.boolean('isPhotoMode');
   const prevPhotoMode = photoMode?.value ?? false;
+  const wasPlaying = Boolean(rive.isPlaying);
   if (photoMode) photoMode.value = true;
   try {
+    rive.stopRendering?.();
     rive.drawFrame();
     return encode();
   } finally {
     if (photoMode) photoMode.value = prevPhotoMode;
     for (const [prop, value] of savedLooks) prop.value = value;
-    rive.drawFrame();
+    if (wasPlaying && rive.startRendering) {
+      rive.startRendering();
+    } else {
+      rive.drawFrame();
+    }
   }
 }
 
