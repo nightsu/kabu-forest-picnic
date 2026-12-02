@@ -1,0 +1,795 @@
+<Rive version="1" kind="fragment">
+    <ViewModel defaultInstanceId="0:520" name="StageVM" id="0:500">
+        <ViewModelPropertyNumber name="phase" id="0:501"/>
+        <ViewModelPropertyBoolean name="isRaining" id="0:502"/>
+        <ViewModelPropertyNumber name="blanketIndex" id="0:503"/>
+        <ViewModelPropertyBoolean name="isHoldingFood" id="0:504"/>
+        <ViewModelPropertyNumber name="favoriteAnimal" id="0:505"/>
+        <ViewModelPropertyBoolean name="showDaisy" id="0:506"/>
+        <ViewModelPropertyBoolean name="isPhotoMode" id="0:507"/>
+        <ViewModelPropertyNumber name="rabbitLookX" id="0:508"/>
+        <ViewModelPropertyNumber name="rabbitLookY" id="0:509"/>
+        <ViewModelPropertyNumber name="bearLookX" id="0:510"/>
+        <ViewModelPropertyNumber name="bearLookY" id="0:511"/>
+        <ViewModelPropertyNumber name="squirrelLookX" id="0:512"/>
+        <ViewModelPropertyNumber name="squirrelLookY" id="0:513"/>
+        <ViewModelPropertyBoolean name="butterflyFound" id="0:514"/>
+        <ViewModelPropertyBoolean name="frogFound" id="0:515"/>
+        <ViewModelPropertyBoolean name="acornFound" id="0:516"/>
+        <ViewModelPropertyBoolean name="acornGifted" id="0:517"/>
+        <ViewModelPropertyTrigger name="onPlayButterfly" id="0:518"/>
+        <ViewModelPropertyTrigger name="onPlayFrog" id="0:519"/>
+        <ViewModelPropertyTrigger name="onPlayAcorn" id="0:530"/>
+
+        <ViewModelInstance exports="true" name="Default" id="0:520">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:501"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:502"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:503"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:504"/>
+            <ViewModelInstanceNumber propertyValue="-1" viewModelPropertyId="0:505"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:506"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:507"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:508"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:509"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:510"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:511"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:512"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:513"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:514"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:515"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:516"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:517"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:518"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:519"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:530"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <Artboard defaultStateMachineId="0:300" styleId="0:5" viewModelId="0:500" viewModelInstanceId="0:520" width="1200" height="520" name="PicnicStage" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <!-- Draw order is FRONT-to-BACK -->
+
+        <!-- 1. Rain streaks overlay (visible when isRaining = true) -->
+        <Node x="0" y="0" opacity="0" name="RainOverlay" id="0:100">
+            <Node x="0" y="0" name="RainDropsGroup" id="0:101">
+                <Shape x="120" y="60" name="Drop1">
+                    <Rectangle width="3" height="22" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="260" y="130" name="Drop2">
+                    <Rectangle width="3" height="24" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="410" y="45" name="Drop3">
+                    <Rectangle width="3" height="20" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="590" y="70" name="Drop4">
+                    <Rectangle width="3" height="22" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="770" y="50" name="Drop5">
+                    <Rectangle width="3" height="24" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="940" y="95" name="Drop6">
+                    <Rectangle width="3" height="20" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="1080" y="140" name="Drop7">
+                    <Rectangle width="3" height="24" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="888BACA5"/></Fill>
+                </Shape>
+                <Shape x="185" y="250" name="Drop8">
+                    <Rectangle width="3" height="22" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="778BACA5"/></Fill>
+                </Shape>
+                <Shape x="1030" y="260" name="Drop9">
+                    <Rectangle width="3" height="22" cornerRadiusTL="1.5" rotation="0.22"/>
+                    <Fill><SolidColor colorValue="778BACA5"/></Fill>
+                </Shape>
+            </Node>
+        </Node>
+
+        <!-- 2. Rain shelter front canopy (visible when isRaining = true && phase != 1) -->
+        <Node x="600" y="138" scaleX="1" scaleY="1" opacity="0" name="UmbrellaFront" id="0:110">
+            <Shape name="CanopyBase">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <CubicDetachedVertex x="-270" y="54" inRotation="0" inDistance="0" outRotation="-1.05" outDistance="95"/>
+                    <CubicDetachedVertex x="0" y="-44" inRotation="3.14" inDistance="150" outRotation="0" outDistance="150"/>
+                    <CubicDetachedVertex x="270" y="54" inRotation="-2.09" inDistance="95" outRotation="0" outDistance="0"/>
+                    <StraightVertex x="180" y="42"/>
+                    <StraightVertex x="90" y="54"/>
+                    <StraightVertex x="0" y="40"/>
+                    <StraightVertex x="-90" y="54"/>
+                    <StraightVertex x="-180" y="42"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFE78478"/></Fill>
+                <Stroke thickness="4"><SolidColor colorValue="FF6B3B36"/></Stroke>
+            </Shape>
+            <Shape name="CanopyStripeCenter">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <CubicDetachedVertex x="-110" y="50" inRotation="0" inDistance="0" outRotation="-1.25" outDistance="75"/>
+                    <CubicDetachedVertex x="0" y="-44" inRotation="3.14" inDistance="55" outRotation="0" outDistance="55"/>
+                    <CubicDetachedVertex x="110" y="50" inRotation="-1.89" inDistance="75" outRotation="0" outDistance="0"/>
+                    <StraightVertex x="0" y="40"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFFBF3DE"/></Fill>
+                <Stroke thickness="3"><SolidColor colorValue="FF6B3B36"/></Stroke>
+            </Shape>
+            <Shape x="0" y="-46" name="CanopyTip">
+                <Ellipse width="16" height="16"/>
+                <Fill><SolidColor colorValue="FFF2C46B"/></Fill>
+                <Stroke thickness="3"><SolidColor colorValue="FF6B3B36"/></Stroke>
+            </Shape>
+        </Node>
+
+        <!-- 3. Exploration layer (phase == 1: flowers+butterfly, pond+frog, stump+acorn) -->
+        <Node x="0" y="0" opacity="0" name="ExploreLayer" id="0:120">
+            <!-- Butterfly actor -->
+            <Node x="255" y="295" name="ButterflyRoot" id="0:121">
+                <Node x="0" y="0" name="ButterflyMotion" id="0:122">
+                    <Node x="-16" y="0" name="WingLeft" id="0:123">
+                        <Shape x="-10" y="-8">
+                            <Ellipse width="32" height="24" rotation="-0.25"/>
+                            <Fill><SolidColor colorValue="FFF7C86A"/></Fill>
+                            <Stroke thickness="3"><SolidColor colorValue="FF5B4338"/></Stroke>
+                        </Shape>
+                        <Shape x="-6" y="10">
+                            <Ellipse width="22" height="18" rotation="0.2"/>
+                            <Fill><SolidColor colorValue="FFF3A668"/></Fill>
+                            <Stroke thickness="3"><SolidColor colorValue="FF5B4338"/></Stroke>
+                        </Shape>
+                    </Node>
+                    <Node x="16" y="0" name="WingRight" id="0:124">
+                        <Shape x="10" y="-8">
+                            <Ellipse width="32" height="24" rotation="0.25"/>
+                            <Fill><SolidColor colorValue="FFF7C86A"/></Fill>
+                            <Stroke thickness="3"><SolidColor colorValue="FF5B4338"/></Stroke>
+                        </Shape>
+                        <Shape x="6" y="10">
+                            <Ellipse width="22" height="18" rotation="-0.2"/>
+                            <Fill><SolidColor colorValue="FFF3A668"/></Fill>
+                            <Stroke thickness="3"><SolidColor colorValue="FF5B4338"/></Stroke>
+                        </Shape>
+                    </Node>
+                    <Shape x="0" y="0" name="ButterflyBody">
+                        <Rectangle width="9" height="36" cornerRadiusTL="4.5"/>
+                        <Fill><SolidColor colorValue="FF63483B"/></Fill>
+                    </Shape>
+                </Node>
+            </Node>
+
+            <!-- Flower bush -->
+            <Node x="255" y="360" name="FlowerBush" id="0:125">
+                <Shape x="0" y="12">
+                    <Ellipse width="160" height="62"/>
+                    <Fill><SolidColor colorValue="FF7CB36D"/></Fill>
+                    <Stroke thickness="3.5"><SolidColor colorValue="FF4B6845"/></Stroke>
+                </Shape>
+                <Shape x="-44" y="-8">
+                    <Ellipse width="24" height="24"/>
+                    <Fill><SolidColor colorValue="FFF7B2B7"/></Fill>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FF5B4338"/></Stroke>
+                </Shape>
+                <Shape x="4" y="-18">
+                    <Ellipse width="26" height="26"/>
+                    <Fill><SolidColor colorValue="FFFFE17D"/></Fill>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FF5B4338"/></Stroke>
+                </Shape>
+                <Shape x="48" y="-4">
+                    <Ellipse width="24" height="24"/>
+                    <Fill><SolidColor colorValue="FFD9B8F5"/></Fill>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FF5B4338"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Frog actor -->
+            <Node x="600" y="340" name="FrogRoot" id="0:126">
+                <Node x="0" y="0" name="FrogMotion" id="0:127">
+                    <Shape x="-18" y="-22">
+                        <Ellipse width="18" height="18"/>
+                        <Fill><SolidColor colorValue="FF82BD6E"/></Fill>
+                        <Stroke thickness="3"><SolidColor colorValue="FF3C5E3A"/></Stroke>
+                    </Shape>
+                    <Shape x="18" y="-22">
+                        <Ellipse width="18" height="18"/>
+                        <Fill><SolidColor colorValue="FF82BD6E"/></Fill>
+                        <Stroke thickness="3"><SolidColor colorValue="FF3C5E3A"/></Stroke>
+                    </Shape>
+                    <Shape x="0" y="0">
+                        <Ellipse width="62" height="46"/>
+                        <Fill><SolidColor colorValue="FF82BD6E"/></Fill>
+                        <Stroke thickness="3"><SolidColor colorValue="FF3C5E3A"/></Stroke>
+                    </Shape>
+                    <Shape x="0" y="8">
+                        <Ellipse width="38" height="24"/>
+                        <Fill><SolidColor colorValue="FFD9EBB8"/></Fill>
+                    </Shape>
+                </Node>
+            </Node>
+
+            <!-- Pond -->
+            <Node x="600" y="392" name="Pond" id="0:128">
+                <Shape x="0" y="0">
+                    <Ellipse width="190" height="62"/>
+                    <Fill><SolidColor colorValue="FF89C9D4"/></Fill>
+                    <Stroke thickness="3.5"><SolidColor colorValue="FF44707A"/></Stroke>
+                </Shape>
+                <Shape x="-32" y="-4">
+                    <Ellipse width="56" height="24"/>
+                    <Fill><SolidColor colorValue="FF7AB86B"/></Fill>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FF44707A"/></Stroke>
+                </Shape>
+                <Shape x="42" y="10">
+                    <Ellipse width="42" height="18"/>
+                    <Fill><SolidColor colorValue="FF7AB86B"/></Fill>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FF44707A"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Acorn actor -->
+            <Node x="940" y="366" name="AcornRoot" id="0:129">
+                <Node x="0" y="0" name="AcornMotion" id="0:130">
+                    <Shape x="0" y="6">
+                        <Ellipse width="30" height="34"/>
+                        <Fill><SolidColor colorValue="FFC98548"/></Fill>
+                        <Stroke thickness="3"><SolidColor colorValue="FF5B3A24"/></Stroke>
+                    </Shape>
+                    <Shape x="0" y="-8">
+                        <Ellipse width="36" height="18"/>
+                        <Fill><SolidColor colorValue="FF8C5430"/></Fill>
+                        <Stroke thickness="3"><SolidColor colorValue="FF5B3A24"/></Stroke>
+                    </Shape>
+                </Node>
+            </Node>
+
+            <!-- Tree stump -->
+            <Node x="940" y="346" name="TreeStump" id="0:131">
+                <Shape x="0" y="12">
+                    <Rectangle width="110" height="92" cornerRadiusTL="18"/>
+                    <Fill><SolidColor colorValue="FFA87248"/></Fill>
+                    <Stroke thickness="3.5"><SolidColor colorValue="FF5B3D28"/></Stroke>
+                </Shape>
+                <Shape x="0" y="-32">
+                    <Ellipse width="110" height="28"/>
+                    <Fill><SolidColor colorValue="FFE1BC8C"/></Fill>
+                    <Stroke thickness="3.5"><SolidColor colorValue="FF5B3D28"/></Stroke>
+                </Shape>
+                <Shape x="0" y="16">
+                    <Ellipse width="42" height="46"/>
+                    <Fill><SolidColor colorValue="FF4F3320"/></Fill>
+                </Shape>
+            </Node>
+        </Node>
+
+        <!-- 4. Picnic Blanket (peach / sage / lavender controlled by blanketIndex) -->
+        <Node x="600" y="424" name="PicnicBlanket" id="0:140">
+            <Shape name="BlanketPeach" id="0:141">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <StraightVertex x="-250" y="-76"/>
+                    <StraightVertex x="250" y="-76"/>
+                    <StraightVertex x="315" y="76"/>
+                    <StraightVertex x="-315" y="76"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFF6D1C1"/></Fill>
+                <Stroke thickness="4"><SolidColor colorValue="FF7B6859"/></Stroke>
+            </Shape>
+            <Shape opacity="0" name="BlanketSage" id="0:142">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <StraightVertex x="-250" y="-76"/>
+                    <StraightVertex x="250" y="-76"/>
+                    <StraightVertex x="315" y="76"/>
+                    <StraightVertex x="-315" y="76"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFCDE0C8"/></Fill>
+                <Stroke thickness="4"><SolidColor colorValue="FF667C64"/></Stroke>
+            </Shape>
+            <Shape opacity="0" name="BlanketLavender" id="0:143">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <StraightVertex x="-250" y="-76"/>
+                    <StraightVertex x="250" y="-76"/>
+                    <StraightVertex x="315" y="76"/>
+                    <StraightVertex x="-315" y="76"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFD9D0EA"/></Fill>
+                <Stroke thickness="4"><SolidColor colorValue="FF6F6383"/></Stroke>
+            </Shape>
+            <Shape opacity="0.35" name="BlanketCheckStripe">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <StraightVertex x="-60" y="-74"/>
+                    <StraightVertex x="60" y="-74"/>
+                    <StraightVertex x="75" y="74"/>
+                    <StraightVertex x="-75" y="74"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFFFFFFF"/></Fill>
+            </Shape>
+        </Node>
+
+        <!-- 5. Umbrella pole behind animals -->
+        <Node x="600" y="305" opacity="0" name="UmbrellaPole" id="0:150">
+            <Shape x="0" y="0">
+                <Rectangle width="16" height="230" cornerRadiusTL="8"/>
+                <Fill><SolidColor colorValue="FF9C6B43"/></Fill>
+                <Stroke thickness="3"><SolidColor colorValue="FF614025"/></Stroke>
+            </Shape>
+        </Node>
+
+        <!-- 6. Forest background + gentle breeze + weather sky tint -->
+        <Node x="0" y="0" name="ForestBackground" id="0:160">
+            <!-- Soft rain tint over landscape -->
+            <Shape x="600" y="260" opacity="0" name="RainSkyTint" id="0:161">
+                <Rectangle width="1200" height="520"/>
+                <Fill><SolidColor colorValue="FF5C8292"/></Fill>
+            </Shape>
+
+            <!-- Foreground meadow -->
+            <Shape x="600" y="425" name="MeadowFront">
+                <Ellipse width="1500" height="280"/>
+                <Fill><SolidColor colorValue="FFC2DCA4"/></Fill>
+            </Shape>
+
+            <!-- Midground hills -->
+            <Shape x="260" y="345" name="HillLeft">
+                <Ellipse width="780" height="240"/>
+                <Fill><SolidColor colorValue="FFA8CD8E"/></Fill>
+            </Shape>
+            <Shape x="940" y="355" name="HillRight">
+                <Ellipse width="820" height="240"/>
+                <Fill><SolidColor colorValue="FF9EC685"/></Fill>
+            </Shape>
+
+            <!-- Swaying forest trees -->
+            <Node x="140" y="245" name="TreeLeft" id="0:162">
+                <Shape x="0" y="62">
+                    <Rectangle width="24" height="90" cornerRadiusTL="8"/>
+                    <Fill><SolidColor colorValue="FF9E6D45"/></Fill>
+                </Shape>
+                <Shape x="0" y="-6">
+                    <Ellipse width="118" height="106"/>
+                    <Fill><SolidColor colorValue="FF78B36C"/></Fill>
+                </Shape>
+                <Shape x="-34" y="18">
+                    <Ellipse width="72" height="66"/>
+                    <Fill><SolidColor colorValue="FF8AC07B"/></Fill>
+                </Shape>
+            </Node>
+
+            <Node x="1060" y="240" name="TreeRight" id="0:163">
+                <Shape x="0" y="64">
+                    <Rectangle width="26" height="92" cornerRadiusTL="8"/>
+                    <Fill><SolidColor colorValue="FF9E6D45"/></Fill>
+                </Shape>
+                <Shape x="0" y="-8">
+                    <Ellipse width="126" height="112"/>
+                    <Fill><SolidColor colorValue="FF6AA461"/></Fill>
+                </Shape>
+                <Shape x="38" y="20">
+                    <Ellipse width="76" height="68"/>
+                    <Fill><SolidColor colorValue="FF82BA75"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Distant hills -->
+            <Shape x="600" y="310" name="DistantHill">
+                <Ellipse width="1360" height="220"/>
+                <Fill><SolidColor colorValue="FFBBD7A8"/></Fill>
+            </Shape>
+
+            <!-- Soft drifting clouds -->
+            <Node x="320" y="88" name="CloudLeft" id="0:164">
+                <Shape x="0" y="0">
+                    <Ellipse width="116" height="44"/>
+                    <Fill><SolidColor colorValue="CCFFFDF5"/></Fill>
+                </Shape>
+                <Shape x="-28" y="-12">
+                    <Ellipse width="54" height="36"/>
+                    <Fill><SolidColor colorValue="CCFFFDF5"/></Fill>
+                </Shape>
+            </Node>
+            <Node x="790" y="74" name="CloudRight" id="0:165">
+                <Shape x="0" y="0">
+                    <Ellipse width="128" height="46"/>
+                    <Fill><SolidColor colorValue="CCFFFDF5"/></Fill>
+                </Shape>
+                <Shape x="22" y="-12">
+                    <Ellipse width="62" height="38"/>
+                    <Fill><SolidColor colorValue="CCFFFDF5"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Sky backdrop -->
+            <Shape x="600" y="260" name="SkyBackdrop">
+                <Rectangle width="1200" height="520"/>
+                <Fill>
+                    <LinearGradient startX="0" startY="-260" endX="0" endY="260">
+                        <GradientStop colorValue="FFD9EEF5" position="0"/>
+                        <GradientStop colorValue="FFF7F5E3" position="0.62"/>
+                        <GradientStop colorValue="FFD5E8BE" position="1"/>
+                    </LinearGradient>
+                </Fill>
+            </Shape>
+        </Node>
+
+        <!-- State Machine -->
+        <StateMachine name="StageSM" id="0:300">
+            <!-- Layer 1: Gentle forest breeze -->
+            <StateMachineLayer name="Ambient" id="0:301">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="400" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:311"/>
+                </EntryState>
+                <AnimationState x="220" y="0" animationId="0:201" id="0:311"/>
+            </StateMachineLayer>
+
+            <!-- Layer 2: Weather (Sun vs Rain) -->
+            <StateMachineLayer name="Weather" id="0:302">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="400" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:321"/>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:202" id="0:321">
+                    <StateTransition stateToId="0:322" duration="240">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="0:500-0:502" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:203" id="0:322">
+                    <StateTransition stateToId="0:321" duration="240">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="0:500-0:502" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Layer 3: Phase (Picnic vs Explore) -->
+            <StateMachineLayer name="PhaseLayer" id="0:303">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="400" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:331"/>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:204" id="0:331">
+                    <StateTransition stateToId="0:332" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:205" id="0:332">
+                    <StateTransition stateToId="0:331" duration="180">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Layer 4: Blanket Color -->
+            <StateMachineLayer name="BlanketLayer" id="0:304">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="400" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:341"/>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:206" id="0:341">
+                    <StateTransition stateToId="0:342" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:503" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:343" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:503" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="-60" animationId="0:207" id="0:342">
+                    <StateTransition stateToId="0:341" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:503" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:343" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:503" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="60" animationId="0:208" id="0:343">
+                    <StateTransition stateToId="0:341" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:503" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:342" duration="180">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:503" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Layer 5: Discovery triggers -->
+            <StateMachineLayer name="DiscoveryActions" id="0:305">
+                <AnyState x="200" y="-120">
+                    <StateTransition stateToId="0:352">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="0:500-0:518" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:353">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="0:500-0:519" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:354">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="0:500-0:530" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="660" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:351"/>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:209" id="0:351"/>
+                <AnimationState x="440" y="-80" animationId="0:210" reset="true" id="0:352">
+                    <StateTransition stateToId="0:351" enableExitTime="true" exitTime="100" exitTimeIsPercetange="true"/>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:211" reset="true" id="0:353">
+                    <StateTransition stateToId="0:351" enableExitTime="true" exitTime="100" exitTimeIsPercetange="true"/>
+                </AnimationState>
+                <AnimationState x="440" y="80" animationId="0:212" reset="true" id="0:354">
+                    <StateTransition stateToId="0:351" enableExitTime="true" exitTime="100" exitTimeIsPercetange="true"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Animations -->
+        <LinearAnimation fps="60" duration="240" loopValue="loop" name="AmbientBreeze" id="0:201">
+            <KeyedObject objectId="0:162">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="120" value="0.03"/>
+                    <KeyFrameDouble frame="240" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:163">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="120" value="-0.03"/>
+                    <KeyFrameDouble frame="240" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:164">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble frame="0" value="320"/>
+                    <KeyFrameDouble frame="120" value="342"/>
+                    <KeyFrameDouble frame="240" value="320"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:165">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble frame="0" value="790"/>
+                    <KeyFrameDouble frame="120" value="768"/>
+                    <KeyFrameDouble frame="240" value="790"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="WeatherSun" id="0:202">
+            <KeyedObject objectId="0:100">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:110">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:150">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:161">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="60" loopValue="loop" name="WeatherRain" id="0:203">
+            <KeyedObject objectId="0:100">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:101">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble frame="0" value="-18"/>
+                    <KeyFrameDouble frame="60" value="28"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:110">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:150">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:161">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0.16"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="PhasePicnic" id="0:204">
+            <KeyedObject objectId="0:120">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:140">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="PhaseExplore" id="0:205">
+            <KeyedObject objectId="0:120">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:140">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="BlanketPeachState" id="0:206">
+            <KeyedObject objectId="0:141"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:142"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:143"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="BlanketSageState" id="0:207">
+            <KeyedObject objectId="0:141"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:142"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:143"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="BlanketLavenderState" id="0:208">
+            <KeyedObject objectId="0:141"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:142"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:143"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="DiscoveryIdle" id="0:209"/>
+
+        <LinearAnimation fps="60" duration="72" loopValue="oneShot" name="ButterflyFlutter" id="0:210">
+            <KeyedObject objectId="0:122">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="24" value="48"/>
+                    <KeyFrameDouble frame="48" value="-24"/>
+                    <KeyFrameDouble frame="72" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="24" value="-44"/>
+                    <KeyFrameDouble frame="48" value="-28"/>
+                    <KeyFrameDouble frame="72" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:123">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="12" value="0.35"/>
+                    <KeyFrameDouble frame="24" value="1"/>
+                    <KeyFrameDouble frame="36" value="0.35"/>
+                    <KeyFrameDouble frame="48" value="1"/>
+                    <KeyFrameDouble frame="60" value="0.35"/>
+                    <KeyFrameDouble frame="72" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:124">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="12" value="0.35"/>
+                    <KeyFrameDouble frame="24" value="1"/>
+                    <KeyFrameDouble frame="36" value="0.35"/>
+                    <KeyFrameDouble frame="48" value="1"/>
+                    <KeyFrameDouble frame="60" value="0.35"/>
+                    <KeyFrameDouble frame="72" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="60" loopValue="oneShot" name="FrogHop" id="0:211">
+            <KeyedObject objectId="0:127">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="10" value="12"/>
+                    <KeyFrameDouble frame="30" value="-68"/>
+                    <KeyFrameDouble frame="50" value="8"/>
+                    <KeyFrameDouble frame="60" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="10" value="0.82"/>
+                    <KeyFrameDouble frame="30" value="1.15"/>
+                    <KeyFrameDouble frame="50" value="0.88"/>
+                    <KeyFrameDouble frame="60" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation fps="60" duration="50" loopValue="oneShot" name="AcornRoll" id="0:212">
+            <KeyedObject objectId="0:130">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="25" value="-32"/>
+                    <KeyFrameDouble frame="50" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="25" value="-0.45"/>
+                    <KeyFrameDouble frame="50" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>
