@@ -1,11 +1,17 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState, type RefObject } from 'react';
-import type { Animal, Discovery, PicnicAction, PicnicState } from '../game/model';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { Animal, Blanket, Discovery, PicnicAction, PicnicState } from '../game/model';
 import { ANIMALS, favorites } from '../game/model';
-import { animalNames, discoveryNames, foodNames } from '../game/content';
+import { animalNames, blanketNames, discoveryNames, foodNames } from '../game/content';
 import { AnimalArt, BasketArt, BlanketArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
-import { DiscoveryArt, StageUmbrellaCanopy, WeatherArt } from './SvgArtwork';
+import {
+  DiscoveryArt,
+  FoldedBlanketArt,
+  InvitationCardArt,
+  StageUmbrellaCanopy,
+  WeatherArt,
+} from './SvgArtwork';
 import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
@@ -13,6 +19,8 @@ import AnimalPuppet, { type Puppets } from './AnimalPuppet';
 import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
 export type TouchZone = 'head' | 'belly' | 'feet' | 'wave';
+
+const BLANKETS: readonly Blanket[] = ['peach', 'sage', 'lavender'];
 
 interface Props {
   puppets: Puppets;
@@ -24,7 +32,6 @@ interface Props {
   onAction: (action: PicnicAction) => void;
   onAnimal: (animal: Animal, zone: TouchZone) => void;
   onDiscover: (item: Discovery) => void;
-  onReplay: () => void;
 }
 
 const discoveries: { item: Discovery; label: string; aria: string }[] = [
@@ -43,17 +50,35 @@ export function PicnicScene({
   onAction,
   onAnimal,
   onDiscover,
-  onReplay,
 }: Props) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
+  const [cardFriendIndex, setCardFriendIndex] = useState(0);
+  const prevPhaseRef = useRef(state.phase);
   const reduced = Boolean(useReducedMotion());
-  const animalsVisible = !hidden && state.phase !== 1;
+  const animalsVisible = !hidden && state.phase >= 2;
+
+  useEffect(() => {
+    const prevPhase = prevPhaseRef.current;
+    prevPhaseRef.current = state.phase;
+    if (reduced || state.phase !== 2 || prevPhase === 2) return;
+    const timers = ANIMALS.map((animal, index) =>
+      window.setTimeout(
+        () => {
+          puppets[animal]?.play('onWave');
+        },
+        100 + index * 130,
+      ),
+    );
+    return () => timers.forEach(window.clearTimeout);
+  }, [state.phase, reduced, puppets]);
 
   useEffect(() => {
     if (reduced || !animalsVisible) return;
     function track(event: PointerEvent) {
-      stageRef.current?.lookAt(event.clientX, event.clientY);
+      stageRef.current?.lookAt(event.clientX, event.clientY, {
+        touch: event.pointerType !== 'mouse',
+      });
     }
     function reset() {
       stageRef.current?.lookAt(null, null);
@@ -78,7 +103,7 @@ export function PicnicScene({
       aria-label="森林游戏场景"
       hidden={hidden}
     >
-      <Landscape className="landscape" weather={state.weather} />
+      <Landscape className="landscape" weather={state.weather} phase={state.phase} />
       {!reduced && (
         <>
           <PicnicStageRive
@@ -113,28 +138,59 @@ export function PicnicScene({
           <WeatherArt weather={state.weather} />
         </span>
       </motion.button>
-      <button
-        className="speech-bubble"
-        onClick={onReplay}
-        title="再听一次"
-        aria-label={`再听一次：${message}`}
-      >
-        <Icon name="sound" />
-        <span className="sr-only" role="status" aria-live="polite">
-          {message}
-        </span>
-      </button>
-      {state.phase !== 1 && (
+      <span className="sr-only" data-stage-status role="status" aria-live="polite">
+        {message}
+      </span>
+      {state.phase === 0 && (
         <>
-          <BlanketArt color={state.blanket} className="scene-blanket" />
-          <div className="scene-basket">
-            <BasketArt
-              foods={state.packed.filter(
-                (food) => !state.served.some((item) => item.food === food),
-              )}
-            />
+          <motion.button
+            type="button"
+            className="indoor-postcard"
+            aria-label="听听森林好朋友的邀请"
+            onClick={() => {
+              const friend = ANIMALS[cardFriendIndex % ANIMALS.length]!;
+              setCardFriendIndex((n) => (n + 1) % ANIMALS.length);
+              onAnimal(friend, 'wave');
+            }}
+            whileHover={{ rotate: 1, scale: 1.04 }}
+            whileTap={{ scale: 0.94 }}
+          >
+            <InvitationCardArt />
+          </motion.button>
+          <div className="indoor-blankets" role="group" aria-label="选择要带的野餐毯">
+            {BLANKETS.map((blanket) => {
+              const active = state.blanket === blanket;
+              return (
+                <motion.button
+                  key={blanket}
+                  type="button"
+                  className={`folded-blanket folded-blanket-${blanket} ${active ? 'active' : ''}`}
+                  aria-label={`带上${blanketNames[blanket]}小毯子`}
+                  aria-pressed={active}
+                  onClick={() => onAction({ type: 'BLANKET', blanket })}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.92 }}
+                >
+                  <FoldedBlanketArt color={blanket} />
+                  {active && (
+                    <span className="blanket-check" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  )}
+                </motion.button>
+              );
+            })}
           </div>
         </>
+      )}
+      {state.phase >= 2 && <BlanketArt color={state.blanket} className="scene-blanket" />}
+      {state.phase !== 1 && (
+        <div className="scene-basket">
+          <BasketArt
+            liner={state.blanket}
+            foods={state.packed.filter((food) => !state.served.some((item) => item.food === food))}
+          />
+        </div>
       )}
       {/* Keep animal buttons and Rive instances mounted across phases to prevent WebGL black flashes. */}
       {ANIMALS.map((animal) => {
@@ -144,22 +200,25 @@ export function PicnicScene({
           <motion.button
             key={animal}
             type="button"
-            className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''}`}
+            className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''} ${!animalsVisible ? 'animal-parked' : ''}`}
             aria-label={animalNames[animal]}
-            hidden={!animalsVisible}
+            aria-hidden={!animalsVisible || undefined}
+            tabIndex={!animalsVisible ? -1 : undefined}
             onClick={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
               const y = (event.clientY - rect.top) / rect.height;
               const x = (event.clientX - rect.left) / rect.width;
               const zone: TouchZone = !event.detail
                 ? 'wave'
-                : y < 0.56
+                : y < 0.38
                   ? 'head'
-                  : y >= 0.8
-                    ? 'feet'
-                    : x < 0.25 || x > 0.75
-                      ? 'wave'
-                      : 'belly';
+                  : y < 0.53
+                    ? 'wave'
+                    : y >= 0.74
+                      ? 'feet'
+                      : x < 0.22 || x > 0.78
+                        ? 'wave'
+                        : 'belly';
               const action =
                 state.phase === 2 && state.selected
                   ? state.selected === favorites[animal]
@@ -246,13 +305,12 @@ export function PicnicScene({
                 whileHover={{ y: -5 }}
               >
                 <div className="discovery-art">
-                  <DiscoveryArt item={item} />
+                  <DiscoveryArt item={item} found={found} />
                   {found && (
                     <span className="found-friend">
                       <DiscoveryFriend item={item} playCount={plays[item] ?? 0} />
                     </span>
                   )}
-                  {!found && <span className="discovery-question">?</span>}
                 </div>
                 <span className="sr-only">{found ? `${discoveryNames[item]}，你好！` : label}</span>
               </motion.button>
@@ -275,11 +333,63 @@ export function PicnicScene({
               }}
             >
               <DiscoveryFriend item={item} playCount={plays[item] ?? 0} />
+              {item === 'frog' && (
+                <svg
+                  className="companion-base companion-puddle"
+                  viewBox="0 0 110 38"
+                  aria-hidden="true"
+                >
+                  <ellipse
+                    cx="55"
+                    cy="21"
+                    rx="48"
+                    ry="13"
+                    fill="#8bcbd7"
+                    stroke="#5c949e"
+                    strokeWidth="2.4"
+                  />
+                  <ellipse cx="62" cy="18" rx="28" ry="6" fill="#aee0e8" opacity=".65" />
+                  <ellipse
+                    cx="55"
+                    cy="20"
+                    rx="22"
+                    ry="8"
+                    fill="#7ab96a"
+                    stroke="#4b7349"
+                    strokeWidth="2"
+                  />
+                </svg>
+              )}
+              {item === 'owl' && (
+                <svg
+                  className="companion-base companion-stump"
+                  viewBox="0 0 80 38"
+                  aria-hidden="true"
+                >
+                  <ellipse cx="40" cy="31" rx="30" ry="6" fill="#3a5b37" opacity=".16" />
+                  <path
+                    d="M20 11h40l6 20H14Z"
+                    fill="#a87248"
+                    stroke="#6d482e"
+                    strokeWidth="2.4"
+                    strokeLinejoin="round"
+                  />
+                  <ellipse
+                    cx="40"
+                    cy="11"
+                    rx="20"
+                    ry="5.5"
+                    fill="#e4c193"
+                    stroke="#6d482e"
+                    strokeWidth="2.2"
+                  />
+                </svg>
+              )}
             </button>
           ))}
         </div>
       )}
-      {state.weather === 'rain' && (
+      {state.weather === 'rain' && state.phase !== 0 && (
         <>
           <svg
             className="rain-overlay"
@@ -299,7 +409,7 @@ export function PicnicScene({
                 />
               ))}
           </svg>
-          {state.phase !== 1 && (
+          {state.phase >= 2 && (
             <>
               <PicnicShelter />
               {!reduced && <StageUmbrellaCanopy className="stage-canopy" />}

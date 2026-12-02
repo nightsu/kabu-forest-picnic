@@ -8,7 +8,10 @@ import {
   AnimalArt,
   BasketArt,
   BlanketArt,
+  DiscoveryArt,
+  FoldedBlanketArt,
   FoodArt,
+  InvitationCardArt,
   WeatherArt,
 } from '../src/components/SvgArtwork';
 import { ServingArt } from '../src/components/ServingArt';
@@ -53,4 +56,28 @@ test('serving plate, owl, weather, journey icons, and animal fallbacks contain z
     renderToStaticMarkup(createElement(WeatherArt, { weather: 'rain' })).includes('<image'),
     false,
   );
+  assert.equal(renderToStaticMarkup(createElement(InvitationCardArt)).includes('<image'), false);
+  const foldedPeach = renderToStaticMarkup(createElement(FoldedBlanketArt, { color: 'peach' }));
+  const foldedSage = renderToStaticMarkup(createElement(FoldedBlanketArt, { color: 'sage' }));
+  assert.notEqual(foldedPeach, foldedSage);
+  assert.equal(foldedPeach.includes('<image'), false);
+
+  const unseenButterfly = renderToStaticMarkup(
+    createElement(DiscoveryArt, { item: 'butterfly', found: false }),
+  );
+  const seenButterfly = renderToStaticMarkup(
+    createElement(DiscoveryArt, { item: 'butterfly', found: true }),
+  );
+  assert.ok(unseenButterfly.includes('cue-wing-peek'));
+  assert.equal(seenButterfly.includes('cue-wing-peek'), false);
+
+  const unseenFrog = renderToStaticMarkup(
+    createElement(DiscoveryArt, { item: 'frog', found: false }),
+  );
+  assert.ok(unseenFrog.includes('cue-ripple'));
+
+  const unseenOwl = renderToStaticMarkup(
+    createElement(DiscoveryArt, { item: 'owl', found: false }),
+  );
+  assert.ok(unseenOwl.includes('cue-owl-eyes'));
 });

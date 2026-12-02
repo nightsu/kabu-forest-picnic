@@ -37,7 +37,7 @@ export type AnimalAction =
 export interface StageController {
   playAnimal: (animal: Animal, action: AnimalAction) => void;
   playDiscovery: (item: Discovery) => void;
-  lookAt: (clientX: number | null, clientY: number | null) => void;
+  lookAt: (clientX: number | null, clientY: number | null, options?: { touch?: boolean }) => void;
   capturePhoto: () => string | undefined;
   setPaused: (paused: boolean) => void;
 }
@@ -261,9 +261,9 @@ function PicnicStageCanvas({
         if (!vm || failed) return;
         vm.trigger(DISCOVERY_TRIGGER[item])?.trigger();
       },
-      lookAt: (clientX, clientY) => {
+      lookAt: (clientX, clientY, options) => {
         for (const puppet of Object.values(puppets)) {
-          puppet.look(clientX, clientY);
+          puppet.look(clientX, clientY, options);
         }
       },
       capturePhoto: () => {

@@ -65,9 +65,14 @@ try {
     );
     assert.ok(weather.x > sceneBounds.x + sceneBounds.width / 2, 'Weather lives in the open sky');
     assert.equal(
-      await page.locator('.step-number').count(),
+      await page.locator('.progress').count(),
       0,
-      'Journey uses pictures instead of numbers',
+      'No non-interactive top progress badges cluttering the picture book',
+    );
+    assert.equal(
+      await page.locator('.speech-bubble').count(),
+      0,
+      'No duplicate floating replay speaker inside the play stage',
     );
     const nextBox = await page.getByRole('button', { name: '出发去森林' }).boundingBox();
     assert.ok(
@@ -75,6 +80,24 @@ try {
       'Picture navigation has a large touch target',
     );
     assert.equal(await page.getByRole('button', { name: '出发去森林' }).isDisabled(), true);
+    assert.equal(
+      await page.locator('.animal:visible').count(),
+      0,
+      'Phase 0 indoor packing keeps picnic animals waiting in the forest',
+    );
+    assert.equal(
+      await page.locator('.indoor-blankets .folded-blanket').count(),
+      3,
+      'Phase 0 indoor table offers all three folded picnic blankets',
+    );
+    await page.getByRole('button', { name: '带上鼠尾草绿小毯子', exact: true }).click();
+    assert.equal(
+      await page
+        .getByRole('button', { name: '带上鼠尾草绿小毯子', exact: true })
+        .getAttribute('aria-pressed'),
+      'true',
+    );
+    await page.getByRole('button', { name: '带上蜜桃粉小毯子', exact: true }).click();
     await page.getByRole('button', { name: '装入苹果' }).click();
     await page.getByRole('button', { name: '装入面包' }).click();
     await page.reload();
@@ -111,6 +134,13 @@ try {
     assert.ok(backBox.width >= 96 && backBox.height >= 80, 'Back is also a large picture button');
     assert.equal(await page.getByRole('button', { name: '回去看看', exact: true }).innerText(), '');
     await page.screenshot({ path: join(output, `forest-${viewport.width}.png`), fullPage: true });
+    assert.equal(
+      await page.locator('.discovery-question').count(),
+      0,
+      'Forest uses natural micro-motion cues instead of question mark bubbles',
+    );
+    assert.equal(await page.locator('.cue-wing-peek').count(), 1);
+    assert.equal(await page.locator('.cue-owl-eyes').count(), 1);
     await page.getByRole('button', { name: '找找花丛里的朋友' }).click();
     await page.getByRole('button', { name: '找找花丛里的朋友' }).click();
     await page.locator('.discovery-butterfly .friend-playing').waitFor();
@@ -129,6 +159,36 @@ try {
     await page.getByRole('button', { name: '和小猫头鹰玩', exact: true }).click();
     await page.getByRole('button', { name: '小兔', exact: true }).click();
     assert.equal(await page.locator('.animal-rabbit .animal-playing').count(), 1);
+    const rabbitBox = await page.locator('.animal-rabbit').boundingBox();
+    const status = page.locator('[data-stage-status]');
+    await page.mouse.click(
+      rabbitBox.x + rabbitBox.width * 0.5,
+      rabbitBox.y + rabbitBox.height * 0.25,
+    );
+    assert.match(await status.textContent(), /摸摸长耳朵/, 'Top of head triggers pat head');
+    await page.mouse.click(
+      rabbitBox.x + rabbitBox.width * 0.5,
+      rabbitBox.y + rabbitBox.height * 0.45,
+    );
+    assert.match(
+      await status.textContent(),
+      /想和你一起野餐/,
+      'Mouth/face region triggers wave greeting',
+    );
+    await page.mouse.click(
+      rabbitBox.x + rabbitBox.width * 0.5,
+      rabbitBox.y + rabbitBox.height * 0.63,
+    );
+    assert.match(await status.textContent(), /小肚子软绵绵/, 'Center torso triggers belly poke');
+    await page.mouse.click(
+      rabbitBox.x + rabbitBox.width * 0.5,
+      rabbitBox.y + rabbitBox.height * 0.8,
+    );
+    assert.match(
+      await status.textContent(),
+      /脚底好痒/,
+      'Lower region easily triggers feet tickle',
+    );
     assert.equal(
       await page
         .locator('.animal-rabbit .animal-playing')
@@ -408,16 +468,24 @@ try {
   await landscape.getByRole('button', { name: '装入苹果' }).tap();
   await landscape.getByRole('button', { name: '出发去森林' }).tap();
   await landscape.getByRole('button', { name: '找找花丛里的朋友' }).tap();
+  await landscape.getByRole('button', { name: '看看池塘里的朋友' }).tap();
+  await landscape.getByRole('button', { name: '敲敲树洞' }).tap();
   await landscape.getByRole('button', { name: '去野餐' }).tap();
   await landscape.locator('.serving-plate').first().waitFor();
   const foodDock = await landscape.locator('.food-tray').boundingBox();
   const landscapeBack = await landscape.getByRole('button', { name: '回去看看' }).boundingBox();
   const landscapeNext = await landscape.getByRole('button', { name: '拍张纪念照' }).boundingBox();
+  const landscapeFrog = await landscape.locator('.companion-frog').boundingBox();
+  assert.ok(
+    landscapeFrog.y + landscapeFrog.height <= landscapeNext.y,
+    'Frog companion stays clearly visible above the bottom-right navigation button in landscape',
+  );
   assert.ok(
     foodDock.x >= landscapeBack.x + landscapeBack.width &&
       foodDock.x + foodDock.width <= landscapeNext.x,
     'Floating food dock stays clear of bottom corner navigation buttons in landscape',
   );
+  await landscape.screenshot({ path: join(output, 'share-landscape-844.png'), fullPage: true });
   await landscape.getByRole('button', { name: '选择苹果' }).tap();
   await landscape.getByRole('button', { name: '小熊', exact: true }).tap();
   await landscape.getByRole('button', { name: '拍张纪念照' }).tap();

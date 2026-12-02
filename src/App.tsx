@@ -7,7 +7,6 @@ import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
 import { FoodTray } from './components/FoodTray';
 import { PicnicScene, type TouchZone } from './components/PicnicScene';
-import { Progress } from './components/Progress';
 import { MemoryCard } from './components/MemoryCard';
 import { Icon, Sprout } from './components/Illustrations';
 import { JourneyArt } from './components/JourneyArt';
@@ -45,7 +44,7 @@ export default function App() {
           ? '滴答滴答，下小雨啦。撑起伞，也可以一起野餐。'
           : '太阳出来啦！小花也抬起了头。',
       );
-    if (action.type === 'BLANKET') say(`铺上${blanketNames[action.blanket]}的小毯子，真好看。`);
+    if (action.type === 'BLANKET') say(`带上${blanketNames[action.blanket]}的小毯子，真好看！`);
   }
 
   function onFood(food: Food) {
@@ -210,7 +209,6 @@ export default function App() {
             </h1>
           </div>
         </section>
-        <Progress phase={state.phase} />
         <div className="play-stage">
           {state.phase === 3 && (
             <section className="memory-section" aria-label="野餐纪念照">
@@ -250,7 +248,6 @@ export default function App() {
             onAction={act}
             onAnimal={onAnimal}
             onDiscover={onDiscover}
-            onReplay={() => audio.speak(message)}
           />
           {(state.phase === 0 || state.phase === 2) && <FoodTray state={state} onFood={onFood} />}
         </div>

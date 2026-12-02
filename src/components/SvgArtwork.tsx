@@ -11,12 +11,18 @@ export type ArtProps = {
   height?: number;
 };
 
-export function FoodArt({ food, ...props }: ArtProps & { food: Food }) {
+export function FoodArt({
+  food,
+  shadow = true,
+  ...props
+}: ArtProps & { food: Food; shadow?: boolean }) {
   return (
     <svg viewBox="0 0 120 120" aria-hidden="true" {...props}>
       {food === 'apple' && (
         <g stroke="#5b392b" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="60" cy="103" rx="30" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          {shadow && (
+            <ellipse cx="60" cy="103" rx="30" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          )}
           <path
             d="M60 35C44 26 24 38 24 62c0 24 15 41 30 41 4 0 5-2 6-2s2 2 6 2c15 0 30-17 30-41 0-24-20-36-36-27Z"
             fill="#e86259"
@@ -34,7 +40,9 @@ export function FoodArt({ food, ...props }: ArtProps & { food: Food }) {
       )}
       {food === 'banana' && (
         <g stroke="#6b4e24" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="60" cy="101" rx="33" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          {shadow && (
+            <ellipse cx="60" cy="101" rx="33" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          )}
           <path
             d="M27 78c18 22 57 18 70-12 7-15 6-33 0-43-4-4-11-3-11 3 1 13-3 26-14 36-11 10-25 13-39 8-6-2-10 3-6 8Z"
             fill="#f7d459"
@@ -51,7 +59,9 @@ export function FoodArt({ food, ...props }: ArtProps & { food: Food }) {
       )}
       {food === 'bread' && (
         <g stroke="#6d4728" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="60" cy="102" rx="36" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          {shadow && (
+            <ellipse cx="60" cy="102" rx="36" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          )}
           <path
             d="M23 50c-5-14 6-27 21-25 6-7 26-7 32 0 15-2 26 11 21 25l-4 40c-1 7-6 11-13 11H40c-7 0-12-4-13-11l-4-40Z"
             fill="#c98544"
@@ -67,7 +77,9 @@ export function FoodArt({ food, ...props }: ArtProps & { food: Food }) {
       )}
       {food === 'strawberry' && (
         <g stroke="#652c31" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="60" cy="103" rx="26" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          {shadow && (
+            <ellipse cx="60" cy="103" rx="26" ry="7" fill="#3a5d42" opacity=".15" stroke="none" />
+          )}
           <path
             d="M60 31c21 0 34 14 31 35-3 20-18 36-31 36S32 86 29 66c-3-21 10-35 31-35Z"
             fill="#ef5b67"
@@ -89,7 +101,9 @@ export function FoodArt({ food, ...props }: ArtProps & { food: Food }) {
       )}
       {food === 'carrot' && (
         <g stroke="#6c3e20" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="60" cy="103" rx="27" ry="6.5" fill="#3a5d42" opacity=".15" stroke="none" />
+          {shadow && (
+            <ellipse cx="60" cy="103" rx="27" ry="6.5" fill="#3a5d42" opacity=".15" stroke="none" />
+          )}
           <path
             d="M74 36c9-12 21-15 26-8-4 8-12 13-22 14M68 33c3-14 11-22 20-18-1 10-6 18-16 22M64 33c-5-13-2-23 6-24 4 8 3 16-2 24"
             fill="#6db45c"
@@ -103,7 +117,9 @@ export function FoodArt({ food, ...props }: ArtProps & { food: Food }) {
       )}
       {food === 'water' && (
         <g stroke="#395768" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <ellipse cx="60" cy="105" rx="28" ry="6.5" fill="#3a5d42" opacity=".15" stroke="none" />
+          {shadow && (
+            <ellipse cx="60" cy="105" rx="28" ry="6.5" fill="#3a5d42" opacity=".15" stroke="none" />
+          )}
           <path d="M47 22h26v10H47Z" fill="#f2b866" />
           <rect x="42" y="30" width="36" height="10" rx="4" fill="#d9e8ef" />
           <path
@@ -258,82 +274,199 @@ export function AnimalArt({
 export function BasketArt({
   className = '',
   foods = [],
+  liner = 'peach',
 }: {
   className?: string;
   foods?: readonly Food[];
+  liner?: Blanket;
 }) {
-  const id = useId();
+  const bodyClipId = useId();
+  const cavityGradId = useId();
+  const frontGradId = useId();
+  const cloth = BLANKET_PALETTES[liner];
+  const hasBackRow = foods.length > 3;
   return (
     <svg viewBox="0 0 210 180" className={className} aria-hidden="true">
       <defs>
-        <clipPath id={id}>
-          <path d="M0 89Q105 110 210 89V180H0Z" />
+        <clipPath id={bodyClipId}>
+          <path d="M25 89Q105 109 185 89L170 153C167 164 157 169 144 169H66C53 169 43 164 40 153Z" />
         </clipPath>
+        <linearGradient id={cavityGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#85512a" />
+          <stop offset="100%" stopColor="#573116" />
+        </linearGradient>
+        <linearGradient id={frontGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e2aa6c" />
+          <stop offset="100%" stopColor="#be7e41" />
+        </linearGradient>
       </defs>
-      <ellipse cx="105" cy="164" rx="74" ry="12" fill="#37593c" opacity=".16" />
+
+      {/* Layer 1: Soft table/grass shadow + arched rattan handle (behind opening) */}
+      <ellipse cx="105" cy="166" rx="74" ry="11" fill="#4f3b26" opacity=".16" />
       <path
-        d="M52 86C52 30 158 30 158 86"
+        d="M46 90C46 24 164 24 164 90"
         fill="none"
-        stroke="#8d5a34"
-        strokeWidth="12"
+        stroke="#6d4323"
+        strokeWidth="15"
         strokeLinecap="round"
       />
       <path
-        d="M52 86C52 30 158 30 158 86"
+        d="M46 90C46 24 164 24 164 90"
         fill="none"
         stroke="#c98e55"
-        strokeWidth="6"
+        strokeWidth="8.5"
         strokeLinecap="round"
       />
       <path
-        d="M28 88h154l-16 64c-3 11-12 16-24 16H68c-12 0-21-5-24-16L28 88Z"
-        fill="#b87a45"
+        d="M52 72C64 38 146 38 158 72"
+        fill="none"
+        stroke="#e8ba82"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        opacity=".7"
+      />
+      {/* Rattan wrap stitches on handle */}
+      <path
+        d="M74 44l4 8M94 37l2 9M116 37l-2 9M136 44l-4 8"
+        stroke="#8d582e"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity=".75"
+      />
+
+      {/* Layer 2: Back elliptical rim, dark inner cavity & gingham liner cloth */}
+      <path
+        d="M25 89Q105 69 185 89Q105 109 25 89Z"
+        fill={`url(#${cavityGradId})`}
+        stroke="#6d4323"
+        strokeWidth="3.4"
+        strokeLinejoin="round"
+      />
+      {/* Gingham liner cloth tucked along inner back rim */}
+      <path
+        d="M34 89Q105 74 176 89Q105 103 34 89Z"
+        fill={cloth.base}
+        stroke="#7b6859"
+        strokeWidth="2"
+        opacity=".95"
+      />
+      <path d="M42 89Q105 78 168 89Q105 101 42 89Z" fill={`url(#${cavityGradId})`} opacity=".72" />
+
+      {/* Layer 3 & 4: Foods nestled deep INSIDE the basket cavity (back row higher, front row tucked deeper) */}
+      {foods.map((food, i) => {
+        const rear = hasBackRow && i < 3;
+        const count = rear ? 3 : Math.min(3, hasBackRow ? foods.length - 3 : foods.length);
+        const col = rear ? i : hasBackRow ? i - 3 : i;
+        const spread = count === 1 ? 0 : count === 2 ? 44 : 43;
+        const cx = 105 + (col - (count - 1) / 2) * spread;
+        const size = rear ? 48 : 50;
+        const x = cx - size / 2;
+        const y = rear ? 50 : hasBackRow ? 66 : 61;
+        const tilt = count === 1 ? 0 : col === 0 ? -7 : col === count - 1 ? 7 : rear ? 2 : -2;
+        return (
+          <g
+            key={food}
+            className="basket-item"
+            transform={`rotate(${tilt} ${cx} ${y + size * 0.65})`}
+          >
+            <FoodArt food={food} shadow={false} x={x} y={y} width={size} height={size} />
+          </g>
+        );
+      })}
+
+      {/* Layer 5: Front woven wicker basket wall (occludes lower half of nestled foods) */}
+      <path
+        d="M25 89Q105 109 185 89L170 153C167 164 157 169 144 169H66C53 169 43 164 40 153Z"
+        fill={`url(#${frontGradId})`}
         stroke="#6d4323"
         strokeWidth="3.5"
         strokeLinejoin="round"
       />
-      {foods.map((food, i) => {
-        const rear = foods.length > 3 && i < 3;
-        const count = rear ? 3 : Math.min(3, foods.length > 3 ? foods.length - 3 : foods.length);
-        const column = rear ? i : foods.length > 3 ? i - 3 : i;
-        return (
-          <g key={food} className="basket-item">
-            <FoodArt
-              food={food}
-              x={105 - count * 25 + column * 50}
-              y={rear ? 37 : 53}
-              width={50}
-              height={55}
-            />
-          </g>
-        );
-      })}
-      <g clipPath={`url(#${id})`}>
+      <g clipPath={`url(#${bodyClipId})`}>
+        {/* Subtle depth shadow tucked right beneath the curved front rim */}
         <path
-          d="M28 88h154l-16 64c-3 11-12 16-24 16H68c-12 0-21-5-24-16L28 88Z"
-          fill="#d69c5d"
-          stroke="#6d4323"
-          strokeWidth="3.5"
-          strokeLinejoin="round"
+          d="M20 93Q105 113 190 93"
+          fill="none"
+          stroke="#7b4922"
+          strokeWidth="8"
+          opacity=".25"
         />
+        {/* Interlaced alternating wicker weave tiles following perspective curves */}
+        <g fill="#efc188" opacity=".42">
+          <path d="M40 107Q57 112 73 114L75 125Q59 123 42 118Z" />
+          <path d="M92 116Q105 117 118 116L117 127Q105 128 93 127Z" />
+          <path d="M137 114Q153 112 170 107L168 118Q151 123 135 125Z" />
+          <path d="M68 128Q84 131 100 132L100 144Q84 143 69 140Z" />
+          <path d="M110 132Q126 131 142 128L141 140Q126 143 110 144Z" />
+          <path d="M48 144Q64 148 80 150L82 162Q66 160 50 156Z" />
+          <path d="M95 151Q105 152 115 151L114 163Q105 164 96 163Z" />
+          <path d="M130 150Q146 148 162 144L160 156Q144 160 128 162Z" />
+        </g>
+        {/* Curved horizontal rattan bands */}
         <path
-          d="M36 112h138M42 134h126M49 154h112M70 96l6 68M105 96v70M140 96l-6 68"
-          stroke="#9d6334"
-          strokeWidth="3"
+          d="M28 111Q105 130 182 111M34 129Q105 147 176 129M39 147Q105 163 171 147"
+          fill="none"
+          stroke="#8d562c"
+          strokeWidth="2.6"
           strokeLinecap="round"
-          opacity=".65"
+          opacity=".75"
         />
-        <rect
-          x="22"
-          y="80"
-          width="166"
-          height="18"
-          rx="9"
-          fill="#e4b072"
-          stroke="#6d4323"
-          strokeWidth="3.5"
+        {/* Perspective-converging vertical rattan ribs */}
+        <path
+          d="M52 98L61 169M78 103L83 169M105 105V169M132 103L127 169M158 98L149 169"
+          fill="none"
+          stroke="#8d562c"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          opacity=".72"
         />
       </g>
+      {/* Re-stroke front basket contour cleanly over weave */}
+      <path
+        d="M25 89Q105 109 185 89L170 153C167 164 157 169 144 169H66C53 169 43 164 40 153Z"
+        fill="none"
+        stroke="#6d4323"
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      />
+      {/* Cute draped corner of the matching gingham picnic cloth over the left front rim */}
+      <path
+        d="M34 91Q52 96 72 99L53 126C48 131 41 129 38 122Z"
+        fill={cloth.base}
+        stroke="#7b6859"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M42 96L56 116M40 108L62 104"
+        stroke={cloth.stripe}
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        opacity=".55"
+      />
+      {/* Thick rounded braided front rim (smooth continuous curve, zero pointy edges) */}
+      <path
+        d="M22 88Q105 110 188 88"
+        fill="none"
+        stroke="#6d4323"
+        strokeWidth="13.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22 88Q105 110 188 88"
+        fill="none"
+        stroke="#e8b679"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+      />
+      {/* Braided diagonal texture ticks along front rim */}
+      <path
+        d="M44 92l-3 5M68 97l-3 5M93 100l-2 5M117 100l2 5M142 97l3 5M166 92l3 5"
+        stroke="#9b6233"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity=".7"
+      />
     </svg>
   );
 }
@@ -747,107 +880,417 @@ export function OwlArt({ animated = false, ...props }: ArtProps & { animated?: b
   );
 }
 
-export function DiscoveryArt({ item }: { item: Discovery }) {
+export function FoldedBlanketArt({ color = 'peach', ...props }: ArtProps & { color?: Blanket }) {
+  const palette = BLANKET_PALETTES[color];
   return (
-    <svg viewBox="0 0 160 120" aria-hidden="true">
-      {item === 'butterfly' && (
+    <svg viewBox="0 0 130 96" aria-hidden="true" {...props}>
+      {/* Soft table shadow */}
+      <ellipse cx="65" cy="84" rx="52" ry="8" fill="#5e4024" opacity=".16" />
+      {/* Bottom folded layer */}
+      <g stroke="#7b6859" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+        <path
+          d="M16 58c0-6 5-10 12-10h74c7 0 12 4 12 10v14c0 6-5 10-12 10H28c-7 0-12-4-12-10V58Z"
+          fill={palette.stripe}
+        />
+        {/* Middle folded layer */}
+        <path
+          d="M18 42c0-6 5-10 12-10h70c7 0 12 4 12 10v13c0 6-5 10-12 10H30c-7 0-12-4-12-10V42Z"
+          fill={palette.base}
+        />
+        {/* Top folded square */}
+        <path
+          d="M24 22c2-4 7-7 13-7h56c6 0 11 3 13 7l6 17c1 5-3 9-10 9H28c-7 0-11-4-10-9l6-17Z"
+          fill={palette.base}
+        />
+        {/* Gingham stripes on top fold */}
+        <g fill={palette.stripe} stroke="none" opacity=".52">
+          <rect x="40" y="16" width="12" height="31" rx="2" />
+          <rect x="78" y="16" width="12" height="31" rx="2" />
+          <rect x="22" y="27" width="86" height="9" rx="2" />
+        </g>
+        {/* Stitch trim */}
+        <path
+          d="M28 24h74l4 16H24l4-16Z"
+          fill="none"
+          stroke={palette.trim}
+          strokeWidth="2.2"
+          strokeDasharray="6 5"
+        />
+        {/* Cute twine strap holding the folded picnic blanket */}
+        <path d="M58 15v67M72 15v67" stroke="#c89b66" strokeWidth="3.6" />
+        <path
+          d="M65 28c-8-7-14-3-12 3 2 4 8 3 12-1 4 4 10 5 12 1 2-6-4-10-12-3Z"
+          fill="#e7c391"
+          stroke="#8a623c"
+          strokeWidth="2.2"
+        />
+      </g>
+    </svg>
+  );
+}
+
+export function InvitationCardArt(props: ArtProps) {
+  return (
+    <svg viewBox="0 0 156 122" aria-hidden="true" {...props}>
+      {/* Drop shadow on wall */}
+      <rect x="12" y="18" width="134" height="96" rx="8" fill="#5e4a34" opacity=".14" />
+      {/* Cream storybook postcard */}
+      <rect
+        x="8"
+        y="14"
+        width="134"
+        height="96"
+        rx="8"
+        fill="#fffdf5"
+        stroke="#c5b496"
+        strokeWidth="2.6"
+      />
+      {/* Washi tape at top */}
+      <rect
+        x="54"
+        y="6"
+        width="44"
+        height="15"
+        rx="3"
+        transform="rotate(-3 76 13)"
+        fill="#e7c59c"
+        opacity=".85"
+      />
+      {/* Mini forest backdrop inside card */}
+      <rect x="16" y="24" width="118" height="62" rx="5" fill="#dff0f2" />
+      <ellipse cx="75" cy="86" rx="68" ry="22" fill="#b8d99c" />
+      {/* Tiny rabbit face */}
+      <g transform="translate(42 62)" stroke="#6c5a4c" strokeWidth="1.8">
+        <ellipse cx="-5" cy="-16" rx="3.4" ry="9" fill="#faf4ea" />
+        <ellipse cx="5" cy="-16" rx="3.4" ry="9" fill="#faf4ea" />
+        <circle cx="0" cy="0" r="11" fill="#faf4ea" />
+        <circle cx="-3.6" cy="-1" r="1.4" fill="#3a332d" stroke="none" />
+        <circle cx="3.6" cy="-1" r="1.4" fill="#3a332d" stroke="none" />
+        <circle cx="-6" cy="2" r="2" fill="#f5a7a7" stroke="none" opacity=".7" />
+        <circle cx="6" cy="2" r="2" fill="#f5a7a7" stroke="none" opacity=".7" />
+        <path d="M-2.5 3q2.5 2.5 5 0" fill="none" />
+      </g>
+      {/* Tiny bear face */}
+      <g transform="translate(75 58)" stroke="#5a3b27" strokeWidth="1.8">
+        <circle cx="-9" cy="-9" r="4.5" fill="#c78c57" />
+        <circle cx="9" cy="-9" r="4.5" fill="#c78c57" />
+        <circle cx="0" cy="0" r="12" fill="#c78c57" />
+        <ellipse cx="0" cy="3" rx="5" ry="3.5" fill="#ebd2b1" stroke="none" />
+        <circle cx="-4" cy="-2" r="1.5" fill="#3a332d" stroke="none" />
+        <circle cx="4" cy="-2" r="1.5" fill="#3a332d" stroke="none" />
+        <circle cx="0" cy="1.8" r="1.5" fill="#593b29" stroke="none" />
+      </g>
+      {/* Tiny squirrel face */}
+      <g transform="translate(108 63)" stroke="#4d535a" strokeWidth="1.8">
+        <circle cx="-7" cy="-9" r="3.6" fill="#a9aeb3" />
+        <circle cx="7" cy="-9" r="3.6" fill="#a9aeb3" />
+        <circle cx="0" cy="0" r="10.5" fill="#a9aeb3" />
+        <circle cx="-3.4" cy="-1" r="1.4" fill="#3a332d" stroke="none" />
+        <circle cx="3.4" cy="-1" r="1.4" fill="#3a332d" stroke="none" />
+        <path d="M-2.5 3q2.5 2.5 5 0" fill="none" />
+      </g>
+      {/* Little coral heart & handwritten squiggle below */}
+      <path d="M75 103c-5-4-8-7-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-3 6-8 10Z" fill="#e58677" />
+      <path
+        d="M28 97h28M94 97h28"
+        stroke="#c9bda3"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeDasharray="6 5"
+      />
+    </svg>
+  );
+}
+
+export function DiscoveryArt({ item, found = false }: { item: Discovery; found?: boolean }) {
+  if (item === 'butterfly') {
+    return (
+      <svg viewBox="0 0 210 155" aria-hidden="true" overflow="visible">
         <g stroke="#4b6845" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
-          <ellipse cx="80" cy="102" rx="64" ry="12" fill="#3f6239" opacity=".16" stroke="none" />
-          {/* Layered leafy bush */}
-          <circle cx="42" cy="84" r="24" fill="#6ca85e" />
-          <circle cx="118" cy="84" r="24" fill="#6ca85e" />
-          <circle cx="64" cy="70" r="28" fill="#7cb86c" />
-          <circle cx="96" cy="70" r="28" fill="#7cb86c" />
-          <ellipse cx="80" cy="90" rx="62" ry="20" fill="#86c274" />
-          {/* Soft grass tufts */}
+          {/* Soft blended hillside grass base */}
+          <ellipse cx="105" cy="134" rx="92" ry="18" fill="#8dc075" opacity=".45" stroke="none" />
+          <ellipse cx="105" cy="138" rx="76" ry="11" fill="#3f6239" opacity=".14" stroke="none" />
+          {/* Layered meadow foliage slope */}
+          <circle cx="48" cy="112" r="30" fill="#68a45b" />
+          <circle cx="162" cy="116" r="28" fill="#68a45b" />
+          <circle cx="82" cy="96" r="34" fill="#78b568" />
+          <circle cx="130" cy="98" r="33" fill="#78b568" />
+          <ellipse cx="105" cy="120" rx="84" ry="24" fill="#86c274" />
+          {/* Tall meadow grass blades blending into the path */}
           <path
-            d="M36 96l-4-10M44 96l3-9M118 96l4-10M110 96l-3-8"
-            stroke="#538049"
-            strokeWidth="2.4"
+            d="M36 128c-4-12-9-18-14-22M46 130c-1-12 2-20 5-26M166 130c4-12 8-18 14-22M154 132c1-11-2-18-5-24M104 134c0-10-3-16-6-21"
+            stroke="#4e7a45"
+            strokeWidth="2.6"
+            fill="none"
           />
-          {/* Five-petal blossoms */}
-          <g stroke="#6b4e42" strokeWidth="1.8">
-            <circle cx="44" cy="66" r="7" fill="#f7b2b7" />
-            <circle cx="54" cy="66" r="7" fill="#f7b2b7" />
-            <circle cx="49" cy="58" r="7" fill="#f7b2b7" />
-            <circle cx="49" cy="73" r="7" fill="#f7b2b7" />
-            <circle cx="49" cy="66" r="4.5" fill="#ffe680" stroke="none" />
-
-            <circle cx="77" cy="54" r="7.5" fill="#fff2a6" />
-            <circle cx="88" cy="54" r="7.5" fill="#fff2a6" />
-            <circle cx="82.5" cy="46" r="7.5" fill="#fff2a6" />
-            <circle cx="82.5" cy="62" r="7.5" fill="#fff2a6" />
-            <circle cx="82.5" cy="54" r="4.8" fill="#f3a668" stroke="none" />
-
-            <circle cx="106" cy="72" r="6.5" fill="#dfc0f7" />
-            <circle cx="116" cy="72" r="6.5" fill="#dfc0f7" />
-            <circle cx="111" cy="65" r="6.5" fill="#dfc0f7" />
-            <circle cx="111" cy="78" r="6.5" fill="#dfc0f7" />
-            <circle cx="111" cy="72" r="4.2" fill="#ffe680" stroke="none" />
+          {/* Natural micro-motion cue: golden butterfly wingtip peeking & fluttering behind main blossoms */}
+          {!found && (
+            <g className="cue-butterfly-peek">
+              <g className="cue-wing-peek">
+                <path
+                  d="M108 66C86 38 64 40 70 62c4 13 18 17 38 11Z"
+                  fill="#f9d06d"
+                  stroke="#5b4338"
+                  strokeWidth="2.6"
+                />
+                <circle cx="84" cy="56" r="4.5" fill="#fff6d4" stroke="none" opacity=".88" />
+                <path
+                  d="M112 66C134 38 156 40 150 62c-4 13-18 17-38 11Z"
+                  fill="#f7c454"
+                  stroke="#5b4338"
+                  strokeWidth="2.6"
+                />
+                <circle cx="136" cy="56" r="4.5" fill="#fff6d4" stroke="none" opacity=".88" />
+              </g>
+              <circle
+                className="cue-sparkle cue-sparkle-1"
+                cx="72"
+                cy="36"
+                r="4.2"
+                fill="#ffe785"
+                stroke="none"
+              />
+              <circle
+                className="cue-sparkle cue-sparkle-2"
+                cx="146"
+                cy="40"
+                r="3.5"
+                fill="#fff5b8"
+                stroke="none"
+              />
+              <circle
+                className="cue-sparkle cue-sparkle-3"
+                cx="110"
+                cy="24"
+                r="3"
+                fill="#ffe785"
+                stroke="none"
+              />
+            </g>
+          )}
+          {/* Wildflower blossoms (gently swaying when undiscovered) */}
+          <g className={!found ? 'cue-flowers-sway' : undefined} stroke="#6b4e42" strokeWidth="1.9">
+            {/* Soft pink blossom */}
+            <circle cx="56" cy="92" r="8.5" fill="#f7b2b7" />
+            <circle cx="69" cy="92" r="8.5" fill="#f7b2b7" />
+            <circle cx="62.5" cy="82" r="8.5" fill="#f7b2b7" />
+            <circle cx="62.5" cy="101" r="8.5" fill="#f7b2b7" />
+            <circle cx="62.5" cy="92" r="5.2" fill="#ffe680" stroke="none" />
+            {/* Butter-yellow center blossom */}
+            <circle cx="101" cy="76" r="9.5" fill="#fff2a6" />
+            <circle cx="115" cy="76" r="9.5" fill="#fff2a6" />
+            <circle cx="108" cy="66" r="9.5" fill="#fff2a6" />
+            <circle cx="108" cy="86" r="9.5" fill="#fff2a6" />
+            <circle cx="108" cy="76" r="5.8" fill="#f3a668" stroke="none" />
+            {/* Lavender right blossom */}
+            <circle cx="141" cy="98" r="8" fill="#dfc0f7" />
+            <circle cx="153" cy="98" r="8" fill="#dfc0f7" />
+            <circle cx="147" cy="89" r="8" fill="#dfc0f7" />
+            <circle cx="147" cy="107" r="8" fill="#dfc0f7" />
+            <circle cx="147" cy="98" r="4.8" fill="#ffe680" stroke="none" />
+            {/* Tiny white daisy */}
+            <circle cx="88" cy="112" r="5.5" fill="#fffdf4" />
+            <circle cx="96" cy="112" r="5.5" fill="#fffdf4" />
+            <circle cx="92" cy="106" r="5.5" fill="#fffdf4" />
+            <circle cx="92" cy="118" r="5.5" fill="#fffdf4" />
+            <circle cx="92" cy="112" r="3.4" fill="#f5c65b" stroke="none" />
           </g>
         </g>
-      )}
-      {item === 'frog' && (
+      </svg>
+    );
+  }
+  if (item === 'frog') {
+    return (
+      <svg viewBox="0 0 230 140" aria-hidden="true" overflow="visible">
         <g stroke="#44707a" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
-          {/* Pond water with subtle highlight */}
-          <ellipse cx="80" cy="86" rx="68" ry="26" fill="#82c5d2" />
-          <ellipse cx="80" cy="82" rx="56" ry="18" fill="#9cd6e0" stroke="none" opacity=".7" />
+          {/* Soft mossy shore blending pond into meadow */}
+          <ellipse cx="115" cy="96" rx="104" ry="36" fill="#9bc980" opacity=".55" stroke="none" />
+          {/* Main clear forest pond */}
+          <ellipse cx="115" cy="94" rx="92" ry="32" fill="#82c5d2" />
+          <ellipse cx="115" cy="90" rx="76" ry="22" fill="#9cd6e0" stroke="none" opacity=".72" />
+          {/* Gentle water reflections */}
           <path
-            d="M40 88c14 5 30 6 44 4"
+            d="M64 98c18 6 42 7 62 4M144 82c12 2 22 4 30 7"
             fill="none"
             stroke="#e4f7fa"
             strokeWidth="2.4"
-            opacity=".8"
+            opacity=".85"
           />
-          {/* Reeds on pond edge */}
+          {/* Smooth river pebbles on shore */}
+          <g fill="#cfc9b8" stroke="#7d7a6e" strokeWidth="2">
+            <ellipse cx="34" cy="104" rx="11" ry="6" />
+            <ellipse cx="48" cy="110" rx="7" ry="4.2" fill="#dfd9c9" />
+            <ellipse cx="196" cy="104" rx="10" ry="5.5" />
+          </g>
+          {/* Reeds & cattails framing both banks */}
+          <g stroke="#54824c" strokeWidth="2.8" fill="none">
+            <path d="M32 90c-3-18-7-30-11-40M40 88c1-16 3-26 6-36M192 88c4-18 8-28 11-38M183 90c-1-14-2-22-4-30" />
+            <ellipse
+              cx="21"
+              cy="54"
+              rx="3.4"
+              ry="8.5"
+              fill="#8c5f3c"
+              stroke="#5b3d28"
+              strokeWidth="2"
+            />
+            <ellipse
+              cx="203"
+              cy="54"
+              rx="3.4"
+              ry="8.5"
+              fill="#8c5f3c"
+              stroke="#5b3d28"
+              strokeWidth="2"
+            />
+          </g>
+          {/* Natural micro-motion cue: clear expanding water ripples & bubbles */}
+          {!found && (
+            <g className="cue-pond-ripples" fill="none">
+              <ellipse
+                className="cue-ripple cue-ripple-1"
+                cx="94"
+                cy="92"
+                rx="26"
+                ry="11"
+                stroke="#f2fcff"
+                strokeWidth="2.8"
+              />
+              <ellipse
+                className="cue-ripple cue-ripple-2"
+                cx="94"
+                cy="92"
+                rx="26"
+                ry="11"
+                stroke="#dff7fc"
+                strokeWidth="2.2"
+              />
+              <circle
+                className="cue-bubble cue-bubble-1"
+                cx="122"
+                cy="84"
+                r="3.6"
+                fill="#eefbff"
+                stroke="#78b7c4"
+                strokeWidth="1.6"
+              />
+              <circle
+                className="cue-bubble cue-bubble-2"
+                cx="131"
+                cy="76"
+                r="2.6"
+                fill="#eefbff"
+                stroke="#78b7c4"
+                strokeWidth="1.4"
+              />
+            </g>
+          )}
+          {/* Notched lily pads (main pad bobs gently when undiscovered) */}
+          <g className={!found ? 'cue-lily-bob' : undefined}>
+            <path d="M64 90a25 13 0 1 0 47-3l-22 3Z" fill="#78b868" stroke="#426c47" />
+          </g>
+          <path d="M132 100a21 11 0 1 0 40-2l-19 2Z" fill="#78b868" stroke="#426c47" />
+          {/* Pink lotus blossom */}
           <path
-            d="M24 84c-2-14-5-24-8-32M30 82c1-12 2-20 4-28M136 82c3-14 6-22 8-30"
-            stroke="#5c8a52"
-            strokeWidth="2.8"
-          />
-          {/* Notched lily pads */}
-          <path d="M42 82a20 11 0 1 0 38-3l-18 3Z" fill="#78b868" stroke="#426c47" />
-          <path d="M90 92a17 9 0 1 0 32-2l-15 2Z" fill="#78b868" stroke="#426c47" />
-          {/* Tiny pink lotus bud */}
-          <path
-            d="M104 82c0-10 6-16 8-16s8 6 8 16c-5 2-11 2-16 0Z"
+            d="M150 90c0-12 7-19 10-19s10 7 10 19c-6 3-14 3-20 0Z"
             fill="#f7b7c2"
             stroke="#7d4f58"
-            strokeWidth="2"
+            strokeWidth="2.1"
           />
         </g>
-      )}
-      {item === 'owl' && (
-        <g stroke="#5b3d28" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
-          <ellipse cx="80" cy="104" rx="54" ry="11" fill="#3f6239" opacity=".16" stroke="none" />
-          {/* Tree stump with flared roots */}
+      </svg>
+    );
+  }
+  // Full tall woodland oak tree with canopy, warm trunk, flared roots, mushrooms & cozy hollow
+  return (
+    <svg viewBox="0 0 210 310" aria-hidden="true" overflow="visible">
+      <g stroke="#5b3d28" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+        {/* Soft forest ground shadow & mossy base */}
+        <ellipse cx="106" cy="286" rx="74" ry="15" fill="#3f6239" opacity=".17" stroke="none" />
+        {/* Warm oak trunk with flared roots & side branch */}
+        <path
+          d="M44 282c16-10 24-28 28-56l6-94h54l6 94c4 28 12 46 28 56-22 8-42 8-61 8s-39 0-61-8Z"
+          fill="#a97349"
+        />
+        {/* Side branch extending left */}
+        <path d="M78 164c-18-8-32-16-42-28l9-12c12 10 23 16 36 20Z" fill="#9d6840" />
+        {/* Bark grain details */}
+        <path
+          d="M84 148v42M126 150v46M76 236c-4 14-8 24-16 32M134 236c4 14 8 24 16 32M105 250v24"
+          stroke="#7b4f30"
+          strokeWidth="2.2"
+          opacity=".68"
+          fill="none"
+        />
+        {/* Lush layered oak leafy crown */}
+        <g stroke="#446840" strokeWidth="2.8">
+          <circle cx="52" cy="96" r="44" fill="#6ca85e" />
+          <circle cx="158" cy="100" r="44" fill="#649f58" />
+          <circle cx="105" cy="58" r="52" fill="#77b467" />
+          <circle cx="76" cy="104" r="42" fill="#82be71" />
+          <circle cx="136" cy="106" r="40" fill="#79b569" />
+          <ellipse cx="105" cy="84" rx="64" ry="36" fill="#88c476" stroke="none" opacity=".55" />
+        </g>
+        {/* Cozy dark tree hollow in the trunk */}
+        <ellipse cx="105" cy="196" rx="22" ry="25" fill="#492e1c" />
+        <ellipse cx="105" cy="200" rx="16" ry="18" fill="#2d1a0f" stroke="none" />
+        {/* Natural micro-motion cue: curious glowing blinking eyes peeking from inside the dark hollow */}
+        {!found && (
+          <g className="cue-owl-eyes" stroke="none">
+            <circle cx="97" cy="198" r="5.6" fill="#fff4cf" />
+            <circle cx="113" cy="198" r="5.6" fill="#fff4cf" />
+            <circle cx="97.5" cy="198" r="3" fill="#2b1b11" />
+            <circle cx="112.5" cy="198" r="3" fill="#2b1b11" />
+            <circle cx="96.2" cy="196.4" r="1.2" fill="#ffffff" />
+            <circle cx="111.2" cy="196.4" r="1.2" fill="#ffffff" />
+          </g>
+        )}
+        {/* Little twig sprout beside the hollow (wiggles when undiscovered) */}
+        <g className={!found ? 'cue-leaf-wiggle' : undefined}>
           <path
-            d="M32 100c10-6 14-18 16-34l4-26h56l4 26c2 16 6 28 16 34-16 6-30 6-48 6s-32 0-48-6Z"
-            fill="#a97349"
-          />
-          {/* Bark grain lines */}
-          <path
-            d="M56 54v36M104 56v34M46 86l6-10M114 86l-6-10"
-            stroke="#7b4f30"
-            strokeWidth="2.2"
-            opacity=".7"
-          />
-          {/* Stump top with growth rings */}
-          <ellipse cx="80" cy="40" rx="28" ry="10" fill="#e5c293" />
-          <ellipse cx="80" cy="40" rx="18" ry="6" fill="none" stroke="#c39561" strokeWidth="2" />
-          <ellipse cx="80" cy="40" rx="8" ry="2.8" fill="none" stroke="#c39561" strokeWidth="1.8" />
-          {/* Cozy dark tree hollow */}
-          <ellipse cx="80" cy="76" rx="16" ry="18" fill="#492e1c" />
-          <ellipse cx="80" cy="79" rx="11" ry="12" fill="#2f1c10" stroke="none" />
-          {/* Little sprout leaf on the side */}
-          <path
-            d="M112 72c8-8 16-8 18-2-6 6-14 6-18 2Z"
+            d="M132 186c11-11 22-11 25-3-8 8-18 8-25 3Z"
             fill="#7cb86c"
             stroke="#476c42"
             strokeWidth="2.2"
           />
+          <path
+            d="M134 196c9-3 17 0 18 6-7 4-14 2-18-6Z"
+            fill="#8ec87c"
+            stroke="#476c42"
+            strokeWidth="2"
+          />
         </g>
-      )}
+        {/* Tiny storybook mushrooms at the tree roots */}
+        <g transform="translate(54 274)">
+          <rect
+            x="-4"
+            y="-8"
+            width="8"
+            height="12"
+            rx="3"
+            fill="#f9eed6"
+            stroke="#7d6852"
+            strokeWidth="2"
+          />
+          <path d="M-12 -6c0-10 24-10 24 0Z" fill="#e6796b" stroke="#6c3a32" strokeWidth="2.2" />
+          <circle cx="-4" cy="-10" r="1.7" fill="#fff6e0" stroke="none" />
+          <circle cx="4" cy="-9" r="1.5" fill="#fff6e0" stroke="none" />
+        </g>
+        <g transform="translate(154 278)">
+          <rect
+            x="-3"
+            y="-6"
+            width="6"
+            height="9"
+            rx="2.5"
+            fill="#f9eed6"
+            stroke="#7d6852"
+            strokeWidth="1.8"
+          />
+          <path d="M-9 -5c0-8 18-8 18 0Z" fill="#e6796b" stroke="#6c3a32" strokeWidth="2" />
+          <circle cx="0" cy="-8" r="1.4" fill="#fff6e0" stroke="none" />
+        </g>
+      </g>
     </svg>
   );
 }

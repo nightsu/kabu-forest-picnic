@@ -34,9 +34,9 @@
       "emotion": "happy"
     },
     "butterfly": {
-      "voice_id": "tianxin_xiaoling",
-      "speed": 1.05,
-      "pitch": 2,
+      "voice_id": "Chinese (Mandarin)_Crisp_Girl",
+      "speed": 0.98,
+      "pitch": 0,
       "emotion": "happy"
     },
     "frog": {
@@ -47,6 +47,6 @@
     }
   },
   "format": "MP3 mono 44100 Hz 128 kbps, normalized to -19 LUFS",
-  "generatedAt": "2026-12-02T11:47:44.633Z",
+  "generatedAt": "2026-12-02T16:18:05.458Z",
   "documentation": "https://platform.minimax.cn/docs/api-reference/speech-t2a-http"
 }

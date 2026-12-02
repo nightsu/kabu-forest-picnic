@@ -16,7 +16,7 @@ export type PuppetAction =
   | 'onEatFavorite';
 export interface Puppet {
   play: (action: PuppetAction) => void;
-  look: (x: number | null, y: number | null) => void;
+  look: (x: number | null, y: number | null, options?: { touch?: boolean }) => void;
   snapshot: () => string | undefined;
   captureCenteredCanvas?: () => HTMLCanvasElement | undefined;
 }
@@ -73,7 +73,9 @@ function AnimalPuppetCanvas({
 
   useEffect(() => {
     if (!loaded || !rive || failed) return;
-    if (paused) {
+    // Let unready puppets advance silently past the initial Rive splash while parked in Phase 0/1,
+    // then pause them to save GPU until the picnic meadow opens.
+    if (paused && ready) {
       rive.pause();
       return;
     }
@@ -84,17 +86,63 @@ function AnimalPuppetCanvas({
       rive.play('MainSM');
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [loaded, rive, paused, failed]);
+  }, [loaded, rive, paused, ready, failed]);
 
   useEffect(() => {
     if (!vm || !canvas || failed) return;
     const x = vm.number('lookX');
     const y = vm.number('lookY');
+    let currentX = x?.value ?? 0;
+    let currentY = y?.value ?? 0;
+    let targetX = currentX;
+    let targetY = currentY;
+    let rafId = 0;
+    let lastTime = 0;
+    let resetTimer = 0;
+    let smoothSpeed = 12;
+
+    const applyGaze = (nx: number, ny: number) => {
+      currentX = nx;
+      currentY = ny;
+      if (x) x.value = nx;
+      if (y) y.value = ny;
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastTime = 0;
+    };
+
+    const tick = (now: number) => {
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+      const alpha = 1 - Math.exp(-smoothSpeed * dt);
+      const nextX = currentX + (targetX - currentX) * alpha;
+      const nextY = currentY + (targetY - currentY) * alpha;
+      if (Math.hypot(targetX - nextX, targetY - nextY) < 0.003) {
+        applyGaze(targetX, targetY);
+        rafId = 0;
+        lastTime = 0;
+        return;
+      }
+      applyGaze(nextX, nextY);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!rafId) {
+        lastTime = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
 
     const renderCenteredCopy = (): HTMLCanvasElement | undefined => {
       if (!rive) return undefined;
-      const prevX = x?.value ?? 0;
-      const prevY = y?.value ?? 0;
+      const prevX = currentX;
+      const prevY = currentY;
       const wasPlaying = rive.isPlaying;
       if (x) x.value = 0;
       if (y) y.value = 0;
@@ -135,24 +183,40 @@ function AnimalPuppetCanvas({
         vm.trigger(action)?.trigger();
         rive?.drawFrame();
       },
-      look: (clientX, clientY) => {
+      look: (clientX, clientY, options) => {
+        if (resetTimer) {
+          window.clearTimeout(resetTimer);
+          resetTimer = 0;
+        }
         const rect = canvas.getBoundingClientRect();
         const clamp = (value: number) => Math.max(-1, Math.min(1, value));
-        if (x) {
-          x.value =
-            clientX === null ? 0 : clamp((clientX - rect.left - rect.width / 2) / (rect.width / 2));
-        }
-        if (y) {
-          y.value =
-            clientY === null
-              ? 0
-              : clamp((clientY - rect.top - rect.height / 2) / (rect.height / 2));
+        const isTouch = Boolean(options?.touch);
+        targetX =
+          clientX === null || !rect.width
+            ? 0
+            : clamp((clientX - rect.left - rect.width / 2) / (rect.width / 2));
+        targetY =
+          clientY === null || !rect.height
+            ? 0
+            : clamp((clientY - rect.top - rect.height / 2) / (rect.height / 2));
+        // Gentle, natural head-turn easing on phone/iPad taps; crisp tracking for mouse pointers.
+        smoothSpeed = isTouch ? 8.5 : clientX === null ? 6.5 : 15;
+        startLoop();
+        if (isTouch && clientX !== null) {
+          resetTimer = window.setTimeout(() => {
+            targetX = 0;
+            targetY = 0;
+            smoothSpeed = 4.5;
+            startLoop();
+          }, 2400);
         }
       },
       snapshot: () => renderCenteredCopy()?.toDataURL('image/png'),
       captureCenteredCanvas: renderCenteredCopy,
     };
     return () => {
+      stopLoop();
+      if (resetTimer) window.clearTimeout(resetTimer);
       delete puppets[animal];
     };
   }, [animal, vm, canvas, rive, puppets, failed]);

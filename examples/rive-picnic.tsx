@@ -28,7 +28,6 @@ function Sandbox() {
           message="点点朋友，或选食物分享。"
           onAction={dispatch}
           onDiscover={() => {}}
-          onReplay={() => {}}
           onAnimal={(animal) => dispatch({ type: 'FEED', animal })}
         />
       </div>

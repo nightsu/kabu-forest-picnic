@@ -1,10 +1,28 @@
 import { readFile, writeFile, mkdir, access, mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+for (const envFile of ['.env.local', 'env.local', '.env']) {
+  const fullPath = join(root, envFile);
+  if (!existsSync(fullPath)) continue;
+  const content = await readFile(fullPath, 'utf8');
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    const value = line
+      .slice(eq + 1)
+      .trim()
+      .replace(/^(['"])(.*)\1$/, '$2');
+    if (key && !(key in process.env)) process.env[key] = value;
+  }
+}
 const lines = JSON.parse(await readFile(join(root, 'src/game/voiceLines.json'), 'utf8'));
 
 const model = process.env.MINIMAX_TTS_MODEL || 'speech-2.8-hd';
@@ -53,9 +71,9 @@ const ROLE_PROFILES = {
     emotion: 'happy',
   },
   butterfly: {
-    voice_id: process.env.MINIMAX_VOICE_BUTTERFLY || 'tianxin_xiaoling',
-    speed: 1.05,
-    pitch: 2,
+    voice_id: process.env.MINIMAX_VOICE_BUTTERFLY || 'Chinese (Mandarin)_Crisp_Girl',
+    speed: 0.98,
+    pitch: 0,
     emotion: 'happy',
   },
   frog: {
@@ -165,7 +183,7 @@ async function synthesizeWithRetry(line, profile) {
     model,
     text: line.text,
     stream: false,
-    language_boost: 'Chinese',
+    language_boost: /[A-Za-z]/.test(line.text) ? 'auto' : 'Chinese',
     output_format: 'hex',
     voice_setting: {
       voice_id: profile.voice_id,

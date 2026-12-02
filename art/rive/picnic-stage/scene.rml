@@ -50,6 +50,238 @@
 
         <!-- Draw order is FRONT-to-BACK -->
 
+        <!-- 0. Cozy Indoor Room Layer (visible when phase == 0). Placed IN FRONT of RainOverlay so the
+             wall cutout acts as a real cottage window showing live clouds, hills, and rain outside! -->
+        <Node x="0" y="0" opacity="1" name="IndoorRoomLayer" id="0:170">
+            <!-- Soft warm sunlight slanting through the cottage window onto the oak table -->
+            <Node x="0" y="0" opacity="1" name="IndoorSunbeam" id="0:171">
+                <Shape opacity="0.16" name="WindowLightBeam">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="646" y="48"/>
+                        <StraightVertex x="924" y="48"/>
+                        <StraightVertex x="790" y="455"/>
+                        <StraightVertex x="410" y="455"/>
+                    </PointsPath>
+                    <Fill>
+                        <LinearGradient startX="785" startY="48" endX="600" endY="455">
+                            <GradientStop colorValue="FFFFF8D6" position="0"/>
+                            <GradientStop colorValue="00FFF8D6" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                </Shape>
+            </Node>
+
+            <!-- Foreground warm oak tabletop (y: 350..520) -->
+            <Node x="0" y="0" name="IndoorTable">
+                <!-- Soft woven cream table runner stripe -->
+                <Shape x="600" y="418" name="TableRunner">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="-345" y="-56"/>
+                        <StraightVertex x="345" y="-56"/>
+                        <StraightVertex x="390" y="54"/>
+                        <StraightVertex x="-390" y="54"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FFFBF4E4"/></Fill>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FFE1D2B8"/></Stroke>
+                </Shape>
+                <Shape x="600" y="418" opacity="0.45" name="TableRunnerStripeL">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="-320" y="-54"/>
+                        <StraightVertex x="-306" y="-54"/>
+                        <StraightVertex x="-346" y="52"/>
+                        <StraightVertex x="-362" y="52"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FFD9B491"/></Fill>
+                </Shape>
+                <Shape x="600" y="418" opacity="0.45" name="TableRunnerStripeR">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="306" y="-54"/>
+                        <StraightVertex x="320" y="-54"/>
+                        <StraightVertex x="362" y="52"/>
+                        <StraightVertex x="346" y="52"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FFD9B491"/></Fill>
+                </Shape>
+                <!-- Front lip of the wooden table -->
+                <Shape x="600" y="498" name="TableFrontLip">
+                    <Rectangle width="1200" height="48"/>
+                    <Fill><SolidColor colorValue="FFC28C57"/></Fill>
+                    <Stroke thickness="3"><SolidColor colorValue="FF8B5D36"/></Stroke>
+                </Shape>
+                <!-- Subtle wood grain lines on tabletop -->
+                <Shape opacity="0.22" name="TableGrain1">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <StraightVertex x="90" y="388"/>
+                        <StraightVertex x="260" y="388"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="1"><SolidColor colorValue="FF9A683B"/></Stroke>
+                </Shape>
+                <Shape opacity="0.22" name="TableGrain2">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <StraightVertex x="955" y="406"/>
+                        <StraightVertex x="1125" y="406"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="1"><SolidColor colorValue="FF9A683B"/></Stroke>
+                </Shape>
+                <Shape opacity="0.18" name="TableGrain3">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <StraightVertex x="140" y="444"/>
+                        <StraightVertex x="310" y="444"/>
+                    </PointsPath>
+                    <Stroke thickness="2.2" cap="1"><SolidColor colorValue="FF9A683B"/></Stroke>
+                </Shape>
+                <!-- Main warm oak tabletop surface -->
+                <Shape x="600" y="418" name="TableSurface">
+                    <Rectangle width="1200" height="126"/>
+                    <Fill>
+                        <LinearGradient startX="0" startY="-63" endX="0" endY="63">
+                            <GradientStop colorValue="FFEDD0A6" position="0"/>
+                            <GradientStop colorValue="FFDFB57E" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="3.5"><SolidColor colorValue="FF94653B"/></Stroke>
+                </Shape>
+                <!-- Soft shadow under tabletop edge against wall -->
+                <Shape x="600" y="352" opacity="0.14" name="TableWallShadow">
+                    <Rectangle width="1200" height="10"/>
+                    <Fill><SolidColor colorValue="FF6E4E2E"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Cottage window wooden frame, curtains, muntin bars, sill & potted sprout (opening: x 642..928, y 38..252) -->
+            <Node x="0" y="0" name="CottageWindow">
+                <!-- Cute terracotta sprout pot on left side of windowsill -->
+                <Node x="684" y="236" name="SillPot">
+                    <Shape x="-8" y="-22" rotation="-0.45"><Ellipse width="16" height="9"/><Fill><SolidColor colorValue="FF7CB86C"/></Fill><Stroke thickness="2"><SolidColor colorValue="FF4E7344"/></Stroke></Shape>
+                    <Shape x="8" y="-20" rotation="0.45"><Ellipse width="15" height="8"/><Fill><SolidColor colorValue="FF8AC678"/></Fill><Stroke thickness="2"><SolidColor colorValue="FF4E7344"/></Stroke></Shape>
+                    <Shape x="0" y="-12"><Rectangle width="3.5" height="16" cornerRadiusTL="1.5"/><Fill><SolidColor colorValue="FF5C8D50"/></Fill></Shape>
+                    <Shape x="0" y="2">
+                        <PointsPath isClosed="true" isClockwise="true" name="P">
+                            <StraightVertex x="-14" y="-8"/>
+                            <StraightVertex x="14" y="-8"/>
+                            <StraightVertex x="10" y="14"/>
+                            <StraightVertex x="-10" y="14"/>
+                        </PointsPath>
+                        <Fill><SolidColor colorValue="FFD98762"/></Fill>
+                        <Stroke thickness="2.4"><SolidColor colorValue="FF8C4E34"/></Stroke>
+                    </Shape>
+                    <Shape x="0" y="-8"><Rectangle width="34" height="7" cornerRadiusTL="3.5"/><Fill><SolidColor colorValue="FFE39671"/></Fill><Stroke thickness="2.4"><SolidColor colorValue="FF8C4E34"/></Stroke></Shape>
+                </Node>
+
+                <!-- Wooden windowsill -->
+                <Shape x="785" y="258" name="WindowSill">
+                    <Rectangle width="322" height="16" cornerRadiusTL="7"/>
+                    <Fill><SolidColor colorValue="FFD8AC78"/></Fill>
+                    <Stroke thickness="3"><SolidColor colorValue="FF8E623B"/></Stroke>
+                </Shape>
+
+                <!-- Left & right tucked soft linen curtains -->
+                <Shape name="CurtainLeft">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="634" y="34"/>
+                        <StraightVertex x="680" y="34"/>
+                        <CubicDetachedVertex x="662" y="152" inRotation="-1.57" inDistance="40" outRotation="1.57" outDistance="40"/>
+                        <StraightVertex x="676" y="250"/>
+                        <StraightVertex x="634" y="250"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FFF5E5CF"/></Fill>
+                    <Stroke thickness="2.6"><SolidColor colorValue="FFC4A887"/></Stroke>
+                </Shape>
+                <Shape name="CurtainRight">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="936" y="34"/>
+                        <StraightVertex x="890" y="34"/>
+                        <CubicDetachedVertex x="908" y="152" inRotation="-1.57" inDistance="40" outRotation="1.57" outDistance="40"/>
+                        <StraightVertex x="894" y="250"/>
+                        <StraightVertex x="936" y="250"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FFF5E5CF"/></Fill>
+                    <Stroke thickness="2.6"><SolidColor colorValue="FFC4A887"/></Stroke>
+                </Shape>
+                <!-- Curtain rod -->
+                <Shape x="785" y="30" name="CurtainRod">
+                    <Rectangle width="332" height="8" cornerRadiusTL="4"/>
+                    <Fill><SolidColor colorValue="FFA8774C"/></Fill>
+                    <Stroke thickness="2"><SolidColor colorValue="FF764E2E"/></Stroke>
+                </Shape>
+
+                <!-- Window wooden outer frame & subtle muntin crossbar -->
+                <Shape x="785" y="145" name="WindowOuterFrame">
+                    <Rectangle width="290" height="216" cornerRadiusTL="8"/>
+                    <Stroke thickness="9"><SolidColor colorValue="FFC79663"/></Stroke>
+                </Shape>
+                <Shape x="785" y="145" name="WindowOuterOutline">
+                    <Rectangle width="296" height="222" cornerRadiusTL="10"/>
+                    <Stroke thickness="2.5"><SolidColor colorValue="FF8C603A"/></Stroke>
+                </Shape>
+                <Shape x="785" y="158" opacity="0.85" name="WindowCrossH">
+                    <Rectangle width="284" height="5"/>
+                    <Fill><SolidColor colorValue="FFC79663"/></Fill>
+                </Shape>
+                <Shape x="785" y="145" opacity="0.85" name="WindowCrossV">
+                    <Rectangle width="5" height="210"/>
+                    <Fill><SolidColor colorValue="FFC79663"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Cozy decorative shelf & ceramic teacup on left wall -->
+            <Node x="285" y="146" name="WallShelf">
+                <!-- Tiny cream teapot -->
+                <Shape x="-32" y="-16"><Ellipse width="28" height="24"/><Fill><SolidColor colorValue="FFFDF6E4"/></Fill><Stroke thickness="2.4"><SolidColor colorValue="FF9A836B"/></Stroke></Shape>
+                <Shape x="-32" y="-29"><Ellipse width="12" height="6"/><Fill><SolidColor colorValue="FFE7A08B"/></Fill><Stroke thickness="2"><SolidColor colorValue="FF9A836B"/></Stroke></Shape>
+                <!-- Tiny sage teacup -->
+                <Shape x="14" y="-11"><Rectangle width="18" height="16" cornerRadiusTL="4"/><Fill><SolidColor colorValue="FFBFD7BA"/></Fill><Stroke thickness="2.2"><SolidColor colorValue="FF70876C"/></Stroke></Shape>
+                <!-- Tiny jar -->
+                <Shape x="44" y="-14"><Rectangle width="15" height="22" cornerRadiusTL="6"/><Fill><SolidColor colorValue="FFF5D287"/></Fill><Stroke thickness="2.2"><SolidColor colorValue="FF9C7942"/></Stroke></Shape>
+                <!-- Wooden shelf plank -->
+                <Shape x="0" y="0"><Rectangle width="144" height="11" cornerRadiusTL="5"/><Fill><SolidColor colorValue="FFC89563"/></Fill><Stroke thickness="2.5"><SolidColor colorValue="FF8C603A"/></Stroke></Shape>
+            </Node>
+
+            <!-- Soft decorative bunting garland along upper left wall -->
+            <Node x="0" y="0" opacity="0.92" name="WallGarland">
+                <Shape name="GarlandCord">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <CubicDetachedVertex x="175" y="54" inRotation="0" inDistance="0" outRotation="0.28" outDistance="135"/>
+                        <CubicDetachedVertex x="595" y="48" inRotation="2.86" inDistance="135" outRotation="0" outDistance="0"/>
+                    </PointsPath>
+                    <Stroke thickness="2"><SolidColor colorValue="FFB4A286"/></Stroke>
+                </Shape>
+                <Shape x="242" y="79" rotation="0.14"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="-14" y="-8"/><StraightVertex x="14" y="-8"/><StraightVertex x="0" y="16"/></PointsPath><Fill><SolidColor colorValue="FFF2B8A6"/></Fill></Shape>
+                <Shape x="310" y="92" rotation="0.06"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="-14" y="-8"/><StraightVertex x="14" y="-8"/><StraightVertex x="0" y="16"/></PointsPath><Fill><SolidColor colorValue="FFBED7B8"/></Fill></Shape>
+                <Shape x="380" y="96" rotation="0"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="-14" y="-8"/><StraightVertex x="14" y="-8"/><StraightVertex x="0" y="16"/></PointsPath><Fill><SolidColor colorValue="FFF8DF98"/></Fill></Shape>
+                <Shape x="450" y="90" rotation="-0.06"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="-14" y="-8"/><StraightVertex x="14" y="-8"/><StraightVertex x="0" y="16"/></PointsPath><Fill><SolidColor colorValue="FFD3C4E8"/></Fill></Shape>
+                <Shape x="518" y="76" rotation="-0.14"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="-14" y="-8"/><StraightVertex x="14" y="-8"/><StraightVertex x="0" y="16"/></PointsPath><Fill><SolidColor colorValue="FFF2B8A6"/></Fill></Shape>
+            </Node>
+
+            <!-- Cozy indoor walls built from 4 panels leaving a real transparent window opening (x: 642..928, y: 38..252) -->
+            <Node x="0" y="0" name="IndoorWalls">
+                <!-- Wainscoting chair rail across wall -->
+                <Shape x="600" y="274" name="ChairRail">
+                    <Rectangle width="1200" height="8"/>
+                    <Fill><SolidColor colorValue="FFD9CCA9"/></Fill>
+                </Shape>
+                <!-- Lower wainscoting band (y: 274..358) -->
+                <Shape x="600" y="316" name="Wainscoting">
+                    <Rectangle width="1200" height="84"/>
+                    <Fill><SolidColor colorValue="FFEDE6D3"/></Fill>
+                </Shape>
+                <!-- Subtle cream wallpaper stripes on wall -->
+                <Shape x="120" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="220" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="320" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="420" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="520" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="600" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="1000" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <Shape x="1100" y="137" opacity="0.42"><Rectangle width="22" height="274"/><Fill><SolidColor colorValue="FFF3EBD6"/></Fill></Shape>
+                <!-- 4 solid wall panels framing the window opening -->
+                <Shape x="321" y="137" name="WallLeft"><Rectangle width="642" height="274"/><Fill><SolidColor colorValue="FFFAF4E4"/></Fill></Shape>
+                <Shape x="1064" y="137" name="WallRight"><Rectangle width="272" height="274"/><Fill><SolidColor colorValue="FFFAF4E4"/></Fill></Shape>
+                <Shape x="785" y="19" name="WallTop"><Rectangle width="290" height="38"/><Fill><SolidColor colorValue="FFFAF4E4"/></Fill></Shape>
+                <Shape x="785" y="263" name="WallBelowWindow"><Rectangle width="290" height="22"/><Fill><SolidColor colorValue="FFFAF4E4"/></Fill></Shape>
+            </Node>
+        </Node>
+
         <!-- 1. Layered rain streaks & ground/canopy splashes (visible when isRaining = true) -->
         <Node x="0" y="0" opacity="0" name="RainOverlay" id="0:100">
             <!-- Near fast rain layer -->
@@ -466,6 +698,155 @@
             </Node>
         </Node>
 
+        <!-- 3b. Phase 1 Explore Scenery Layer: winding forest path, stepping stones, stream, dappled sunbeams, denser trees -->
+        <Node x="0" y="0" opacity="0" name="ExploreSceneryLayer" id="0:180">
+            <!-- Gentle drifting woodland leaves (animated in AmbientBreeze) -->
+            <Node x="380" y="135" rotation="0.2" name="DriftLeafLeft" id="0:181">
+                <Shape x="0" y="0">
+                    <Ellipse width="16" height="8"/>
+                    <Fill><SolidColor colorValue="CC96C472"/></Fill>
+                </Shape>
+            </Node>
+            <Node x="740" y="160" rotation="-0.3" name="DriftLeafRight" id="0:182">
+                <Shape x="0" y="0">
+                    <Ellipse width="14" height="7"/>
+                    <Fill><SolidColor colorValue="CCE7C874"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Dappled woodland light beams slanting from upper-left -->
+            <Node x="0" y="0" opacity="1" name="ExploreSunbeams" id="0:183">
+                <Shape opacity="0.16" name="ForestBeam1">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="175" y="0"/>
+                        <StraightVertex x="290" y="0"/>
+                        <StraightVertex x="495" y="425"/>
+                        <StraightVertex x="340" y="425"/>
+                    </PointsPath>
+                    <Fill>
+                        <LinearGradient startX="230" startY="0" endX="420" endY="425">
+                            <GradientStop colorValue="FFFFF8D4" position="0"/>
+                            <GradientStop colorValue="00FFF8D4" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                </Shape>
+                <Shape opacity="0.13" name="ForestBeam2">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="430" y="0"/>
+                        <StraightVertex x="530" y="0"/>
+                        <StraightVertex x="710" y="405"/>
+                        <StraightVertex x="580" y="405"/>
+                    </PointsPath>
+                    <Fill>
+                        <LinearGradient startX="480" startY="0" endX="645" endY="405">
+                            <GradientStop colorValue="FFFFF8D4" position="0"/>
+                            <GradientStop colorValue="00FFF8D4" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                </Shape>
+            </Node>
+
+            <!-- Small wooden trail signpost pointing toward the picnic clearing -->
+            <Node x="708" y="294" name="TrailSignpost">
+                <Shape x="0" y="18"><Rectangle width="7" height="44" cornerRadiusTL="3"/><Fill><SolidColor colorValue="FF8D5F39"/></Fill><Stroke thickness="2"><SolidColor colorValue="FF5C3B22"/></Stroke></Shape>
+                <Shape x="4" y="0">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="-24" y="-9"/>
+                        <StraightVertex x="18" y="-9"/>
+                        <StraightVertex x="28" y="0"/>
+                        <StraightVertex x="18" y="9"/>
+                        <StraightVertex x="-24" y="9"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FFD9AA72"/></Fill>
+                    <Stroke thickness="2.2"><SolidColor colorValue="FF6D4527"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Warm sandy winding forest path + cute wooden footbridge crossing the gentle woodland brook -->
+            <Node x="0" y="0" name="ForestPath">
+                <!-- Cute arched wooden footbridge spanning the brook along the path -->
+                <Node x="564" y="346" rotation="-0.38" name="WoodenFootbridge">
+                    <!-- Bridge handrails -->
+                    <Shape x="0" y="-17"><Rectangle width="66" height="4.5" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FFB88250"/></Fill><Stroke thickness="1.8"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
+                    <Shape x="-26" y="-8"><Rectangle width="5" height="20" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FF9C693D"/></Fill><Stroke thickness="1.6"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
+                    <Shape x="0" y="-10"><Rectangle width="5" height="20" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FF9C693D"/></Fill><Stroke thickness="1.6"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
+                    <Shape x="26" y="-8"><Rectangle width="5" height="20" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FF9C693D"/></Fill><Stroke thickness="1.6"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
+                    <!-- Bridge wooden deck planks -->
+                    <Shape x="0" y="2"><Rectangle width="72" height="15" cornerRadiusTL="5"/><Fill><SolidColor colorValue="FFD39F68"/></Fill><Stroke thickness="2.2"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
+                    <Shape x="-18" y="2"><Rectangle width="2" height="13"/><Fill><SolidColor colorValue="FF8D5D36"/></Fill></Shape>
+                    <Shape x="0" y="2"><Rectangle width="2" height="13"/><Fill><SolidColor colorValue="FF8D5D36"/></Fill></Shape>
+                    <Shape x="18" y="2"><Rectangle width="2" height="13"/><Fill><SolidColor colorValue="FF8D5D36"/></Fill></Shape>
+                </Node>
+                <!-- Scattered path pebbles & soft sunlit highlights -->
+                <Shape x="258" y="476" opacity="0.5"><Ellipse width="16" height="7"/><Fill><SolidColor colorValue="FFC9AE7A"/></Fill></Shape>
+                <Shape x="364" y="440" opacity="0.45"><Ellipse width="12" height="5"/><Fill><SolidColor colorValue="FFC9AE7A"/></Fill></Shape>
+                <Shape x="652" y="324" opacity="0.45"><Ellipse width="10" height="4.5"/><Fill><SolidColor colorValue="FFC9AE7A"/></Fill></Shape>
+                <!-- Main winding path surface -->
+                <Shape name="PathSurface">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <StraightVertex x="85" y="520"/>
+                        <CubicDetachedVertex x="355" y="420" inRotation="2.55" inDistance="110" outRotation="-0.55" outDistance="105"/>
+                        <CubicDetachedVertex x="595" y="330" inRotation="2.70" inDistance="85" outRotation="-0.38" outDistance="65"/>
+                        <StraightVertex x="678" y="294"/>
+                        <StraightVertex x="704" y="296"/>
+                        <CubicDetachedVertex x="646" y="342" inRotation="-0.52" inDistance="45" outRotation="2.65" outDistance="90"/>
+                        <CubicDetachedVertex x="430" y="468" inRotation="-0.45" inDistance="95" outRotation="2.58" outDistance="120"/>
+                        <StraightVertex x="275" y="520"/>
+                    </PointsPath>
+                    <Fill>
+                        <LinearGradient startX="680" startY="294" endX="200" endY="520">
+                            <GradientStop colorValue="FFEDE0B8" position="0"/>
+                            <GradientStop colorValue="FFE3CE9D" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="3"><SolidColor colorValue="FFC9B382"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Gentle forest brook organically emerging from behind mossy hill shrubs and flowing under the bridge into the pond -->
+            <Node x="0" y="0" name="ForestBrook">
+                <!-- Soft mossy bushes tucking the distant brook source naturally into the hillside -->
+                <Shape x="520" y="286"><Ellipse width="92" height="46"/><Fill><SolidColor colorValue="FF8DC47B"/></Fill></Shape>
+                <Shape x="572" y="292"><Ellipse width="64" height="36"/><Fill><SolidColor colorValue="FF98CC85"/></Fill></Shape>
+                <Shape opacity="0.7" name="BrookShimmer">
+                    <PointsPath isClosed="false" isClockwise="true" name="P">
+                        <CubicDetachedVertex x="546" y="304" inRotation="0" inDistance="0" outRotation="1.15" outDistance="34"/>
+                        <CubicDetachedVertex x="588" y="384" inRotation="-1.3" inDistance="26" outRotation="0" outDistance="0"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="1"><SolidColor colorValue="FFE4F7FA"/></Stroke>
+                </Shape>
+                <Shape name="BrookWater">
+                    <PointsPath isClosed="true" isClockwise="true" name="P">
+                        <CubicDetachedVertex x="542" y="294" inRotation="0" inDistance="0" outRotation="1.15" outDistance="32"/>
+                        <CubicDetachedVertex x="634" y="400" inRotation="-1.3" inDistance="44" outRotation="1.57" outDistance="10"/>
+                        <StraightVertex x="556" y="402"/>
+                        <CubicDetachedVertex x="530" y="294" inRotation="1.35" inDistance="48" outRotation="0" outDistance="0"/>
+                    </PointsPath>
+                    <Fill><SolidColor colorValue="FF89CBD7"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Lush woodland horizon shrubs & extra trees framing the forest walk -->
+            <Node x="0" y="0" name="WoodlandFraming">
+                <!-- Left woodland canopy & bushes -->
+                <Shape x="52" y="330"><Ellipse width="168" height="124"/><Fill><SolidColor colorValue="FF6FA964"/></Fill></Shape>
+                <Shape x="188" y="304"><Ellipse width="136" height="96"/><Fill><SolidColor colorValue="FF7BB66E"/></Fill></Shape>
+                <Shape x="315" y="294"><Ellipse width="112" height="74"/><Fill><SolidColor colorValue="FF88BF79"/></Fill></Shape>
+                <!-- Right woodland bushes behind oak -->
+                <Shape x="865" y="296"><Ellipse width="142" height="84"/><Fill><SolidColor colorValue="FF7CB66E"/></Fill></Shape>
+                <Shape x="1015" y="312"><Ellipse width="164" height="106"/><Fill><SolidColor colorValue="FF6CA661"/></Fill></Shape>
+                <Shape x="1152" y="340"><Ellipse width="160" height="122"/><Fill><SolidColor colorValue="FF5F9A57"/></Fill></Shape>
+                <!-- Distant pine silhouettes along the upper ridge -->
+                <Shape x="255" y="238"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="0" y="-44"/><StraightVertex x="28" y="30"/><StraightVertex x="-28" y="30"/></PointsPath><Fill><SolidColor colorValue="FF7CB075"/></Fill></Shape>
+                <Shape x="415" y="246"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="0" y="-36"/><StraightVertex x="22" y="26"/><StraightVertex x="-22" y="26"/></PointsPath><Fill><SolidColor colorValue="FF8AB980"/></Fill></Shape>
+                <Shape x="772" y="242"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="0" y="-42"/><StraightVertex x="26" y="28"/><StraightVertex x="-26" y="28"/></PointsPath><Fill><SolidColor colorValue="FF7CB075"/></Fill></Shape>
+                <Shape x="942" y="232"><PointsPath isClosed="true" isClockwise="true" name="P"><StraightVertex x="0" y="-48"/><StraightVertex x="30" y="34"/><StraightVertex x="-30" y="34"/></PointsPath><Fill><SolidColor colorValue="FF6CA168"/></Fill></Shape>
+            </Node>
+        </Node>
+
+        <!-- 3c. Phase 2+ Picnic Meadow Extras (companion props now travel directly with companion anchors for aspect-ratio-safe alignment) -->
+        <Node x="0" y="0" opacity="0" name="PicnicExtrasLayer" id="0:190"/>
+
         <!-- 4. Forest background + gentle breeze + weather sky tint & rain clouds -->
         <Node x="0" y="0" name="ForestBackground" id="0:160">
             <!-- Soft rain tint over landscape -->
@@ -648,15 +1029,16 @@
                 </AnimationState>
             </StateMachineLayer>
 
-            <!-- Layer 3: Phase (Picnic vs Explore: hides blanket & umbrella during Phase 1) -->
+            <!-- Layer 3: Phase (0=Indoor Pack, 1=Forest Walk Explore, 2/3=Meadow Picnic) -->
             <StateMachineLayer name="PhaseLayer" id="0:303">
                 <AnyState x="200" y="-120"/>
                 <ExitState x="400" y="-120"/>
                 <EntryState x="0" y="0">
-                    <StateTransition stateToId="0:331"/>
+                    <StateTransition stateToId="0:330"/>
                 </EntryState>
-                <AnimationState x="200" y="0" animationId="0:204" id="0:331">
-                    <StateTransition stateToId="0:332" duration="180">
+                <!-- Phase 0: Cozy Indoor Room -->
+                <AnimationState x="180" y="-60" animationId="0:209" id="0:330">
+                    <StateTransition stateToId="0:332" duration="200">
                         <TransitionViewModelCondition>
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -666,10 +1048,74 @@
                             <TransitionValueNumberComparator value="1"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
+                    <StateTransition stateToId="0:331" duration="240">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:331" duration="240">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
                 </AnimationState>
+                <!-- Phase 1: Forest Path Explore -->
                 <AnimationState x="440" y="0" animationId="0:205" id="0:332">
-                    <StateTransition stateToId="0:331" duration="180">
-                        <TransitionViewModelCondition opValue="notEqual">
+                    <StateTransition stateToId="0:330" duration="200">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:331" duration="280">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:331" duration="280">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <!-- Phase 2/3: Picnic Meadow -->
+                <AnimationState x="180" y="80" animationId="0:204" id="0:331">
+                    <StateTransition stateToId="0:330" duration="200">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:332" duration="200">
+                        <TransitionViewModelCondition>
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
                                     <DataBindContext sourcePathIds="0:500-0:501" propertyKey="636"/>
@@ -805,11 +1251,57 @@
                     <KeyFrameDouble frame="600" value="830" interpolationType="linear"/>
                 </KeyedProperty>
             </KeyedObject>
+            <!-- Gently drifting woodland leaves in Phase 1 -->
+            <KeyedObject objectId="0:181">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble frame="0" value="350" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="300" value="430" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="600" value="350" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble frame="0" value="110" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="300" value="250" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="600" value="110" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble frame="0" value="-0.35"/>
+                    <KeyFrameDouble frame="300" value="0.45"/>
+                    <KeyFrameDouble frame="600" value="-0.35"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="90" value="0.85"/>
+                    <KeyFrameDouble frame="260" value="0.75"/>
+                    <KeyFrameDouble frame="310" value="0"/>
+                    <KeyFrameDouble frame="600" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:182">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble frame="0" value="760" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="300" value="685" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="600" value="760" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble frame="0" value="130" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="300" value="265" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="600" value="130" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="270" value="0"/>
+                    <KeyFrameDouble frame="340" value="0.8"/>
+                    <KeyFrameDouble frame="530" value="0.7"/>
+                    <KeyFrameDouble frame="595" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
         </LinearAnimation>
 
         <!-- Sunny state -->
         <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="WeatherSun" id="0:202">
             <KeyedObject objectId="0:100"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:171"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:183"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
             <KeyedObject objectId="0:110">
                 <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble frame="0" value="0.2"/></KeyedProperty>
@@ -876,11 +1368,25 @@
                     <KeyFrameDouble frame="28" value="0" interpolationType="linear"/>
                 </KeyedProperty>
             </KeyedObject>
+            <KeyedObject objectId="0:171">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="20" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:183">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="20" value="0.1"/>
+                </KeyedProperty>
+            </KeyedObject>
         </LinearAnimation>
 
         <!-- Continuous lively rain loop: layered streaks, gentle canopy sway, edge drips, grass ripples -->
         <LinearAnimation fps="60" duration="90" loopValue="loop" name="WeatherRain" id="0:203">
             <KeyedObject objectId="0:100"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:171"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:183"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0.1"/></KeyedProperty></KeyedObject>
             <KeyedObject objectId="0:110">
                 <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
@@ -1003,15 +1509,42 @@
             </KeyedObject>
         </LinearAnimation>
 
-        <!-- Phase Picnic (0 / 2 / 3): show blanket & allow umbrella -->
+        <!-- Phase Pack (0): cozy indoor room with window cutout, hide outdoor blanket/umbrella/explore -->
+        <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="PhasePack" id="0:209">
+            <KeyedObject objectId="0:170"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:180"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:190"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:140">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="16"><KeyFrameDouble frame="0" value="0.86"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble frame="0" value="0.86"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Phase Picnic (2 / 3): show meadow blanket (smoothly expands in), umbrella gate & companion spots -->
         <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="PhasePicnic" id="0:204">
-            <KeyedObject objectId="0:140"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:170"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:180"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:190"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:140">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+                <KeyedProperty propertyKey="16"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
             <KeyedObject objectId="0:115"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
 
-        <!-- Phase Explore (1): hide blanket & umbrella -->
+        <!-- Phase Explore (1): forest path walk scenery, hide indoor room, blanket & umbrella -->
         <LinearAnimation fps="60" duration="15" loopValue="oneShot" name="PhaseExplore" id="0:205">
-            <KeyedObject objectId="0:140"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:170"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:180"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:190"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:140">
+                <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="16"><KeyFrameDouble frame="0" value="0.86"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble frame="0" value="0.86"/></KeyedProperty>
+            </KeyedObject>
             <KeyedObject objectId="0:115"><KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
 
