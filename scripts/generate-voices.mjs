@@ -52,6 +52,18 @@ const ROLE_PROFILES = {
     pitch: 0,
     emotion: 'happy',
   },
+  butterfly: {
+    voice_id: process.env.MINIMAX_VOICE_BUTTERFLY || 'tianxin_xiaoling',
+    speed: 1.05,
+    pitch: 2,
+    emotion: 'happy',
+  },
+  frog: {
+    voice_id: process.env.MINIMAX_VOICE_FROG || 'cute_boy',
+    speed: 1.02,
+    pitch: -1,
+    emotion: 'happy',
+  },
 };
 
 function parseCsvArg(prefix) {

@@ -5,7 +5,7 @@ import { ANIMALS, favorites } from '../game/model';
 import { animalNames, discoveryNames, foodNames } from '../game/content';
 import { AnimalArt, BasketArt, BlanketArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
-import { DiscoveryArt, WeatherArt } from './SvgArtwork';
+import { DiscoveryArt, StageUmbrellaCanopy, WeatherArt } from './SvgArtwork';
 import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
@@ -299,7 +299,12 @@ export function PicnicScene({
                 />
               ))}
           </svg>
-          {state.phase !== 1 && <PicnicShelter />}
+          {state.phase !== 1 && (
+            <>
+              <PicnicShelter />
+              {!reduced && <StageUmbrellaCanopy className="stage-canopy" />}
+            </>
+          )}
         </>
       )}
     </section>

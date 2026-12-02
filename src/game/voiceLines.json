@@ -367,15 +367,15 @@
   },
   {
     "id": "discover-butterfly",
-    "role": "narrator",
+    "role": "butterfly",
     "message": "蝴蝶飞出来啦！扑扇扑扇，你好，卡布。",
-    "text": "蝴蝶飞出来啦！扑扇扑扇，你好，卡布。"
+    "text": "扑扇扑扇！卡布你好呀，我是花丛里的小蝴蝶，飞来陪你野餐啦！"
   },
   {
     "id": "discover-frog",
-    "role": "narrator",
+    "role": "frog",
     "message": "呱，呱！小青蛙跳上了荷叶，和你打招呼。",
-    "text": "呱，呱！小青蛙跳上了荷叶，和你打招呼。"
+    "text": "呱，呱！卡布你好呀，我是池塘里的小青蛙，跳上来和你一起玩啦！"
   },
   {
     "id": "discover-owl",

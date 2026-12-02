@@ -215,10 +215,9 @@ function PicnicStageCanvas({
       if (!host) return;
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const ratio = rect.width / rect.height;
       rive.layout = new Layout({
         fit: Fit.Cover,
-        alignment: ratio < 1.5 ? Alignment.BottomCenter : Alignment.Center,
+        alignment: Alignment.Center,
       });
       rive.resizeDrawingSurfaceToCanvas();
       if (paused || reducedMotion) {
@@ -314,6 +313,49 @@ function PicnicStageCanvas({
                 ctx.drawImage(puppetCanvas, slot.x, slot.y, slot.w, slot.h);
               }
             }
+            // Draw the foreground umbrella canopy AFTER the animals so tall ears tuck
+            // cleanly behind the dome in the exported souvenir photo too.
+            if (state.weather === 'rain' && state.phase !== 1) {
+              ctx.save();
+              ctx.translate(600, 146);
+              ctx.fillStyle = 'rgba(78, 42, 38, 0.14)';
+              ctx.beginPath();
+              ctx.ellipse(0, 46, 270, 17, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              const grad = ctx.createLinearGradient(0, -58, 0, 48);
+              grad.addColorStop(0, '#f09488');
+              grad.addColorStop(1, '#e3796d');
+              const outerDome = new Path2D(
+                'M-288 48C-234 -44 -106 -58 0 -58C106 -58 234 -44 288 48C252 34 224 34 192 34C158 34 130 46 96 46C62 46 34 32 0 32C-34 32 -62 46 -96 46C-130 46 -158 34 -192 34C-224 34 -252 34 -288 48Z',
+              );
+              ctx.fillStyle = grad;
+              ctx.strokeStyle = '#6b3b36';
+              ctx.lineWidth = 4;
+              ctx.lineJoin = 'round';
+              ctx.fill(outerDome);
+              ctx.stroke(outerDome);
+
+              const centerPanel = new Path2D(
+                'M-108 42C-82 -34 -34 -54 0 -58C34 -54 82 -34 108 42C68 32 36 32 0 32C-36 32 -68 32 -108 42Z',
+              );
+              ctx.fillStyle = '#fdf6e4';
+              ctx.lineWidth = 3;
+              ctx.fill(centerPanel);
+              ctx.stroke(centerPanel);
+
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+              ctx.beginPath();
+              ctx.ellipse(-82, -22, 55, 11, -0.21, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = '#f4c86e';
+              ctx.beginPath();
+              ctx.arc(0, -62, 9, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
             return copy.toDataURL('image/png');
           } catch {
             return undefined;
@@ -330,7 +372,7 @@ function PicnicStageCanvas({
         else if (!reducedMotion) rive.play();
       },
     }),
-    [rive, vm, canvas, failed, puppets, reducedMotion],
+    [rive, vm, canvas, failed, puppets, reducedMotion, state.weather, state.phase],
   );
 
   if (failed) return null;

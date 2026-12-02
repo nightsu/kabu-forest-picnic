@@ -59,16 +59,20 @@ body {
   left: 50%;
 }
 .picnic-scene .animal {
-  bottom: 16%;
+  bottom: 15%;
+  width: min(176px, 37cqh, 18.5cqw);
 }
 .picnic-scene .animal-rabbit {
-  left: 34%;
+  left: 32%;
+  width: min(176px, 37cqh, 18.5cqw);
 }
 .picnic-scene .animal-bear {
   left: 50%;
+  width: min(190px, 40cqh, 20cqw);
 }
 .picnic-scene .animal-squirrel {
-  left: 66%;
+  left: 68%;
+  width: min(164px, 35cqh, 17.5cqw);
 }
 .picnic-scene .discoveries {
   z-index: 3;
@@ -693,6 +697,72 @@ body {
 .stage-canvas[data-ready='true'] {
   opacity: 1;
 }
+/* Foreground umbrella dome shares the exact 1200x520 projection of .stage-canvas at z-index 3,
+   so tall rabbit ears tuck cleanly behind the canopy while the curved pole stays at z-index 1. */
+.stage-canopy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.picnic-scene:has(.stage-canvas[data-ready='true']) > .stage-canopy {
+  opacity: 1;
+}
+.stage-canopy-open {
+  transform-origin: 0px 0px;
+  animation: canopy-pop-open 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.15) both;
+}
+.stage-canopy-sway {
+  transform-origin: 0px -50px;
+  animation: canopy-breeze-sway 3.2s ease-in-out infinite;
+}
+.canopy-drip {
+  opacity: 0;
+  animation: canopy-drip-fall 1.6s ease-in infinite;
+}
+.canopy-drip-right {
+  animation-delay: 0.75s;
+}
+@keyframes canopy-pop-open {
+  from {
+    opacity: 0;
+    transform: scale(0.32);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes canopy-breeze-sway {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+@keyframes canopy-drip-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.5;
+    transform: translateY(120px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(135px);
+  }
+}
 .stage-canvas canvas,
 .puppet-canvas canvas {
   display: block;
@@ -885,10 +955,13 @@ body {
   /* Size the 1200x520 Rive stage from container width (~64cqw) so ~800px of artboard
      width stays visible — showing the full picnic blanket, all tassels, and rain canopy
      without horizontal cropping, while feathering seamlessly into sky and meadow. */
-  .play-stage .picnic-scene .stage-canvas {
+  .play-stage .picnic-scene .stage-canvas,
+  .play-stage .picnic-scene .stage-canopy {
     top: auto;
     bottom: var(--stage-lift);
     height: clamp(208px, 64cqw, 350px);
+  }
+  .play-stage .picnic-scene .stage-canvas {
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
@@ -917,26 +990,26 @@ body {
     height: 44px;
     padding: 0;
   }
-  /* Keep animals well-proportioned and centered squarely on the full-width blanket */
+  /* Keep animals generously sized for little fingers and centered on the full-width blanket */
   .picnic-scene .animal {
-    bottom: calc(var(--stage-lift) + clamp(54px, 17cqw, 92px));
-    width: clamp(64px, 19.5cqw, 94px);
+    bottom: calc(var(--stage-lift) + clamp(50px, 16cqw, 88px));
+    width: clamp(78px, 23cqw, 114px);
   }
   .picnic-scene .animal-rabbit {
-    left: 31%;
-    width: clamp(64px, 19.5cqw, 94px);
+    left: 26%;
+    width: clamp(78px, 23cqw, 114px);
   }
   .picnic-scene .animal-bear {
     left: 50%;
-    width: clamp(70px, 21.5cqw, 102px);
+    width: clamp(84px, 25cqw, 122px);
   }
   .picnic-scene .animal-squirrel {
-    left: 69%;
-    width: clamp(62px, 18.5cqw, 90px);
+    left: 74%;
+    width: clamp(74px, 22cqw, 108px);
   }
   .picnic-scene .serving-plate {
-    bottom: -22px;
-    width: 100%;
+    bottom: -24px;
+    width: 92%;
   }
   .picnic-scene .scene-basket,
   .picnic-scene.phase-2 .scene-basket {
@@ -1155,25 +1228,25 @@ body {
     height: 40px;
     padding: 0;
   }
-  /* Lift animals slightly above the floating bottom food bar */
+  /* Lift generously sized animals slightly above the floating bottom food bar */
   .picnic-scene .animal {
-    bottom: 24%;
-    width: min(112px, 28cqh);
+    bottom: 22%;
+    width: min(136px, 34cqh);
   }
   .picnic-scene.phase-2 .animal {
-    bottom: 29%;
+    bottom: 27%;
   }
   .picnic-scene .animal-rabbit {
-    left: 35%;
-    width: min(108px, 27cqh);
+    left: 32%;
+    width: min(136px, 34cqh);
   }
   .picnic-scene .animal-bear {
     left: 50%;
-    width: min(118px, 30cqh);
+    width: min(148px, 37cqh);
   }
   .picnic-scene .animal-squirrel {
-    left: 65%;
-    width: min(102px, 26cqh);
+    left: 68%;
+    width: min(128px, 32cqh);
   }
   .picnic-scene .serving-plate {
     bottom: -16px;

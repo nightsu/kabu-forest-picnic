@@ -1,7 +1,0 @@
-name: rabbit
-logs:
-  file: build/rive.log
-  problems: build/problems.log
-push:
-  projectId: 2080224
-  fileId: 2765325

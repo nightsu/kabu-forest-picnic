@@ -417,6 +417,78 @@ export function UmbrellaArt({
   );
 }
 
+/**
+ * Foreground umbrella dome aligned 1:1 with the 1200x520 Rive PicnicStage artboard.
+ * Rendered at z-index: 3 (pointer-events: none) so animals' tall ears tuck naturally
+ * behind the canopy while the curved wooden pole stays behind the animals in Rive.
+ */
+export function StageUmbrellaCanopy(props: ArtProps) {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" {...props}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f09488" />
+          <stop offset="100%" stopColor="#e3796d" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(600 146)">
+        <g className="stage-canopy-open">
+          <g className="stage-canopy-sway">
+            {/* Soft shadow under canopy rim */}
+            <ellipse cx="0" cy="46" rx="270" ry="17" fill="#4e2a26" opacity="0.14" />
+            {/* Outer coral-red scalloped dome */}
+            <path
+              d="M-288 48C-234 -44 -106 -58 0 -58C106 -58 234 -44 288 48C252 34 224 34 192 34C158 34 130 46 96 46C62 46 34 32 0 32C-34 32 -62 46 -96 46C-130 46 -158 34 -192 34C-224 34 -252 34 -288 48Z"
+              fill={`url(#${gradId})`}
+              stroke="#6b3b36"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+            {/* Cream center panel */}
+            <path
+              d="M-108 42C-82 -34 -34 -54 0 -58C34 -54 82 -34 108 42C68 32 36 32 0 32C-36 32 -68 32 -108 42Z"
+              fill="#fdf6e4"
+              stroke="#6b3b36"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            {/* Subtle top-left highlight */}
+            <ellipse
+              cx="-82"
+              cy="-22"
+              rx="55"
+              ry="11"
+              transform="rotate(-12 -82 -22)"
+              fill="#ffffff"
+              opacity="0.26"
+            />
+            {/* Brass finial tip */}
+            <circle cx="0" cy="-62" r="9" fill="#f4c86e" stroke="#6b3b36" strokeWidth="3" />
+            {/* Gentle dripping raindrops off the left and right edges */}
+            <ellipse
+              className="canopy-drip canopy-drip-left"
+              cx="-284"
+              cy="54"
+              rx="3"
+              ry="5"
+              fill="#96c6d8"
+            />
+            <ellipse
+              className="canopy-drip canopy-drip-right"
+              cx="284"
+              cy="54"
+              rx="3"
+              ry="5"
+              fill="#96c6d8"
+            />
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 const BLANKET_PALETTES: Record<Blanket, { base: string; stripe: string; trim: string }> = {
   peach: { base: '#f6d1c1', stripe: '#e8a28d', trim: '#fff7ef' },
   sage: { base: '#cde0c8', stripe: '#98bc92', trim: '#f5fbf2' },

@@ -2,7 +2,7 @@ import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ButterflyArt, FrogArt } from '../src/components/PlushArt';
+import { ButterflyArt, FrogArt } from '../src/components/SvgArtwork';
 
 test('butterfly response preserves a separate body while animating both complete wings', () => {
   const markup = renderToStaticMarkup(createElement(ButterflyArt, { animated: true }));
