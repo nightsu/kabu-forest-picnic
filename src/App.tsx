@@ -13,6 +13,15 @@ import { JourneyArt } from './components/JourneyArt';
 import type { Puppets, Portraits } from './components/AnimalPuppet';
 import type { StageController } from './components/PicnicStageRive';
 
+type FullscreenDoc = Document & {
+  webkitFullscreenEnabled?: boolean;
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+type FullscreenEl = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
 export default function App() {
   const { state, dispatch } = usePicnic();
   const puppets = useRef<Puppets>({});
@@ -22,6 +31,8 @@ export default function App() {
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
   const [saving, setSaving] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const chapter = chapters[state.phase];
   const message = feedback || chapter.prompt;
@@ -29,6 +40,38 @@ export default function App() {
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [state.phase]);
+
+  useEffect(() => {
+    const doc = document as FullscreenDoc;
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+    const supported = Boolean(doc.fullscreenEnabled || doc.webkitFullscreenEnabled) && !standalone;
+    setCanFullscreen(supported);
+    if (!supported) return;
+    const sync = () => setFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+    sync();
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      document.removeEventListener('webkitfullscreenchange', sync);
+    };
+  }, []);
+
+  async function toggleFullscreen() {
+    const doc = document as FullscreenDoc;
+    const root = document.documentElement as FullscreenEl;
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        await (doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.());
+      } else {
+        await (root.requestFullscreen?.() ?? root.webkitRequestFullscreen?.());
+      }
+    } catch {
+      // Ignore browser fullscreen rejections silently.
+    }
+  }
 
   function say(text: string) {
     setFeedback(text);
@@ -191,6 +234,18 @@ export default function App() {
           </div>
         </div>
         <div className="header-actions">
+          {canFullscreen && (
+            <button
+              type="button"
+              className="sound-toggle fullscreen-toggle"
+              onClick={() => void toggleFullscreen()}
+              aria-label={fullscreen ? '退出全屏' : '全屏游玩'}
+              aria-pressed={fullscreen}
+              title={fullscreen ? '退出全屏' : '全屏游玩'}
+            >
+              <Icon name={fullscreen ? 'compress' : 'expand'} />
+            </button>
+          )}
           <button
             className="sound-toggle"
             onClick={audio.toggle}

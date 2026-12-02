@@ -38,7 +38,9 @@ export function Icon({
     | 'check'
     | 'refresh'
     | 'sun'
-    | 'rain';
+    | 'rain'
+    | 'expand'
+    | 'compress';
   className?: string;
 }) {
   const paths = {
@@ -85,6 +87,8 @@ export function Icon({
         <path d="M5 15a5 5 0 0 1 1-10 6 6 0 0 1 11 1 4 4 0 0 1 2 8H5m2 4-1 3m7-3-1 3m7-3-1 3" />
       </>
     ),
+    expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+    compress: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,
   };
   return (
     <svg
