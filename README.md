@@ -1,33 +1,35 @@
 # 卡布的森林野餐
 
-一个温柔的亲子网页小游戏。装好篮子，发现森林里的朋友，一起分享食物，再留下一张野餐纪念照。
+一个温柔的亲子网页小游戏。装好野餐篮，去森林里遇见蝴蝶、小青蛙和树洞里的小猫头鹰，和小兔、小熊、小松鼠一起分享食物，再留下一张正视镜头的野餐纪念照。
 
 **在线游玩：<https://nightsu.github.io/kabu-forest-picnic/>**
 
 ## 玩法
 
-1. **装好篮子**：从六样食物和饮品中选择喜欢的，点一下装入，再点一下取出。
-2. **走进森林**：点花丛、池塘和树洞，遇见蝴蝶、青蛙和橡果。蝴蝶的双翅独立扑动，沿大弧线飞回；青蛙先蹲下蓄力，伸开后腿跃起，落回荷叶时弯腿缓冲；橡果从树洞滚出、轻弹落地。再次点击可以重播。探索是可选的，不要求全部找到。
-3. **一起野餐**：先点食物，再点小兔、小熊或小松鼠。朋友们会闭眼、抬起双手吃东西；不选食物时，小兔挥手、小熊张开双臂、松鼠摆尾招呼，可以反复点击。发现的蝴蝶和青蛙会来到野餐地，橡果可以送给松鼠。可以把所有食物给同一位朋友，或点太阳让天气变化。
-4. **留下回忆**：分享至少一样食物后，可以生成并下载 1800 × 1260 的 PNG 纪念照，照片也会留下探索中遇见的伙伴和橡果。可以回去坐一会儿或重新出发。
+1. **装好篮子**：从六样食物和饮品（苹果、香蕉、面包、草莓、胡萝卜、水壶）中选择喜欢的，点一下装入，再点一下取出。
+2. **走进森林**：点花丛、池塘和树洞，遇见蝴蝶、小青蛙和小猫头鹰。蝴蝶的双翅独立扑动沿大弧线飞回；小青蛙蹲下蓄力后高跳落水；小猫头鹰从树洞探出头扑棱着翅膀停上树桩。再次点击可以重播。探索是可选的，不要求全部找到。
+3. **一起野餐**：
+   - 先选食物再点小兔、小熊或小松鼠即可分享，吃到各自最爱的食物（小兔→胡萝卜、小熊→草莓、小松鼠→香蕉）会触发特别开心的庆祝动画与专属配音；
+   - 不选食物时，点击小动物的不同身体部位会触发不同动画与各自独立声线的角色回应：**摸头/摸耳朵**眯眼享受、**戳肚子**软萌摇晃、**挠脚底**抖脚咯咯大笑、**点小手**招手打招呼；
+   - 发现的蝴蝶、小青蛙和小猫头鹰会来到野餐草坪一起陪伴；点击天空的太阳/雨云可以切换晴雨天气，下雨时草地右侧会撑起弯杆大遮雨伞，小动物们躲在伞檐下继续野餐。
+4. **留下回忆**：分享至少一样食物后，系统会自动让三只小动物正视镜头并生成、下载 `1800 × 1260` 的 PNG 纪念照，保留当前天气、野餐餐盘内容与探索伙伴。可以回去再坐一会儿或重新出发。
 
-没有分数、倒计时、失败惩罚、广告、登录或分析追踪。以点击为主要操作，支持触屏与键盘；尊重系统的“减少动态效果”设置。
-
-面向尚未识字的孩子：旅程用篮子、森林、野餐和照片表示，前进与返回使用大块箭头加目的地图画按钮；食物和探索伙伴以图画呈现，操作提示由固定中文配音引导。文字名称保留给屏幕阅读器，家长说明单独放在“小纸条”中。
+没有分数、倒计时、失败惩罚、广告、登录或分析追踪。面向尚未识字的孩子：以图画按钮与分角色中文配音为主导，支持桌面端、手机竖屏全宽大舞台与手机横屏全屏绘本模式，并尊重系统的“减少动态效果”设置。
 
 ## 技术栈
 
-- React + TypeScript（strict、noUncheckedIndexedAccess）
-- Vite+：开发、构建、格式化、Oxlint、Vitest
-- Motion：按钮反馈、食物进入篮子、角色回应和场景切换
-- 毛绒玩偶与不织布场景：本地 WebP 素材、SVG 图层组合、角色姿势帧；无需外部图片服务或运行时 AI
-- Playwright：实际浏览器中的完整旅程、存储异常、响应式布局与 PNG 导出验收
-
-确切版本以 `package.json` 和 `package-lock.json` 为准。Vite+ 作为项目依赖安装，无需更改全局 Node 或安装全局 `vp`。
+- **React 19 + TypeScript**（`strict`、`noUncheckedIndexedAccess`）
+- **Vite+**：开发、构建、格式化、Oxlint、Vitest
+- **Rive（`@rive-app/react-webgl2`）+ 纯内联矢量 SVG**：
+  - 统一矢量舞台（`picnic-stage.riv`）与三只矢量角色（`rabbit.riv`、`bear.riv`、`squirrel.riv`），零外部 `.webp` 切图；
+  - 启动预加载 WASM 与 `.riv` 缓存、柔和呼吸加载幕布、跨阶段 Canvas 保活（无黑闪）、前景遮雨伞檐分层（保证长耳朵自然收在伞檐后）。
+- **Motion**：按钮触感、场景过渡与交互反馈
+- **MiniMax Speech (`speech-2.8-hd`)**：72 条本地静态多角色中文 MP3（旁白、小兔、小熊、小松鼠、小猫头鹰、蝴蝶、小青蛙各自独立音色），离线随站点部署，游玩时不调用任何在线语音接口
+- **Playwright**：多视口（桌面、平板、手机竖屏、手机横屏）端到端、探索动画与真实音频解码验收
 
 ## 本地开发
 
-需要 Node.js 24.11+（推荐 Node 24 LTS）和 npm。
+需要 Node.js 22+ / 24 LTS 和 npm（如需修改 `.rml` 重新编译 `.riv`，另需安装 `rive` CLI）。
 
 ```sh
 npm ci
@@ -37,104 +39,95 @@ npm run dev
 打开 <http://127.0.0.1:5173>。
 
 ```sh
-npm run check     # 格式、lint 和 TypeScript
-npm test          # 游戏状态、存档与音频播放规则
-npm run build    # 严格类型检查和生产构建，输出 dist/
-npm run preview  # 生产构建预览，端口 4174
+npm run check        # 格式、lint 与 TypeScript 检查
+npm test             # 单元测试（游戏状态、存档、Rive 加载器、SVG 矢量、纪念照与音频）
+npm run audio:check  # 严格校验全部 72 个 MP3 配音文件头
+npm run build        # 音频校验、类型检查与生产构建，输出 dist/
+npm run preview      # 生产构建预览，端口 4174
+npm run rive:verify  # 校验全部 4 个 Rive 矢量工程
 ```
 
 ### 浏览器验收
 
-先保持开发服务运行，再在另一个终端执行：
+先启动服务（开发服 `5173` 或生产预览 `4174`），再运行 Playwright 验收：
 
 ```sh
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e                                        # 完整流程、响应式（含 844x390 横屏）、PNG 导出
+npm run test:discovery                                  # 蝴蝶、青蛙、猫头鹰动画轨迹与边缘检测
+BASE_URL=http://127.0.0.1:4174 npm run test:audio       # 真实 MP3 播放、打断、静音与断网降级
 ```
 
-如果已有 Chrome，可跳过浏览器安装，使用 `BROWSER_CHANNEL=chrome npm run test:e2e`。验收生产构建：`BASE_URL=http://127.0.0.1:4174 npm run test:e2e`。截图和导出的 PNG 保存在被 Git 忽略的 `test-results/`。
+如果本机已有 Chrome，可加上 `BROWSER_CHANNEL=chrome`。验收截图和导出的 PNG 保存在被 Git 忽略的 `test-results/`。
 
-使用 `BROWSER_CHANNEL=chrome node tests/discovery-browser.mjs` 测量探索伙伴的实际移动范围，并检查手机边缘裁切、重复点击、野餐阶段和减少动态效果设置。
-
-## 组件和状态设计
+## 目录结构
 
 ```text
+art/rive/
+  picnic-stage/         # 统一野餐主舞台 Rive 源文件（天空、云、山丘、野餐垫、侧立弯杆伞、雨景）
+  rabbit-vector/        # 小兔矢量 Rive 源文件（视线追踪、摸头、戳肚、挠脚底、挥手、吃食物）
+  bear-vector/          # 小熊矢量 Rive 源文件
+  squirrel-vector/      # 小松鼠矢量 Rive 源文件
+scripts/
+  generate-voices.mjs   # MiniMax 国内版 t2a_v2 多角色配音生成与 ffmpeg 响度统一脚本
+  verify-audio.mjs      # MP3 完整性校验
+  deploy.mjs            # 手动发布 dist/ 到 gh-pages 分支
 src/
+  assets/
+    audio/*.mp3         # 72 条固定中文角色配音（-19 LUFS 单声道 MP3）
+    rive/*.riv          # 编译后的 4 个矢量 Rive 资源
+    recordings.ts       # 按需加载的 MP3 URL 映射
   game/
-    model.ts            # 有类型的状态、事件、纯 reducer、存档校验
-    content.ts          # 角色名、食物名、章节引导与主题色
-    voiceLines.json     # 固定配音清单：界面消息、短朗读和音频 ID
+    model.ts            # 纯 TypeScript 状态机、reducer 与本地存档校验
+    content.ts          # 角色名、食物名、章节文案与主题色
+    voiceLines.json     # 72 条配音清单（含 role 角色标注与第一人称台词）
   hooks/
-    usePicnic.ts        # reducer 与本地存储；不可用时仍可继续玩
-    useAudio.ts         # 固定 MP3 配音与 Web Audio 提示音
+    usePicnic.ts        # 状态持久化（localStorage 不可用时平滑降级）
+    useAudio.ts         # 音频开关、单通道配音与 Web Audio 提示音
   components/
-    PicnicScene.tsx     # 交互森林、动物与探索热点
-    FoodTray.tsx        # 食物选择、选中和已分享状态
-    Progress.tsx        # 旅程进度
-    MemoryCard.tsx      # 纪念照预览与导出共用的 SVG
-    ParentNote.tsx      # 给家长的说明，原生无障碍对话框
-    Illustrations.tsx   # 可复用的动物、食物和物件插画
-    PlushArt.tsx        # 毛绒素材裁切、姿势播放与计时器清理
-    Landscape.tsx       # 森林景观
-  lib/VoicePlayer.ts    # 单通道录音播放、打断、重听和错误处理
-  lib/exportMemory.tsx  # 按需加载的本地 PNG 导出
-  App.tsx               # 组装场景、事件反馈和导航
+    PicnicStageRive.tsx # 统一 Rive 舞台、跨阶段保活与正视镜头快照合成
+    AnimalPuppet.tsx    # 小动物 Rive 实例、视线跟随与防黑闪首帧控制
+    PicnicScene.tsx     # 交互舞台、4 部位触控区、探索点、伴游与前景伞檐
+    SvgArtwork.tsx      # 食物、野餐篮、餐盘、小猫头鹰、蝴蝶、青蛙、前景伞檐等纯内联 SVG
+    DiscoveryFriend.tsx # 探索与野餐伴游动画封装
+    FoodTray.tsx        # 打包与分享食物托盘
+    Progress.tsx        # 顶部图画进度条
+    MemoryCard.tsx      # 纪念照预览与导出共用的 SVG 排版
+  lib/
+    riveLoader.ts       # WASM 与 .riv 预加载缓存及首帧检测
+    VoicePlayer.ts      # 单通道 MP3 播放、打断与静默降级
+    exportMemory.tsx    # 按需加载的 1800x1260 本地 PNG 导出
+  App.tsx               # 组装流程、多部位台词反馈与导航
 ```
 
-游戏规则不依赖 React。组件通过 typed props 和事件回调通信，不在各个组件里重复判断流程规则。SVG 纪念照独立于交互 DOM，因此预览与导出一致，也不会将菜单、按钮截进图片。
+## 配音生产（MiniMax 国内版）
 
-美术源文件位于 `art/source/`，裁切配方位于 `art/recipe.json`，生成提示词见 [素材说明](docs/design/plush-art.md)。`npm run art:build` 自动清除未使用区域、裁掉透明边距并重新打包，生成 `src/assets/plush/` 的 WebP 和带类型的坐标清单；开发、检查、测试和构建都会自动执行。生成文件不提交，也不需要手改裁切坐标。角色使用独立的手臂和表情姿势帧，点击后播放有限序列并回到原位；减少动态效果时只短暂显示一个回应姿势。纪念照导出会先将素材内嵌进 SVG，每张图集只嵌入一次。
+全部 72 条配音由 `scripts/generate-voices.mjs` 调用 MiniMax 国内版（`https://api.minimax.cn/v1/t2a_v2`，模型 `speech-2.8-hd`）分角色生成，并经 `ffmpeg` 统一至 `-19 LUFS`、44.1kHz 单声道 MP3，API Key 仅在本机生成时通过环境变量传入，绝不写入代码或仓库：
 
-天气入口位于上方天空，手机上也有独立的大触摸区域。每只动物面前的小餐盘会保留实际分享的食物，水壶摆在盘边，不使用数量徽章；赠送的橡果也会放进松鼠餐盘。纪念照保持相同的食物和橡果归属。小松鼠使用银灰毛色与淡紫领巾，和暖棕色的小熊区分。
+```sh
+# 预览待生成条目与角色音色映射（不调用接口）
+npm run audio:plan
 
-添加食物或角色时，先更新模型和内容映射，再加入对应插画与测试。新增玩法应优先扩展 `PicnicAction` 和 reducer，而不是在展示组件中改变进度。
+# 仅补齐缺失条目
+MINIMAX_API_KEY="sk-api-你的Key" npm run audio:generate
 
-可用 `npm run test:audio` 验收真实 MP3 播放、打断、静音持久化和音频下载失败后的可玩性。默认验收 `http://127.0.0.1:4174`，支持 `BASE_URL` 覆盖。
+# 全量重录全部 72 条（内置 RPM 节流与断点续跑 --from=<id>）
+MINIMAX_API_KEY="sk-api-你的Key" npm run audio:generate:all
+
+# 仅重录指定条目（例如蝴蝶与青蛙）
+MINIMAX_API_KEY="sk-api-你的Key" node scripts/generate-voices.mjs --generate --force --only=discover-butterfly,discover-frog
+
+# 校验所有 MP3 文件头
+npm run audio:check
+```
 
 ## 部署
 
-构建产物为静态文件，配置 `base: './'`，可以部署在域名根目录或 GitHub Pages 项目子路径。
+构建产物为纯静态文件（`base: './'`），可部署在域名根目录或 GitHub Pages 子路径。
 
-### GitHub Actions 自动发布（推荐）
-
-`.github/workflows/pages.yml` 会在 PR 和推送 `main` 后执行格式、lint、类型、单元测试、生产构建、完整浏览器流程与真实配音验收。只有 `main` 的全部检查通过，才把同一份 `dist/` 作为 artifact 发布到 GitHub Pages；PR 只检查。
-
-首次启用需要在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。之后推送 `main` 即可自动更新，不再维护 `gh-pages` 构建产物分支。仅添加本地工作流文件不会改变仓库设置或立即上线。
-
-### 本机发布到 gh-pages（兼容旧方式）
-
-如果仓库仍使用 **Deploy from a branch → gh-pages**，可以继续运行旧脚本。需要当前 Git 能向 `origin` 推送：
-
-```sh
-npm run deploy
-```
-
-部署脚本先检查、测试、构建，再在独立临时目录更新 `gh-pages`，不切换工作目录的分支、不强制推送，也不改动源码。第一次部署后，在仓库 **Settings → Pages → Deploy from a branch** 选择 `gh-pages` 分支与 `/ (root)`。使用旧方式时，后续修改需再次运行部署命令，单独推送 `main` 不会更新在线游戏。切换到 GitHub Actions 后，请使用自动发布流程。
-
-也可以将 `dist/` 整个目录上传至其他静态网站托管平台。不需要服务器、数据库或环境密钥。图片和配音通过 Vite 导入并生成带内容哈希的地址；配音仍按播放需要下载，不会因导入地址而全量预加载。`public/_headers` 提供 Cloudflare Pages 的缓存规则：哈希资源长期缓存，HTML 重新验证。GitHub Pages 的响应缓存时间由平台管理，不读取此文件。
-
-## 声音、存储与兼容性
-
-- 点击对话气泡可以重听，声音按钮可以静音。浏览器不允许自动播放时，第一次点击后才会发声。
-- 使用千问生成的固定中文 MP3，随游戏一起部署，音色不依赖设备的系统语音。游玩不请求百炼接口，不消耗合成额度。快速点击会切换到最新一句，声音加载失败时仍可通过图形和文字游玩。
-- 配音共 60 段，生成方式、免费额度保护与复用方法见 [配音生产说明](docs/audio-production.md)。密钥仅在本机生成时使用，不进入前端或仓库。
-- 游戏状态保存在当前浏览器的 `localStorage`，不会跨设备同步。隐私模式、存储被禁用或存档损坏都不会阻止游戏。
-- 纪念照在浏览器本地生成，不上传。移动端下载后的保存位置由浏览器决定。
-- 核心体验只需要静态资源。当前没有 Service Worker 或离线安装模式。
-
-## 开发参考
-
-- [Vite+ 项目级安装](https://viteplus.dev/guide/local-cli)
-- [Motion for React](https://motion.dev/docs/react)
+- **GitHub Actions 自动发布（推荐）**：`.github/workflows/pages.yml` 在 PR 和推送 `main` 时自动执行 `check`、`test`、`build` 及全部浏览器验收（`test:e2e`、`test:discovery`、`test:audio`）；`main` 全部通过后自动发布 `dist/` 到 GitHub Pages。
+- **本机手动发布到 `gh-pages`**：运行 `npm run deploy`（自动跑完 `check`、`test`、`audio:check`、`build` 后推送到 `gh-pages` 分支）。
 
 ## License
 
-MIT。毛绒素材由图像生成工具制作，生成说明随项目保存。
-
-## 人物动作与素材优化对比
-
-运行 `npm run dev`，打开 <http://127.0.0.1:5173/examples/motion.html>。左侧使用原始图集，右侧使用重新打包后的图集，两边同步播放完整挥手和吃东西动作。该页面不进入生产构建。
-
-保留原有四个完整姿势、表情和播放节奏。已撤回静态角色遮罩加尾巴旋转的实验：它缺少手臂与表情回应，不能作为现有动画的替代。当前优化集中于去除重复素材、透明边距和构建发布；未来要做局部动画，应先制作有完整遮挡补画的独立部件，再以动作表现验收。
-
-蝴蝶和青蛙的细化对比位于 <http://127.0.0.1:5173/examples/discovery.html>，左侧保留原动作，右侧可查看独立扑翅与完整跳跃姿势。新素材、坐标、体积和生成提示词见 [探索伙伴动作说明](docs/design/discovery-motion.md)。新图集加载失败时仍可使用原图游玩，纪念照继续使用原始静态形象。
+MIT

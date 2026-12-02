@@ -13,12 +13,17 @@ const browser = await chromium.launch({
 
 async function trace(locator, item) {
   await locator.locator('.friend-playing').waitFor();
-  const result = await locator.evaluate(async (button) => {
+  const result = await locator.evaluate((button) => {
     const actor = button.querySelector('.friend-playing');
     const scene = button.closest('.picnic-scene').getBoundingClientRect();
+    const anims = actor.getAnimations();
+    const primary = anims[0];
+    const duration = Number(primary?.effect?.getTiming().duration) || 1400;
     const samples = [];
-    const start = performance.now();
-    do {
+    if (primary) primary.pause();
+    const steps = 28;
+    for (let i = 0; i <= steps; i++) {
+      if (primary) primary.currentTime = (duration * i) / steps;
       const box = actor.getBoundingClientRect();
       const matrix = new DOMMatrix(getComputedStyle(actor).transform);
       samples.push({
@@ -28,8 +33,8 @@ async function trace(locator, item) {
         bottom: box.bottom,
         rotation: Math.abs(Math.atan2(matrix.b, matrix.a)),
       });
-      await new Promise(requestAnimationFrame);
-    } while (performance.now() - start < 3000);
+    }
+    if (primary) primary.finish();
     return {
       samples,
       scene: {
