@@ -1,6 +1,6 @@
 import type { Phase } from '../game/model';
 import { AnimalArt, BasketArt, BlanketArt, FoodArt } from './Illustrations';
-import { ForestArt } from './PlushArt';
+import { ForestArt } from './SvgArtwork';
 
 export function JourneyArt({ phase }: { phase: Phase }) {
   return (

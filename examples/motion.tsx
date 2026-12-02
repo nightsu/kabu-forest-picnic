@@ -3,9 +3,36 @@ import { createRoot } from 'react-dom/client';
 import { useReducedMotion } from 'motion/react';
 import originalUrl from '../art/source/friends-silver.webp';
 import recipe from '../art/recipe.json';
-import { sprites } from '../src/assets/plush/artwork';
-import { PlushSprite, type AnimalGesture } from '../src/components/PlushArt';
+import { sprites, type SpriteName } from '../src/assets/plush/artwork';
+import type { AnimalGesture } from '../src/components/PlushArt';
 import './motion.css';
+
+function PlushSprite({
+  name,
+  ...props
+}: {
+  name: SpriteName;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}) {
+  const sprite = sprites[name];
+  return (
+    <svg viewBox={`0 0 ${sprite.size[0]} ${sprite.size[1]}`} aria-hidden="true" {...props}>
+      <svg
+        x={sprite.offset[0]}
+        y={sprite.offset[1]}
+        width={sprite.region[2]}
+        height={sprite.region[3]}
+        viewBox={sprite.region.join(' ')}
+        overflow="hidden"
+      >
+        <image href={sprite.src} width={sprite.sheet[0]} height={sprite.sheet[1]} />
+      </svg>
+    </svg>
+  );
+}
 
 type Pose = 0 | 1 | 2 | 3;
 const poseNames = ['squirrel0', 'squirrel1', 'squirrel2', 'squirrel3'] as const;

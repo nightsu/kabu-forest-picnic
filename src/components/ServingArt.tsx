@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Food } from '../game/model';
-import { AcornArt, FoodArt } from './PlushArt';
+import { AcornArt, FoodArt } from './SvgArtwork';
 
 export function ServingArt({
   foods,
