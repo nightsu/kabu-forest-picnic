@@ -1,9 +1,40 @@
 {
-  "provider": "Alibaba Cloud Model Studio",
-  "model": "qwen3-tts-instruct-flash-2026-01-26",
-  "voice": "Cherry",
-  "instructions": "用自然、温暖的成年女性声音给小朋友讲绘本。普通话清楚，语速略慢，短句间轻轻停顿，亲切而轻快。卡布是小朋友的名字，读作kǎ bù。不要刻意夹嗓子，不要播音腔，也不要夸张兴奋。",
+  "provider": "MiniMax Speech (Mainland China)",
+  "apiBase": "https://api.minimax.cn/v1",
+  "model": "speech-2.8-hd",
+  "roles": {
+    "narrator": {
+      "voice_id": "Chinese (Mandarin)_Gentle_Senior",
+      "speed": 0.94,
+      "pitch": 0,
+      "emotion": "happy"
+    },
+    "rabbit": {
+      "voice_id": "lovely_girl",
+      "speed": 1,
+      "pitch": 1,
+      "emotion": "happy"
+    },
+    "bear": {
+      "voice_id": "Chinese (Mandarin)_Cute_Spirit",
+      "speed": 0.94,
+      "pitch": -1,
+      "emotion": "happy"
+    },
+    "squirrel": {
+      "voice_id": "qiaopi_mengmei",
+      "speed": 1.04,
+      "pitch": 1,
+      "emotion": "happy"
+    },
+    "owl": {
+      "voice_id": "clever_boy",
+      "speed": 0.95,
+      "pitch": 0,
+      "emotion": "happy"
+    }
+  },
   "format": "MP3 mono 44100 Hz 128 kbps, normalized to -19 LUFS",
-  "generatedAt": "2026-10-04T07:57:51.021Z",
-  "documentation": "https://help.aliyun.com/zh/model-studio/qwen-tts-api"
+  "generatedAt": "2026-12-02T11:36:31.415Z",
+  "documentation": "https://platform.minimax.cn/docs/api-reference/speech-t2a-http"
 }
