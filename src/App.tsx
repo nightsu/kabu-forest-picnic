@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { animalNames, blanketNames, chapters, foodNames } from './game/content';
 import type { Animal, Discovery, Food, PicnicAction } from './game/model';
@@ -6,6 +6,7 @@ import { ANIMALS, favorites } from './game/model';
 import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
 import { FoodTray } from './components/FoodTray';
+import { BasketModal } from './components/BasketModal';
 import { PicnicScene, type TouchZone } from './components/PicnicScene';
 import { MemoryCard } from './components/MemoryCard';
 import { Icon, Sprout } from './components/Illustrations';
@@ -30,7 +31,9 @@ export default function App() {
   const [stagePhoto, setStagePhoto] = useState<string | undefined>(undefined);
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
+  const [basketOpen, setBasketOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const closeBasket = useCallback(() => setBasketOpen(false), []);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -101,11 +104,31 @@ export default function App() {
       );
     } else {
       dispatch({ type: 'SELECT', food });
+      setBasketOpen(false);
       say(
         state.selected === food
           ? '没关系，再挑一样喜欢的吧。'
           : `想把${foodNames[food]}分享给谁呢？点点小动物吧。`,
       );
+    }
+  }
+
+  function onBasketTap() {
+    audio.chime();
+    if (state.phase === 0) {
+      say(
+        state.packed.length > 0
+          ? '野餐篮装得满满的，可以出发去森林啦！'
+          : '野餐篮还是空空的，挑些好吃的装进来吧！',
+      );
+      return;
+    }
+    if (state.phase === 2) {
+      const hasRemaining = state.packed.some(
+        (food) => !state.served.some((item) => item.food === food),
+      );
+      setBasketOpen(true);
+      say(hasRemaining ? '打开野餐篮，看看带了什么好吃的吧！' : '野餐篮空啦，好朋友都吃得饱饱的！');
     }
   }
 
@@ -191,6 +214,7 @@ export default function App() {
       setPortraits({});
     }
     dispatch({ type });
+    setBasketOpen(false);
     setFeedback('');
     audio.chime();
     const nextPhase =
@@ -300,11 +324,20 @@ export default function App() {
             hidden={state.phase === 3}
             state={state}
             message={message}
+            basketOpen={state.phase === 2 && basketOpen}
             onAction={act}
             onAnimal={onAnimal}
             onDiscover={onDiscover}
+            onBasketTap={onBasketTap}
+            onFood={onFood}
           />
-          {(state.phase === 0 || state.phase === 2) && <FoodTray state={state} onFood={onFood} />}
+          {state.phase === 0 && <FoodTray state={state} onFood={onFood} />}
+          <BasketModal
+            open={state.phase === 2 && basketOpen}
+            state={state}
+            onSelect={onFood}
+            onClose={closeBasket}
+          />
         </div>
         <div className="journey-actions">
           <div className="journey-secondary">

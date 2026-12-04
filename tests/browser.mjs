@@ -98,7 +98,11 @@ try {
       'true',
     );
     await page.getByRole('button', { name: '带上蜜桃粉小毯子', exact: true }).click();
+    await page.getByRole('button', { name: '看看野餐篮' }).click();
+    assert.match(await page.locator('[data-stage-status]').textContent(), /空空的/);
     await page.getByRole('button', { name: '装入苹果' }).click();
+    await page.getByRole('button', { name: '看看野餐篮' }).click();
+    assert.match(await page.locator('[data-stage-status]').textContent(), /装得满满的/);
     await page.getByRole('button', { name: '装入面包' }).click();
     await page.reload();
     assert.equal(await page.getByRole('button', { name: '取出苹果' }).count(), 1);
@@ -149,6 +153,7 @@ try {
     await page.getByRole('button', { name: '敲敲树洞' }).click();
     await page.getByRole('button', { name: '去野餐' }).click();
     await page.locator('.serving-plate').first().waitFor();
+    assert.equal(await page.locator('.food-tray').count(), 0, 'Phase 2 hides bottom food tray');
     assert.equal(await page.locator('.serving-plate').count(), 3, 'Each friend has a small plate');
     assert.equal(await page.locator('.animal-treat').count(), 0, 'No food count badges');
     const picnicNextBox = await page.getByRole('button', { name: '拍张纪念照' }).boundingBox();
@@ -198,12 +203,42 @@ try {
     );
     await page.reload();
     await page.locator('.companion-owl').waitFor();
+    await page.getByRole('button', { name: '打开野餐篮' }).click();
+    const basketDialog = page.locator('dialog.basket-dialog[open]');
+    await basketDialog.waitFor();
+    const dialogBox = await basketDialog.boundingBox();
+    assert.ok(
+      dialogBox.x >= 0 &&
+        dialogBox.y >= 0 &&
+        dialogBox.x + dialogBox.width <= viewport.width &&
+        dialogBox.y + dialogBox.height <= viewport.height,
+      'Open picnic basket modal fits within the viewport',
+    );
+    await page.screenshot({ path: join(output, `basket-open-${viewport.width}.png`) });
+    await page.getByRole('button', { name: '合上篮子' }).click();
+    assert.equal(await basketDialog.count(), 0, 'Close button dismisses the basket modal');
+    await page.getByRole('button', { name: '打开野餐篮' }).click();
+    await basketDialog.waitFor();
+    await page.getByRole('button', { name: '选择苹果' }).click();
+    assert.equal(await basketDialog.count(), 0, 'Picking a food closes the basket modal');
+    await page.getByRole('button', { name: '放回苹果' }).waitFor();
+    await page.getByRole('button', { name: '放回苹果' }).click();
+    assert.equal(await page.locator('.held-food-badge').count(), 0);
+    assert.match(await status.textContent(), /再挑一样/);
+    await page.getByRole('button', { name: '打开野餐篮' }).click();
+    await basketDialog.waitFor();
     await page.getByRole('button', { name: '选择苹果' }).click();
     await page.getByRole('button', { name: '小熊', exact: true }).click();
     await page.locator('.animal-bear [data-gesture="eat"]').waitFor();
+    await page.getByRole('button', { name: '打开野餐篮' }).click();
+    await basketDialog.waitFor();
     assert.equal(await page.getByRole('button', { name: '苹果已分享' }).isDisabled(), true);
     await page.getByRole('button', { name: '选择面包' }).click();
     await page.getByRole('button', { name: '小兔', exact: true }).click();
+    await page.getByRole('button', { name: '看看空野餐篮' }).click();
+    await basketDialog.waitFor();
+    assert.match(await status.textContent(), /野餐篮空啦/);
+    await page.getByRole('button', { name: '合上篮子' }).click();
     assert.deepEqual(
       await page
         .locator('[data-animal-plate="rabbit"] [data-plate-food]')
@@ -339,7 +374,15 @@ try {
   const touch = await touchContext.newPage();
   touch.on('pageerror', (error) => failures.push(error.message));
   await touch.goto(base);
-  for (const name of ['装入水壶', '出发去森林', '去野餐', '选择水壶', '小松鼠', '拍张纪念照']) {
+  for (const name of [
+    '装入水壶',
+    '出发去森林',
+    '去野餐',
+    '打开野餐篮',
+    '选择水壶',
+    '小松鼠',
+    '拍张纪念照',
+  ]) {
     await touch.getByRole('button', { name, exact: true }).tap();
   }
   await touch.getByRole('heading', { name: '留下回忆' }).waitFor();
@@ -406,7 +449,18 @@ try {
   await meal.getByRole('button', { name: '出发去森林', exact: true }).click();
   await meal.getByRole('button', { name: '敲敲树洞', exact: true }).click();
   await meal.getByRole('button', { name: '去野餐', exact: true }).click();
-  for (const food of ['苹果', '香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
+  await meal.locator('.serving-plate').first().waitFor();
+  await meal.getByRole('button', { name: '打开野餐篮', exact: true }).click();
+  await meal.locator('dialog.basket-dialog[open]').waitFor();
+  await meal.waitForFunction(() => {
+    const dialog = document.querySelector('dialog.basket-dialog[open]');
+    return dialog && getComputedStyle(dialog).opacity === '1';
+  });
+  await meal.screenshot({ path: join(output, 'basket-open-six-390.png') });
+  await meal.getByRole('button', { name: '选择苹果', exact: true }).click();
+  await meal.getByRole('button', { name: '小松鼠', exact: true }).click();
+  for (const food of ['香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
+    await meal.getByRole('button', { name: '打开野餐篮', exact: true }).click();
     await meal.getByRole('button', { name: `选择${food}`, exact: true }).click();
     await meal.getByRole('button', { name: '小松鼠', exact: true }).click();
   }
@@ -472,20 +526,34 @@ try {
   await landscape.getByRole('button', { name: '敲敲树洞' }).tap();
   await landscape.getByRole('button', { name: '去野餐' }).tap();
   await landscape.locator('.serving-plate').first().waitFor();
-  const foodDock = await landscape.locator('.food-tray').boundingBox();
+  assert.equal(
+    await landscape.locator('.food-tray').count(),
+    0,
+    'Landscape Phase 2 hides food dock',
+  );
   const landscapeBack = await landscape.getByRole('button', { name: '回去看看' }).boundingBox();
   const landscapeNext = await landscape.getByRole('button', { name: '拍张纪念照' }).boundingBox();
   const landscapeFrog = await landscape.locator('.companion-frog').boundingBox();
+  const landscapeBasket = await landscape.locator('.scene-basket').boundingBox();
   assert.ok(
     landscapeFrog.y + landscapeFrog.height <= landscapeNext.y,
     'Frog companion stays clearly visible above the bottom-right navigation button in landscape',
   );
   assert.ok(
-    foodDock.x >= landscapeBack.x + landscapeBack.width &&
-      foodDock.x + foodDock.width <= landscapeNext.x,
-    'Floating food dock stays clear of bottom corner navigation buttons in landscape',
+    landscapeBasket.y + landscapeBasket.height <= landscapeBack.y + 4 ||
+      landscapeBasket.x >= landscapeBack.x + landscapeBack.width,
+    'Meadow picnic basket stays clear of the bottom-left navigation button in landscape',
   );
   await landscape.screenshot({ path: join(output, 'share-landscape-844.png'), fullPage: true });
+  await landscape.getByRole('button', { name: '打开野餐篮' }).tap();
+  const landscapeDialog = landscape.locator('dialog.basket-dialog[open]');
+  await landscapeDialog.waitFor();
+  const landscapeDialogBox = await landscapeDialog.boundingBox();
+  assert.ok(
+    landscapeDialogBox.y >= 0 && landscapeDialogBox.y + landscapeDialogBox.height <= 390,
+    'Open picnic basket modal fits inside 390px landscape height',
+  );
+  await landscape.screenshot({ path: join(output, 'basket-open-landscape-844.png') });
   await landscape.getByRole('button', { name: '选择苹果' }).tap();
   await landscape.getByRole('button', { name: '小熊', exact: true }).tap();
   await landscape.getByRole('button', { name: '拍张纪念照' }).tap();

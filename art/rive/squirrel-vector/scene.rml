@@ -221,53 +221,50 @@
                     </Node>
                 </Node>
 
-                <!-- 2. Vector woodland acorn (Squirrel's favorite food prop) -->
-                <Node x="0" y="-30" scaleX="0.95" scaleY="0.95" opacity="0" name="AcornHolder" id="0:23">
-                    <!-- Acorn wooden stem -->
-                    <Shape x="0" y="-21" name="AcornStem">
-                        <PointsPath isClosed="false" name="P">
-                            <StraightVertex x="0" y="7"/>
-                            <CubicDetachedVertex x="3" y="-4" inRotation="1.9" inDistance="5" outRotation="0" outDistance="0"/>
-                        </PointsPath>
-                        <Stroke thickness="4.5" cap="round" name="S"><SolidColor colorValue="FF5C3821" name="C"/></Stroke>
-                    </Shape>
-                    <!-- Plump textured-feel acorn cap -->
-                    <Shape x="0" y="-8" name="AcornCap">
+                <!-- 2. Vector golden banana (Squirrel's favorite food prop) -->
+                <Node x="0" y="-30" scaleX="1.12" scaleY="1.12" opacity="0" name="BananaHolder" id="0:23">
+                    <!-- Plump curved banana body -->
+                    <Shape x="0" y="0" name="BananaBody">
                         <PointsPath isClosed="true" isClockwise="true" name="P">
-                            <CubicMirroredVertex x="0" y="-11" rotation="0" distance="14"/>
-                            <CubicMirroredVertex x="22" y="2" rotation="1.57" distance="6"/>
-                            <CubicMirroredVertex x="0" y="7" rotation="3.14159" distance="14"/>
-                            <CubicMirroredVertex x="-22" y="2" rotation="-1.57" distance="6"/>
+                            <CubicDetachedVertex x="15" y="-17" inRotation="2.15" inDistance="4" outRotation="1.15" outDistance="14"/>
+                            <CubicDetachedVertex x="11" y="15" inRotation="-0.85" inDistance="15" outRotation="2.45" outDistance="15"/>
+                            <CubicDetachedVertex x="-19" y="11" inRotation="0.72" inDistance="12" outRotation="-2.15" outDistance="5"/>
+                            <CubicDetachedVertex x="3" y="2" inRotation="2.65" inDistance="11" outRotation="-0.68" outDistance="11"/>
                         </PointsPath>
                         <Fill name="Base">
-                            <RadialGradient startX="-6" startY="-6" endX="20" endY="10" name="G">
-                                <GradientStop colorValue="FF8F5C3A" position="0"/>
-                                <GradientStop colorValue="FF693E23" position="0.7"/>
-                                <GradientStop colorValue="FF4E2B17" position="1"/>
-                            </RadialGradient>
-                        </Fill>
-                        <Stroke thickness="1.8" name="S"><SolidColor colorValue="783F2110" name="C"/></Stroke>
-                    </Shape>
-                    <!-- Glossy acorn nut body -->
-                    <Shape x="0" y="10" name="AcornNut">
-                        <PointsPath isClosed="true" isClockwise="true" name="P">
-                            <CubicMirroredVertex x="0" y="-14" rotation="0" distance="14"/>
-                            <CubicMirroredVertex x="18" y="-2" rotation="1.68" distance="12"/>
-                            <CubicMirroredVertex x="0" y="21" rotation="3.14159" distance="7"/>
-                            <CubicMirroredVertex x="-18" y="-2" rotation="-1.68" distance="12"/>
-                        </PointsPath>
-                        <Fill name="Base">
-                            <RadialGradient startX="-6" startY="-6" endX="18" endY="18" name="G">
-                                <GradientStop colorValue="FFE7AF72" position="0"/>
-                                <GradientStop colorValue="FFC27E41" position="0.64"/>
-                                <GradientStop colorValue="FF995A27" position="1"/>
+                            <RadialGradient startX="-4" startY="4" endX="18" endY="20" name="G">
+                                <GradientStop colorValue="FFFFF39C" position="0"/>
+                                <GradientStop colorValue="FFF7D459" position="0.62"/>
+                                <GradientStop colorValue="FFDCA326" position="1"/>
                             </RadialGradient>
                         </Fill>
                         <Fill fillRule="clockwise" name="Pillow">
-                            <SolidColor colorValue="30572A0E" name="C"/>
-                            <Feather inner="true" strength="8" offsetX="3" offsetY="-4" name="F"/>
+                            <SolidColor colorValue="2E785212" name="C"/>
+                            <Feather inner="true" strength="7" offsetX="2" offsetY="-4" name="F"/>
                         </Fill>
-                        <Stroke thickness="1.8" name="S"><SolidColor colorValue="70784118" name="C"/></Stroke>
+                        <Stroke thickness="2.2" cap="round" join="round" name="S">
+                            <SolidColor colorValue="B86B4E24" name="C"/>
+                        </Stroke>
+                    </Shape>
+                    <!-- Soft creamy highlight along banana curve -->
+                    <Shape x="0" y="0" name="BananaHighlight">
+                        <PointsPath isClosed="false" name="P">
+                            <CubicDetachedVertex x="-8" y="14" inRotation="0" inDistance="0" outRotation="0.22" outDistance="9"/>
+                            <CubicDetachedVertex x="14" y="-4" inRotation="1.52" inDistance="10" outRotation="0" outDistance="0"/>
+                        </PointsPath>
+                        <Stroke thickness="3" cap="round" name="S">
+                            <SolidColor colorValue="B8FFFBE0" name="C"/>
+                        </Stroke>
+                    </Shape>
+                    <!-- Small brown banana stem at top right -->
+                    <Shape x="0" y="0" name="BananaStem">
+                        <PointsPath isClosed="false" name="P">
+                            <StraightVertex x="15" y="-17"/>
+                            <CubicDetachedVertex x="19" y="-23" inRotation="2.1" inDistance="3" outRotation="0" outDistance="0"/>
+                        </PointsPath>
+                        <Stroke thickness="4.5" cap="round" name="S">
+                            <SolidColor colorValue="FF6B4E24" name="C"/>
+                        </Stroke>
                     </Shape>
                 </Node>
 
@@ -1820,7 +1817,7 @@
             </KeyedObject>
         </LinearAnimation>
 
-        <!-- EatFavorite (1.8s): cradles vector acorn, nibbles, then star-eyed happy hop with fluffy tail bounce -->
+        <!-- EatFavorite (1.8s): cradles vector banana, nibbles, then star-eyed happy hop with fluffy tail bounce -->
         <LinearAnimation duration="108" name="EatFavorite" id="0:209">
             <KeyedObject objectId="0:71">
                 <KeyedProperty propertyKey="15">
@@ -1866,13 +1863,13 @@
                     <KeyFrameDouble value="0" frame="54" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty propertyKey="16">
-                    <KeyFrameDouble value="0.95" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="0.68" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.12" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.78" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
                     <KeyFrameDouble value="0.2" frame="52" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty propertyKey="17">
-                    <KeyFrameDouble value="0.95" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="0.68" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.12" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.78" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
                     <KeyFrameDouble value="0.2" frame="52" interpolationType="linear"/>
                 </KeyedProperty>
             </KeyedObject>

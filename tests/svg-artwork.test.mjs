@@ -7,6 +7,7 @@ import {
   OwlArt,
   AnimalArt,
   BasketArt,
+  OpenBasketBackdropArt,
   BlanketArt,
   DiscoveryArt,
   FoldedBlanketArt,
@@ -26,6 +27,16 @@ test('all six foods and basket render pure inline SVG without external bitmap im
   const basket = renderToStaticMarkup(createElement(BasketArt, { foods: ['apple', 'bread'] }));
   assert.equal(basket.includes('<image'), false);
   assert.equal((basket.match(/class="basket-item"/g) ?? []).length, 2);
+
+  const openPeach = renderToStaticMarkup(
+    createElement(OpenBasketBackdropArt, { liner: 'peach', empty: false }),
+  );
+  const openSageEmpty = renderToStaticMarkup(
+    createElement(OpenBasketBackdropArt, { liner: 'sage', empty: true }),
+  );
+  assert.equal(openPeach.includes('<image'), false);
+  assert.equal(openSageEmpty.includes('<image'), false);
+  assert.notEqual(openPeach, openSageEmpty);
 });
 
 test('blanket colors change vector fill palette for peach, sage, and lavender', () => {

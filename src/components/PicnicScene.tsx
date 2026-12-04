@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { Animal, Blanket, Discovery, PicnicAction, PicnicState } from '../game/model';
+import type { Animal, Blanket, Discovery, Food, PicnicAction, PicnicState } from '../game/model';
 import { ANIMALS, favorites } from '../game/model';
 import { animalNames, blanketNames, discoveryNames, foodNames } from '../game/content';
-import { AnimalArt, BasketArt, BlanketArt, Icon, Sprout } from './Illustrations';
+import { AnimalArt, BasketArt, BlanketArt, FoodArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
 import {
   DiscoveryArt,
@@ -29,9 +29,12 @@ interface Props {
   hidden?: boolean;
   state: PicnicState;
   message: string;
+  basketOpen?: boolean;
   onAction: (action: PicnicAction) => void;
   onAnimal: (animal: Animal, zone: TouchZone) => void;
   onDiscover: (item: Discovery) => void;
+  onBasketTap?: () => void;
+  onFood?: (food: Food) => void;
 }
 
 const discoveries: { item: Discovery; label: string; aria: string }[] = [
@@ -47,16 +50,25 @@ export function PicnicScene({
   hidden = false,
   state,
   message,
+  basketOpen = false,
   onAction,
   onAnimal,
   onDiscover,
+  onBasketTap,
+  onFood,
 }: Props) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
   const [cardFriendIndex, setCardFriendIndex] = useState(0);
+  const [basketBounce, setBasketBounce] = useState(0);
   const prevPhaseRef = useRef(state.phase);
   const reduced = Boolean(useReducedMotion());
   const animalsVisible = !hidden && state.phase >= 2;
+  const remainingFoods = state.packed.filter(
+    (food) => !state.served.some((item) => item.food === food),
+  );
+  const basketInviting =
+    state.phase === 2 && remainingFoods.length > 0 && !state.selected && !basketOpen;
 
   useEffect(() => {
     const prevPhase = prevPhaseRef.current;
@@ -185,11 +197,58 @@ export function PicnicScene({
       )}
       {state.phase >= 2 && <BlanketArt color={state.blanket} className="scene-blanket" />}
       {state.phase !== 1 && (
-        <div className="scene-basket">
-          <BasketArt
-            liner={state.blanket}
-            foods={state.packed.filter((food) => !state.served.some((item) => item.food === food))}
-          />
+        <div className="scene-basket-anchor">
+          {state.phase === 2 && state.selected && (
+            <motion.button
+              key={state.selected}
+              type="button"
+              className="held-food-badge"
+              aria-label={`放回${foodNames[state.selected]}`}
+              title={`放回${foodNames[state.selected]}`}
+              onClick={() => onFood?.(state.selected!)}
+              initial={reduced ? undefined : { opacity: 0, y: 10, scale: 0.72 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              whileHover={reduced ? undefined : { scale: 1.07 }}
+              whileTap={reduced ? undefined : { scale: 0.92 }}
+            >
+              <FoodArt food={state.selected} shadow={false} />
+              <span className="held-food-cancel" aria-hidden="true">
+                <Icon name="close" />
+              </span>
+            </motion.button>
+          )}
+          <motion.button
+            type="button"
+            className={`scene-basket ${basketInviting ? 'basket-inviting' : ''} ${basketOpen ? 'basket-active' : ''}`}
+            aria-label={
+              state.phase === 0
+                ? '看看野餐篮'
+                : remainingFoods.length > 0
+                  ? '打开野餐篮'
+                  : '看看空野餐篮'
+            }
+            aria-haspopup={state.phase === 2 ? 'dialog' : undefined}
+            aria-expanded={state.phase === 2 ? basketOpen : undefined}
+            onClick={() => {
+              if (state.phase === 0) setBasketBounce((n) => n + 1);
+              onBasketTap?.();
+            }}
+            whileHover={reduced ? undefined : { scale: 1.04 }}
+            whileTap={reduced ? undefined : { scale: 0.93 }}
+          >
+            <div
+              key={basketBounce}
+              className={basketBounce > 0 ? 'basket-art-wrap basket-bouncing' : 'basket-art-wrap'}
+            >
+              <BasketArt liner={state.blanket} foods={remainingFoods} />
+            </div>
+            {basketInviting && (
+              <span className="basket-sparkles" aria-hidden="true">
+                <i className="basket-sparkle basket-sparkle-1" />
+                <i className="basket-sparkle basket-sparkle-2" />
+              </span>
+            )}
+          </motion.button>
         </div>
       )}
       {/* Keep animal buttons and Rive instances mounted across phases to prevent WebGL black flashes. */}

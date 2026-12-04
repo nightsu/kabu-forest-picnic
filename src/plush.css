@@ -50,18 +50,176 @@ body {
 .animal-playing {
   animation: none;
 }
-.scene-basket {
+.scene-basket-anchor {
+  position: absolute;
   z-index: 3;
-  left: 14%;
-  bottom: 12%;
-  width: 148px;
-  transform: translateX(-50%) rotate(-4deg);
+  left: 12.5%;
+  bottom: 11%;
+  width: min(172px, 38cqh, 18cqw);
+  translate: -50% 0;
 }
-.phase-0 .scene-basket {
+.phase-0 .scene-basket-anchor {
   left: 38%;
   bottom: 13%;
   width: min(230px, 48cqh, 28cqw);
-  transform: translateX(-50%) rotate(-2deg);
+}
+.picnic-scene .scene-basket-anchor > .scene-basket,
+.picnic-scene.phase-2 .scene-basket-anchor > .scene-basket {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  padding: 0;
+  background: none;
+  transform: none;
+  rotate: -4deg;
+  display: block;
+}
+.picnic-scene.phase-0 .scene-basket-anchor > .scene-basket {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  transform: none;
+  rotate: -2deg;
+}
+.basket-art-wrap {
+  display: block;
+  width: 100%;
+}
+.basket-art-wrap > svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 5px 4px #3c4c2f1f);
+}
+.basket-inviting .basket-art-wrap {
+  transform-origin: 50% 85%;
+  animation: basket-invite-wiggle 3.4s ease-in-out infinite;
+}
+.basket-bouncing {
+  transform-origin: 50% 85%;
+  animation: basket-tap-bounce 0.42s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+.basket-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.basket-sparkle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #ffd970;
+  border: 1.5px solid #c6862e;
+  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+  animation: basket-sparkle-twinkle 2.2s ease-in-out infinite;
+}
+.basket-sparkle-1 {
+  top: 6%;
+  right: 4%;
+}
+.basket-sparkle-2 {
+  top: 18%;
+  left: 2%;
+  width: 10px;
+  height: 10px;
+  animation-delay: 0.9s;
+}
+.held-food-badge {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  width: clamp(54px, 14cqh, 68px);
+  height: clamp(54px, 14cqh, 68px);
+  padding: 6px;
+  border-radius: 50%;
+  background-color: #fffdf4f2;
+  background-image: var(--fabric);
+  border: 2px solid #478d7b;
+  box-shadow:
+    inset 0 2px 4px #ffffff,
+    0 5px 12px #2f4d3629;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+}
+.held-food-badge > svg:first-child {
+  width: 100%;
+  height: 100%;
+  animation: held-food-bob 2s ease-in-out infinite;
+}
+.held-food-cancel {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e57c6c;
+  color: #fffdf6;
+  border: 1.5px solid #fffdf6;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 4px #4d292230;
+}
+.held-food-cancel .icon {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.8;
+}
+@keyframes basket-invite-wiggle {
+  0%,
+  58%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  66% {
+    transform: rotate(-3.5deg) scale(1.03);
+  }
+  74% {
+    transform: rotate(3.2deg) scale(1.03);
+  }
+  82% {
+    transform: rotate(-1.8deg) scale(1.01);
+  }
+  90% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes basket-tap-bounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.09, 0.92);
+  }
+  70% {
+    transform: scale(0.96, 1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes basket-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.65) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+@keyframes held-food-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 .indoor-postcard {
   position: absolute;
@@ -608,7 +766,7 @@ body {
   bottom: 8%;
 }
 .companion-owl {
-  left: 22%;
+  left: 23.5%;
   bottom: 9%;
 }
 .friend-actor {
@@ -934,9 +1092,9 @@ body {
   .picnic-scene .animal-squirrel {
     left: 72%;
   }
-  .picnic-scene.phase-2 .scene-basket {
-    left: 11%;
-    width: 96px;
+  .picnic-scene.phase-2 .scene-basket-anchor {
+    left: 12.5%;
+    width: 116px;
     bottom: 9%;
   }
 }
@@ -967,10 +1125,10 @@ body {
   .serving-plate {
     bottom: -30px;
   }
-  .phase-2 .scene-basket {
-    left: 9%;
-    bottom: 1%;
-    width: 56px;
+  .phase-2 .scene-basket-anchor {
+    left: 12.5%;
+    bottom: 2%;
+    width: 82px;
   }
   .companion-frog {
     right: 2%;
@@ -981,8 +1139,8 @@ body {
     top: 42%;
   }
   .companion-owl {
-    left: 26%;
-    bottom: 6px;
+    left: 29%;
+    bottom: 8px;
   }
   .picnic-scene .animal-rabbit {
     left: 26%;
@@ -1010,7 +1168,11 @@ body {
   .cue-lily-bob,
   .cue-bubble,
   .cue-owl-eyes,
-  .cue-leaf-wiggle {
+  .cue-leaf-wiggle,
+  .basket-inviting .basket-art-wrap,
+  .basket-bouncing,
+  .basket-sparkle,
+  .held-food-badge > svg:first-child {
     animation: none !important;
   }
   .frog-poses .frog-pose {
@@ -1361,20 +1523,20 @@ body {
     bottom: -24px;
     width: 92%;
   }
-  .picnic-scene.phase-2 .scene-basket {
-    left: 11%;
-    bottom: calc(var(--stage-lift) - 6px);
-    width: clamp(46px, 13.5cqw, 68px);
+  .picnic-scene.phase-2 .scene-basket-anchor {
+    left: 13%;
+    bottom: calc(var(--stage-lift) + 2px);
+    width: clamp(74px, 21cqw, 92px);
   }
   .picnic-scene .companion-frog {
     right: 5%;
     bottom: 20px;
   }
   .picnic-scene .companion-owl {
-    left: 27%;
-    bottom: 22px;
+    left: 29%;
+    bottom: 14px;
   }
-  .picnic-scene.phase-0 .scene-basket {
+  .picnic-scene.phase-0 .scene-basket-anchor {
     left: 27%;
     bottom: calc(var(--stage-lift) + clamp(18px, 6cqw, 36px));
     width: clamp(106px, 31cqw, 168px);
@@ -1651,24 +1813,24 @@ body {
   .picnic-scene .serving-plate {
     bottom: -16px;
   }
-  .picnic-scene.phase-2 .scene-basket {
-    left: 16%;
-    bottom: 20%;
-    width: min(92px, 24cqh);
+  .picnic-scene.phase-2 .scene-basket-anchor {
+    left: 16.5%;
+    bottom: 27%;
+    width: min(100px, 26cqh);
   }
   .picnic-scene .companion-frog {
     right: 5%;
     bottom: 28%;
   }
   .picnic-scene .companion-owl {
-    left: 21%;
+    left: 25.5%;
     bottom: 9%;
   }
   .picnic-scene .companion-butterfly {
     left: 16%;
     top: 30%;
   }
-  .picnic-scene.phase-0 .scene-basket {
+  .picnic-scene.phase-0 .scene-basket-anchor {
     left: 36%;
     bottom: 22%;
     width: min(148px, 38cqh);
@@ -1779,4 +1941,218 @@ body {
     padding: 54px 124px 12px;
     gap: 12px;
   }
+}
+
+/* Native top-layer modal dialog for the 3/4 tilted top-down open picnic basket */
+dialog.basket-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: min(540px, calc((100dvh - 28px) * 1.355), calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.22, 1.15, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.basket-dialog {
+    transform: scale(0.88) translateY(14px);
+  }
+}
+dialog.basket-dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.basket-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(66 85 72 / 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+dialog.basket-dialog[open]:where(:not([data-closing])) {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.88) translateY(14px);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(66 85 72 / 0.34);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background-color: rgb(66 85 72 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+dialog.basket-dialog[open][data-closing] {
+  display: grid;
+  place-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.basket-dialog,
+  dialog.basket-dialog::backdrop {
+    transition: none !important;
+  }
+}
+.basket-dialog-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 310;
+  container-type: inline-size;
+}
+.basket-dialog-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 18px 28px #2c3f2e33);
+}
+.basket-close-button {
+  position: absolute;
+  top: 2%;
+  right: 4%;
+  width: clamp(38px, 9cqw, 46px);
+  height: clamp(38px, 9cqw, 46px);
+  padding: 0;
+  border-radius: 50%;
+  background-color: #fffdf5f2;
+  background-image: var(--fabric);
+  border: 2px solid #b8986b;
+  color: #5b452c;
+  box-shadow:
+    inset 0 2px 4px #ffffff,
+    0 4px 8px #2f3b2b29;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+.basket-close-button .icon {
+  width: clamp(18px, 4.5cqw, 22px);
+  height: clamp(18px, 4.5cqw, 22px);
+  stroke-width: 2.6;
+}
+.basket-food-grid {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 18%;
+  bottom: 26%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(6px, 2.2cqw, 14px);
+  z-index: 2;
+}
+.basket-food-grid[data-count='4'] {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-content: center;
+}
+.basket-food-grid[data-count='5'],
+.basket-food-grid[data-count='6'] {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  align-content: center;
+}
+.basket-slot {
+  position: relative;
+  width: clamp(48px, 20cqw, 102px);
+  aspect-ratio: 1;
+  padding: clamp(5px, 1.5cqw, 10px);
+  border-radius: 20px;
+  background-color: #fffdf5db;
+  background-image: var(--fabric);
+  border: 1.5px dashed #b9a482;
+  box-shadow:
+    inset 0 2px 4px #ffffff,
+    0 4px 10px #4f3b2622;
+  display: grid;
+  place-items: center;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.basket-food-grid[data-count='4'] .basket-slot {
+  width: clamp(48px, 16.5cqw, 88px);
+}
+.basket-food-grid[data-count='5'] .basket-slot,
+.basket-food-grid[data-count='6'] .basket-slot {
+  width: clamp(46px, 16cqw, 84px);
+}
+.basket-slot > svg {
+  width: 100%;
+  height: 100%;
+}
+.basket-slot:not(:disabled):hover {
+  background-color: #fffef9f5;
+  border-color: #478d7b;
+}
+.basket-slot.selected {
+  background-color: #dff2e8;
+  border: 2.5px solid #478d7b;
+  box-shadow:
+    inset 0 0 0 2px #6cb09a,
+    0 5px 12px #2c5c4b29;
+}
+.basket-slot.served {
+  background-color: #fffdf54f;
+  border-color: #9e8a6b80;
+  box-shadow: none;
+  opacity: 0.72;
+}
+.basket-slot-check {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: clamp(18px, 4.5cqw, 22px);
+  height: clamp(18px, 4.5cqw, 22px);
+  border-radius: 50%;
+  background: #478d7b;
+  color: #fffdf6;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 4px #2c5c5040;
+}
+.basket-slot-check .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.basket-slot-empty {
+  width: clamp(22px, 6cqw, 28px);
+  height: clamp(22px, 6cqw, 28px);
+  border-radius: 50%;
+  background: #e9ebd8d9;
+  color: #77947d;
+  display: grid;
+  place-items: center;
+}
+.basket-slot-empty .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
 }

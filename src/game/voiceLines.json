@@ -14,8 +14,8 @@
   {
     "id": "chapter-2",
     "role": "narrator",
-    "message": "到森林草坪啦！铺好小毯子，挑一样食物分享给好朋友吧！",
-    "text": "到森林草坪啦！铺好小毯子，挑一样食物分享给好朋友吧！"
+    "message": "到森林草坪啦！点点野餐篮，把好吃的分享给好朋友吧！",
+    "text": "到森林草坪啦！点点野餐篮，把好吃的分享给好朋友吧！"
   },
   {
     "id": "chapter-3",
@@ -430,5 +430,29 @@
     "role": "narrator",
     "message": "纪念照暂时没有保存成功，请再试一次。",
     "text": "纪念照暂时没有保存成功，请再试一次。"
+  },
+  {
+    "id": "basket-open",
+    "role": "narrator",
+    "message": "打开野餐篮，看看带了什么好吃的吧！",
+    "text": "打开野餐篮，看看带了什么好吃的吧！"
+  },
+  {
+    "id": "basket-empty",
+    "role": "narrator",
+    "message": "野餐篮空啦，好朋友都吃得饱饱的！",
+    "text": "野餐篮空啦，好朋友都吃得饱饱的！"
+  },
+  {
+    "id": "basket-pack-empty",
+    "role": "narrator",
+    "message": "野餐篮还是空空的，挑些好吃的装进来吧！",
+    "text": "野餐篮还是空空的，挑些好吃的装进来吧！"
+  },
+  {
+    "id": "basket-pack-ready",
+    "role": "narrator",
+    "message": "野餐篮装得满满的，可以出发去森林啦！",
+    "text": "野餐篮装得满满的，可以出发去森林啦！"
   }
 ]

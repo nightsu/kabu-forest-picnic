@@ -471,6 +471,225 @@ export function BasketArt({
   );
 }
 
+/**
+ * 3/4 tilted top-down open picnic basket backdrop for Phase 2 food selection.
+ * Shows folded-out rattan handles, a woven front wall, and a gingham-lined cavity.
+ */
+export function OpenBasketBackdropArt({
+  className = '',
+  liner = 'peach',
+  empty = false,
+}: {
+  className?: string;
+  liner?: Blanket;
+  empty?: boolean;
+}) {
+  const bodyClipId = useId();
+  const interiorClipId = useId();
+  const frontGradId = useId();
+  const cloth = BLANKET_PALETTES[liner];
+  const rimTicks = Array.from({ length: 18 }, (_, i) => {
+    const angle = (i / 18) * Math.PI * 2;
+    const x1 = 210 + Math.cos(angle) * 159;
+    const y1 = 136 + Math.sin(angle) * 87;
+    const x2 = 210 + Math.cos(angle + 0.08) * 169;
+    const y2 = 136 + Math.sin(angle + 0.08) * 96;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }).join('');
+
+  return (
+    <svg viewBox="0 0 420 310" className={className} aria-hidden="true">
+      <defs>
+        <clipPath id={bodyClipId}>
+          <path d="M46 138C46 218 112 268 210 268C308 268 374 218 374 138Z" />
+        </clipPath>
+        <clipPath id={interiorClipId}>
+          <ellipse cx="210" cy="136" rx="158" ry="86" />
+        </clipPath>
+        <linearGradient id={frontGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e2aa6c" />
+          <stop offset="100%" stopColor="#bd7c3f" />
+        </linearGradient>
+      </defs>
+
+      {/* Ground shadow */}
+      <ellipse cx="210" cy="276" rx="172" ry="24" fill="#3a4c38" opacity=".16" />
+
+      {/* Folded-out rattan handles on left and right sides */}
+      <g fill="none" strokeLinecap="round">
+        <path
+          d="M52 124C22 126 16 160 36 178C48 189 65 182 70 169"
+          stroke="#6d4323"
+          strokeWidth="15"
+        />
+        <path
+          d="M52 124C22 126 16 160 36 178C48 189 65 182 70 169"
+          stroke="#c98e55"
+          strokeWidth="8.5"
+        />
+        <path d="M46 131C28 135 24 156 38 170" stroke="#e8ba82" strokeWidth="2.4" opacity=".75" />
+
+        <path
+          d="M368 124C398 126 404 160 384 178C372 189 355 182 350 169"
+          stroke="#6d4323"
+          strokeWidth="15"
+        />
+        <path
+          d="M368 124C398 126 404 160 384 178C372 189 355 182 350 169"
+          stroke="#c98e55"
+          strokeWidth="8.5"
+        />
+        <path
+          d="M374 131C392 135 396 156 382 170"
+          stroke="#e8ba82"
+          strokeWidth="2.4"
+          opacity=".75"
+        />
+      </g>
+
+      {/* Lower woven exterior wall visible from 3/4 tilted top-down angle */}
+      <path
+        d="M46 138C46 218 112 268 210 268C308 268 374 218 374 138Z"
+        fill={`url(#${frontGradId})`}
+        stroke="#6d4323"
+        strokeWidth="3.8"
+        strokeLinejoin="round"
+      />
+      <g clipPath={`url(#${bodyClipId})`}>
+        <g fill="#efc188" opacity=".42">
+          <rect x="74" y="218" width="44" height="16" rx="4" />
+          <rect x="166" y="226" width="44" height="16" rx="4" />
+          <rect x="256" y="222" width="44" height="16" rx="4" />
+          <rect x="120" y="242" width="44" height="16" rx="4" />
+          <rect x="212" y="242" width="44" height="16" rx="4" />
+          <rect x="304" y="232" width="44" height="16" rx="4" />
+        </g>
+        <path
+          d="M46 214Q210 256 374 214M58 236Q210 274 362 236"
+          fill="none"
+          stroke="#8d562c"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          opacity=".75"
+        />
+        <path
+          d="M96 206L114 268M152 220L162 272M210 226V272M268 220L258 272M324 206L306 268"
+          fill="none"
+          stroke="#8d562c"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          opacity=".72"
+        />
+      </g>
+      <path
+        d="M46 138C46 218 112 268 210 268C308 268 374 218 374 138Z"
+        fill="none"
+        stroke="#6d4323"
+        strokeWidth="3.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Open elliptical basket interior lined with matching gingham cloth */}
+      <ellipse cx="210" cy="136" rx="162" ry="90" fill="#7c4b25" />
+      <g clipPath={`url(#${interiorClipId})`}>
+        <ellipse cx="210" cy="136" rx="158" ry="86" fill={cloth.base} />
+        <g fill={cloth.stripe} opacity=".34">
+          <rect x="40" y="66" width="340" height="22" />
+          <rect x="40" y="124" width="340" height="22" />
+          <rect x="40" y="182" width="340" height="22" />
+          <rect x="78" y="42" width="26" height="188" />
+          <rect x="148" y="42" width="26" height="188" />
+          <rect x="218" y="42" width="26" height="188" />
+          <rect x="288" y="42" width="26" height="188" />
+        </g>
+        {/* Subtle inner concave wall shadow around top/back edge */}
+        <ellipse
+          cx="210"
+          cy="144"
+          rx="158"
+          ry="84"
+          fill="none"
+          stroke="#6d4323"
+          strokeWidth="18"
+          opacity=".18"
+        />
+        <ellipse
+          cx="210"
+          cy="136"
+          rx="145"
+          ry="75"
+          fill="none"
+          stroke={cloth.trim}
+          strokeWidth="3"
+          strokeDasharray="8 6"
+          opacity=".85"
+        />
+        {empty && (
+          <g opacity=".82">
+            {/* Cozy fallen petals and warm crumbs when all foods have been shared */}
+            <path
+              d="M168 122c7-6 15-3 15 5-8 5-15 2-15-5Z"
+              fill="#f8e8c8"
+              stroke="#9a7d5e"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M248 118c8-5 15 0 12 8-8 3-14-1-12-8Z"
+              fill="#f7c8bd"
+              stroke="#9a6b63"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M206 158c6-7 14-4 14 4-7 5-14 3-14-4Z"
+              fill="#f8e8c8"
+              stroke="#9a7d5e"
+              strokeWidth="1.6"
+            />
+            <circle cx="190" cy="144" r="2.5" fill="#c98c53" />
+            <circle cx="232" cy="146" r="2" fill="#c98c53" />
+            <circle cx="212" cy="116" r="2.2" fill="#c98c53" />
+          </g>
+        )}
+      </g>
+
+      {/* Draped front gingham corners tucked over the rim */}
+      <path
+        d="M78 192Q106 205 130 212L108 238C101 244 91 241 86 232Z"
+        fill={cloth.base}
+        stroke="#7b6859"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M92 204L112 225M89 218L116 212"
+        stroke={cloth.stripe}
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        opacity=".55"
+      />
+      <path
+        d="M342 192Q314 205 290 212L312 238C319 244 329 241 334 232Z"
+        fill={cloth.base}
+        stroke="#7b6859"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M328 204L308 225M331 218L304 212"
+        stroke={cloth.stripe}
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        opacity=".55"
+      />
+
+      {/* Thick braided oval rattan rim */}
+      <ellipse cx="210" cy="136" rx="164" ry="92" fill="none" stroke="#6d4323" strokeWidth="17" />
+      <ellipse cx="210" cy="136" rx="164" ry="92" fill="none" stroke="#e8b679" strokeWidth="10" />
+      <path d={rimTicks} stroke="#9b6233" strokeWidth="2.4" strokeLinecap="round" opacity=".7" />
+    </svg>
+  );
+}
+
 export function UmbrellaArt({
   layer = 'all',
   ...props

@@ -2,6 +2,7 @@ export {
   FoodArt,
   AnimalArt,
   BasketArt,
+  OpenBasketBackdropArt,
   UmbrellaArt,
   BlanketArt,
   ButterflyArt,
@@ -40,7 +41,8 @@ export function Icon({
     | 'sun'
     | 'rain'
     | 'expand'
-    | 'compress';
+    | 'compress'
+    | 'close';
   className?: string;
 }) {
   const paths = {
@@ -89,6 +91,7 @@ export function Icon({
     ),
     expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
     compress: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,
+    close: <path d="M6 6 18 18M18 6 6 18" />,
   };
   return (
     <svg
