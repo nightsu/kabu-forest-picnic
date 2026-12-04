@@ -135,19 +135,19 @@
     "id": "hello-rabbit",
     "role": "rabbit",
     "message": "我是小兔。卡布，我在森林等你哦！",
-    "text": "我是小兔！卡布，我在森林等你哦！"
+    "text": "Hello! 我是小兔 Rabbit，卡布，我在森林等你哦！"
   },
   {
     "id": "bye-rabbit",
     "role": "rabbit",
     "message": "小兔挥挥手：下次再一起玩吧！",
-    "text": "挥挥手，下次再一起玩吧！"
+    "text": "Bye-bye! 挥挥手，下次再一起玩吧！"
   },
   {
     "id": "invite-rabbit",
     "role": "rabbit",
     "message": "我是小兔，想和你一起野餐。先点一样食物吧！",
-    "text": "我是小兔，想和你一起野餐！先点一样食物吧！"
+    "text": "Rabbit 在这里！卡布，想和你一起野餐，先点点野餐篮吧！"
   },
   {
     "id": "pat-rabbit",
@@ -213,19 +213,19 @@
     "id": "hello-bear",
     "role": "bear",
     "message": "我是小熊。卡布，我在森林等你哦！",
-    "text": "我是小熊，卡布，我在森林等你哦！"
+    "text": "我是小熊，小熊就是 Bear！卡布，我在森林等你哦！"
   },
   {
     "id": "bye-bear",
     "role": "bear",
     "message": "小熊挥挥手：下次再一起玩吧！",
-    "text": "挥挥手，下次再一起玩吧！"
+    "text": "拜拜啦！See you next time，下次再一起玩吧！"
   },
   {
     "id": "invite-bear",
     "role": "bear",
     "message": "我是小熊，想和你一起野餐。先点一样食物吧！",
-    "text": "我是小熊，想和你一起野餐，先点一样食物吧！"
+    "text": "卡布，我是你的好朋友 Bear，好想和你一起野餐！去看看野餐篮里有什么吧！"
   },
   {
     "id": "pat-bear",
@@ -291,19 +291,19 @@
     "id": "hello-squirrel",
     "role": "squirrel",
     "message": "我是小松鼠。卡布，我在森林等你哦！",
-    "text": "我是小松鼠！卡布，我在森林等你哦！"
+    "text": "卡布，记住我是小松鼠，Squirrel！我在森林等你哦！"
   },
   {
     "id": "bye-squirrel",
     "role": "squirrel",
     "message": "小松鼠挥挥手：下次再一起玩吧！",
-    "text": "拜拜啦，下次再一起玩吧！"
+    "text": "拜拜，Bye-bye! 下次还要一起野餐哦！"
   },
   {
     "id": "invite-squirrel",
     "role": "squirrel",
     "message": "我是小松鼠，想和你一起野餐。先点一样食物吧！",
-    "text": "我是小松鼠，想和你一起野餐！先点一样食物吧！"
+    "text": "Squirrel 也想吃好吃的！卡布，快打开野餐篮挑一样吧！"
   },
   {
     "id": "pat-squirrel",
@@ -369,19 +369,19 @@
     "id": "discover-butterfly",
     "role": "butterfly",
     "message": "蝴蝶飞出来啦！扑扇扑扇，你好，卡布。",
-    "text": "扑扇扑扇！卡布你好呀，我是花丛里的小蝴蝶，飞来陪你野餐啦！"
+    "text": "扑扇扑扇！Butterfly! 我是花丛里的小蝴蝶，飞来陪你野餐啦！"
   },
   {
     "id": "discover-frog",
     "role": "frog",
     "message": "呱，呱！小青蛙跳上了荷叶，和你打招呼。",
-    "text": "呱，呱！卡布你好呀，我是池塘里的小青蛙，跳上来和你一起玩啦！"
+    "text": "Ribbit! 呱，呱！我是池塘里的小青蛙 Frog，跳上来和你一起玩啦！"
   },
   {
     "id": "discover-owl",
     "role": "owl",
     "message": "咕咕，咕咕！小猫头鹰从树洞里探出头，和你打招呼。",
-    "text": "咕咕，咕咕！卡布你好呀，我是树洞里的小猫头鹰！"
+    "text": "咕咕，咕咕！猜猜树洞里是谁？是我呀，小猫头鹰，Owl！"
   },
   {
     "id": "blanket-peach",
