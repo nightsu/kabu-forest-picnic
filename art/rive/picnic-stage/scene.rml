@@ -698,7 +698,7 @@
             </Node>
         </Node>
 
-        <!-- 3b. Phase 1 Explore Scenery Layer: winding forest path, stepping stones, stream, dappled sunbeams, denser trees -->
+        <!-- 3b. Phase 1 Explore Scenery Layer: winding forest path, signpost, dappled sunbeams, denser trees -->
         <Node x="0" y="0" opacity="0" name="ExploreSceneryLayer" id="0:180">
             <!-- Gentle drifting woodland leaves (animated in AmbientBreeze) -->
             <Node x="380" y="135" rotation="0.2" name="DriftLeafLeft" id="0:181">
@@ -746,37 +746,8 @@
                 </Shape>
             </Node>
 
-            <!-- Small wooden trail signpost pointing toward the picnic clearing -->
-            <Node x="708" y="294" name="TrailSignpost">
-                <Shape x="0" y="18"><Rectangle width="7" height="44" cornerRadiusTL="3"/><Fill><SolidColor colorValue="FF8D5F39"/></Fill><Stroke thickness="2"><SolidColor colorValue="FF5C3B22"/></Stroke></Shape>
-                <Shape x="4" y="0">
-                    <PointsPath isClosed="true" isClockwise="true" name="P">
-                        <StraightVertex x="-24" y="-9"/>
-                        <StraightVertex x="18" y="-9"/>
-                        <StraightVertex x="28" y="0"/>
-                        <StraightVertex x="18" y="9"/>
-                        <StraightVertex x="-24" y="9"/>
-                    </PointsPath>
-                    <Fill><SolidColor colorValue="FFD9AA72"/></Fill>
-                    <Stroke thickness="2.2"><SolidColor colorValue="FF6D4527"/></Stroke>
-                </Shape>
-            </Node>
-
-            <!-- Warm sandy winding forest path + cute wooden footbridge crossing the gentle woodland brook -->
+            <!-- Warm sandy winding forest path leading past the pond toward the clearing -->
             <Node x="0" y="0" name="ForestPath">
-                <!-- Cute arched wooden footbridge spanning the brook along the path -->
-                <Node x="564" y="346" rotation="-0.38" name="WoodenFootbridge">
-                    <!-- Bridge handrails -->
-                    <Shape x="0" y="-17"><Rectangle width="66" height="4.5" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FFB88250"/></Fill><Stroke thickness="1.8"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
-                    <Shape x="-26" y="-8"><Rectangle width="5" height="20" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FF9C693D"/></Fill><Stroke thickness="1.6"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
-                    <Shape x="0" y="-10"><Rectangle width="5" height="20" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FF9C693D"/></Fill><Stroke thickness="1.6"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
-                    <Shape x="26" y="-8"><Rectangle width="5" height="20" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FF9C693D"/></Fill><Stroke thickness="1.6"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
-                    <!-- Bridge wooden deck planks -->
-                    <Shape x="0" y="2"><Rectangle width="72" height="15" cornerRadiusTL="5"/><Fill><SolidColor colorValue="FFD39F68"/></Fill><Stroke thickness="2.2"><SolidColor colorValue="FF6E4728"/></Stroke></Shape>
-                    <Shape x="-18" y="2"><Rectangle width="2" height="13"/><Fill><SolidColor colorValue="FF8D5D36"/></Fill></Shape>
-                    <Shape x="0" y="2"><Rectangle width="2" height="13"/><Fill><SolidColor colorValue="FF8D5D36"/></Fill></Shape>
-                    <Shape x="18" y="2"><Rectangle width="2" height="13"/><Fill><SolidColor colorValue="FF8D5D36"/></Fill></Shape>
-                </Node>
                 <!-- Scattered path pebbles & soft sunlit highlights -->
                 <Shape x="258" y="476" opacity="0.5"><Ellipse width="16" height="7"/><Fill><SolidColor colorValue="FFC9AE7A"/></Fill></Shape>
                 <Shape x="364" y="440" opacity="0.45"><Ellipse width="12" height="5"/><Fill><SolidColor colorValue="FFC9AE7A"/></Fill></Shape>
@@ -800,29 +771,6 @@
                         </LinearGradient>
                     </Fill>
                     <Stroke thickness="3"><SolidColor colorValue="FFC9B382"/></Stroke>
-                </Shape>
-            </Node>
-
-            <!-- Gentle forest brook organically emerging from behind mossy hill shrubs and flowing under the bridge into the pond -->
-            <Node x="0" y="0" name="ForestBrook">
-                <!-- Soft mossy bushes tucking the distant brook source naturally into the hillside -->
-                <Shape x="520" y="286"><Ellipse width="92" height="46"/><Fill><SolidColor colorValue="FF8DC47B"/></Fill></Shape>
-                <Shape x="572" y="292"><Ellipse width="64" height="36"/><Fill><SolidColor colorValue="FF98CC85"/></Fill></Shape>
-                <Shape opacity="0.7" name="BrookShimmer">
-                    <PointsPath isClosed="false" isClockwise="true" name="P">
-                        <CubicDetachedVertex x="546" y="304" inRotation="0" inDistance="0" outRotation="1.15" outDistance="34"/>
-                        <CubicDetachedVertex x="588" y="384" inRotation="-1.3" inDistance="26" outRotation="0" outDistance="0"/>
-                    </PointsPath>
-                    <Stroke thickness="2.4" cap="1"><SolidColor colorValue="FFE4F7FA"/></Stroke>
-                </Shape>
-                <Shape name="BrookWater">
-                    <PointsPath isClosed="true" isClockwise="true" name="P">
-                        <CubicDetachedVertex x="542" y="294" inRotation="0" inDistance="0" outRotation="1.15" outDistance="32"/>
-                        <CubicDetachedVertex x="634" y="400" inRotation="-1.3" inDistance="44" outRotation="1.57" outDistance="10"/>
-                        <StraightVertex x="556" y="402"/>
-                        <CubicDetachedVertex x="530" y="294" inRotation="1.35" inDistance="48" outRotation="0" outDistance="0"/>
-                    </PointsPath>
-                    <Fill><SolidColor colorValue="FF89CBD7"/></Fill>
                 </Shape>
             </Node>
 

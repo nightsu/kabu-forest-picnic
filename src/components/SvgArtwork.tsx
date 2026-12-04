@@ -1222,97 +1222,174 @@ export function InvitationCardArt(props: ArtProps) {
 }
 
 export function DiscoveryArt({ item, found = false }: { item: Discovery; found?: boolean }) {
+  const canopyClipId = useId();
   if (item === 'butterfly') {
+    const blossomPath =
+      'M-2.2 -3.1C-4.2 -10.4 4.2 -10.4 2.2 -3.1C8.6 -7.2 11.2 0.7 3.6 1.2C9.5 6 2.8 10.9 0 3.8C-2.8 10.9 -9.5 6 -3.6 1.2C-11.2 0.7 -8.6 -7.2 -2.2 -3.1Z';
     return (
       <svg viewBox="0 0 210 155" aria-hidden="true" overflow="visible">
         <g stroke="#4b6845" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
-          {/* Soft blended hillside grass base */}
-          <ellipse cx="105" cy="134" rx="92" ry="18" fill="#8dc075" opacity=".45" stroke="none" />
-          <ellipse cx="105" cy="138" rx="76" ry="11" fill="#3f6239" opacity=".14" stroke="none" />
-          {/* Layered meadow foliage slope */}
-          <circle cx="48" cy="112" r="30" fill="#68a45b" />
-          <circle cx="162" cy="116" r="28" fill="#68a45b" />
-          <circle cx="82" cy="96" r="34" fill="#78b568" />
-          <circle cx="130" cy="98" r="33" fill="#78b568" />
-          <ellipse cx="105" cy="120" rx="84" ry="24" fill="#86c274" />
-          {/* Tall meadow grass blades blending into the path */}
-          <path
-            d="M36 128c-4-12-9-18-14-22M46 130c-1-12 2-20 5-26M166 130c4-12 8-18 14-22M154 132c1-11-2-18-5-24M104 134c0-10-3-16-6-21"
-            stroke="#4e7a45"
-            strokeWidth="2.6"
-            fill="none"
-          />
-          {/* Natural micro-motion cue: golden butterfly wingtip peeking & fluttering behind main blossoms */}
+          {/* Soft blended meadow grass base */}
+          <ellipse cx="105" cy="135" rx="90" ry="15" fill="#8dc075" opacity=".42" stroke="none" />
+          <ellipse cx="105" cy="138" rx="74" ry="9" fill="#3f6239" opacity=".14" stroke="none" />
+
+          {/* Back leafy sprigs framing the top saddle */}
+          <ellipse cx="70" cy="64" rx="14" ry="8" transform="rotate(-24 70 64)" fill="#68a45b" />
+          <ellipse cx="140" cy="66" rx="14" ry="8" transform="rotate(24 140 66)" fill="#68a45b" />
+
+          {/* Natural micro-motion cue: golden butterfly peeking behind the leafy crest */}
           {!found && (
             <g className="cue-butterfly-peek">
               <g className="cue-wing-peek">
                 <path
-                  d="M108 66C86 38 64 40 70 62c4 13 18 17 38 11Z"
+                  d="M104 54C82 26 60 28 66 50c4 13 18 17 38 11Z"
                   fill="#f9d06d"
                   stroke="#5b4338"
-                  strokeWidth="2.6"
+                  strokeWidth="2.5"
                 />
-                <circle cx="84" cy="56" r="4.5" fill="#fff6d4" stroke="none" opacity=".88" />
+                <circle cx="80" cy="44" r="4.3" fill="#fff6d4" stroke="none" opacity=".88" />
                 <path
-                  d="M112 66C134 38 156 40 150 62c-4 13-18 17-38 11Z"
+                  d="M108 54C130 26 152 28 146 50c-4 13-18 17-38 11Z"
                   fill="#f7c454"
                   stroke="#5b4338"
-                  strokeWidth="2.6"
+                  strokeWidth="2.5"
                 />
-                <circle cx="136" cy="56" r="4.5" fill="#fff6d4" stroke="none" opacity=".88" />
+                <circle cx="132" cy="44" r="4.3" fill="#fff6d4" stroke="none" opacity=".88" />
+                <rect
+                  x="103"
+                  y="39"
+                  width="6"
+                  height="22"
+                  rx="3"
+                  fill="#684a3c"
+                  stroke="#5b4338"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="M104 39c-4-7-8-9-11-8M108 39c4-7 8-9 11-8"
+                  fill="none"
+                  stroke="#5b4338"
+                  strokeWidth="1.8"
+                />
               </g>
               <circle
                 className="cue-sparkle cue-sparkle-1"
-                cx="72"
-                cy="36"
-                r="4.2"
+                cx="68"
+                cy="28"
+                r="4"
                 fill="#ffe785"
                 stroke="none"
               />
               <circle
                 className="cue-sparkle cue-sparkle-2"
-                cx="146"
-                cy="40"
-                r="3.5"
+                cx="144"
+                cy="30"
+                r="3.4"
                 fill="#fff5b8"
                 stroke="none"
               />
               <circle
                 className="cue-sparkle cue-sparkle-3"
-                cx="110"
-                cy="24"
-                r="3"
+                cx="106"
+                cy="18"
+                r="2.8"
                 fill="#ffe785"
                 stroke="none"
               />
             </g>
           )}
-          {/* Wildflower blossoms (gently swaying when undiscovered) */}
-          <g className={!found ? 'cue-flowers-sway' : undefined} stroke="#6b4e42" strokeWidth="1.9">
-            {/* Soft pink blossom */}
-            <circle cx="56" cy="92" r="8.5" fill="#f7b2b7" />
-            <circle cx="69" cy="92" r="8.5" fill="#f7b2b7" />
-            <circle cx="62.5" cy="82" r="8.5" fill="#f7b2b7" />
-            <circle cx="62.5" cy="101" r="8.5" fill="#f7b2b7" />
-            <circle cx="62.5" cy="92" r="5.2" fill="#ffe680" stroke="none" />
-            {/* Butter-yellow center blossom */}
-            <circle cx="101" cy="76" r="9.5" fill="#fff2a6" />
-            <circle cx="115" cy="76" r="9.5" fill="#fff2a6" />
-            <circle cx="108" cy="66" r="9.5" fill="#fff2a6" />
-            <circle cx="108" cy="86" r="9.5" fill="#fff2a6" />
-            <circle cx="108" cy="76" r="5.8" fill="#f3a668" stroke="none" />
-            {/* Lavender right blossom */}
-            <circle cx="141" cy="98" r="8" fill="#dfc0f7" />
-            <circle cx="153" cy="98" r="8" fill="#dfc0f7" />
-            <circle cx="147" cy="89" r="8" fill="#dfc0f7" />
-            <circle cx="147" cy="107" r="8" fill="#dfc0f7" />
-            <circle cx="147" cy="98" r="4.8" fill="#ffe680" stroke="none" />
-            {/* Tiny white daisy */}
-            <circle cx="88" cy="112" r="5.5" fill="#fffdf4" />
-            <circle cx="96" cy="112" r="5.5" fill="#fffdf4" />
-            <circle cx="92" cy="106" r="5.5" fill="#fffdf4" />
-            <circle cx="92" cy="118" r="5.5" fill="#fffdf4" />
-            <circle cx="92" cy="112" r="3.4" fill="#f5c65b" stroke="none" />
+
+          {/* Unified scalloped wildflower shrub silhouette */}
+          <path
+            d="M32 130C16 122 18 96 38 92C38 72 60 58 82 66C92 54 118 54 128 66C148 58 170 72 170 92C190 96 192 122 176 130C156 139 128 139 105 137C82 139 52 139 32 130Z"
+            fill="#78b568"
+          />
+          {/* Soft internal foliage shading & sunlit puffs (stroke-free for clean silhouette) */}
+          <path
+            d="M34 128C48 117 72 120 96 123C122 117 150 114 174 128C156 138 128 138 105 136C82 138 52 138 34 128Z"
+            fill="#639e57"
+            stroke="none"
+          />
+          <ellipse cx="66" cy="86" rx="26" ry="18" fill="#89c578" stroke="none" opacity=".72" />
+          <ellipse cx="105" cy="75" rx="24" ry="16" fill="#92cc80" stroke="none" opacity=".62" />
+          <ellipse cx="143" cy="90" rx="24" ry="17" fill="#84bf73" stroke="none" opacity=".55" />
+          {/* Gentle open leaf-cluster curves */}
+          <path
+            d="M46 98c10-7 21-7 29-2M130 85c9-6 20-5 27 2M84 114c12-6 25-6 36 0"
+            fill="none"
+            stroke="#4e7a45"
+            strokeWidth="2.1"
+            opacity=".52"
+          />
+          {/* Meadow grass blades blending shrub into ground */}
+          <path
+            d="M28 131c-6-10-12-15-17-18M37 133c-2-10 0-17 3-22M180 131c6-10 12-15 17-18M170 133c2-10 0-17-3-22M104 137c-1-8-4-14-7-18"
+            stroke="#4e7a45"
+            strokeWidth="2.4"
+            fill="none"
+          />
+
+          {/* Wildflower blossoms with stems & leaves (pink, cream-white & lavender for clear contrast with golden butterfly) */}
+          <g className={!found ? 'cue-flowers-sway' : undefined}>
+            {/* Stems & paired leaves */}
+            <g stroke="#4b7742" strokeWidth="2.2" fill="#87c473">
+              <path
+                d="M54 96c2 10 6 18 10 24M80 78c1 9 4 17 7 23M144 86c-2 10-5 18-9 24M114 110c-1 7-2 13-3 18"
+                fill="none"
+              />
+              <ellipse cx="47" cy="112" rx="6.5" ry="3.2" transform="rotate(-28 47 112)" />
+              <ellipse cx="72" cy="94" rx="6" ry="3" transform="rotate(-32 72 94)" />
+              <ellipse cx="152" cy="102" rx="6.5" ry="3.2" transform="rotate(28 152 102)" />
+              <ellipse cx="122" cy="122" rx="5.5" ry="2.8" transform="rotate(24 122 122)" />
+            </g>
+
+            {/* Left coral-pink 5-petal blossom */}
+            <g
+              transform="translate(53 94) scale(1.18) rotate(-10)"
+              stroke="#6b4e42"
+              strokeWidth="1.65"
+            >
+              <path d={blossomPath} fill="#f6a8b2" />
+              <circle cx="0" cy="0" r="3.4" fill="#ffe680" stroke="#7d5d38" strokeWidth="1.1" />
+            </g>
+
+            {/* Upper-left creamy-white daisy */}
+            <g
+              transform="translate(80 76) scale(1.02) rotate(14)"
+              stroke="#6b4e42"
+              strokeWidth="1.75"
+            >
+              <path d={blossomPath} fill="#fffdf3" />
+              <circle cx="0" cy="0" r="3.5" fill="#f3a668" stroke="#7d5238" strokeWidth="1.1" />
+            </g>
+
+            {/* Right lavender 5-petal blossom */}
+            <g
+              transform="translate(145 86) scale(1.14) rotate(12)"
+              stroke="#6b4e42"
+              strokeWidth="1.65"
+            >
+              <path d={blossomPath} fill="#d9baf6" />
+              <circle cx="0" cy="0" r="3.4" fill="#fff2a6" stroke="#7d6442" strokeWidth="1.1" />
+            </g>
+
+            {/* Lower-center blush rose blossom */}
+            <g
+              transform="translate(114 109) scale(0.95) rotate(-18)"
+              stroke="#6b4e42"
+              strokeWidth="1.8"
+            >
+              <path d={blossomPath} fill="#fabec6" />
+              <circle cx="0" cy="0" r="3.2" fill="#fff6c4" stroke="#7d5d38" strokeWidth="1.1" />
+            </g>
+
+            {/* Tiny sky-blue forget-me-not buds on outer edges */}
+            <g stroke="#556b78" strokeWidth="1.4" fill="#b2ddf5">
+              <circle cx="35" cy="116" r="4.2" />
+              <circle cx="166" cy="112" r="4" />
+            </g>
+            <circle cx="35" cy="116" r="1.5" fill="#fff7c2" stroke="none" />
+            <circle cx="166" cy="112" r="1.5" fill="#fff7c2" stroke="none" />
           </g>
         </g>
       </svg>
@@ -1421,8 +1498,15 @@ export function DiscoveryArt({ item, found = false }: { item: Discovery; found?:
     );
   }
   // Full tall woodland oak tree with canopy, warm trunk, flared roots, mushrooms & cozy hollow
+  const canopyPath =
+    'M64 136C34 146 -6 134 -8 100C-10 72 12 52 34 48C32 20 58 2 86 8C100 -14 144 -12 158 14C188 12 210 34 204 64C224 78 222 118 192 132C170 144 150 142 134 135C112 145 86 144 64 136Z';
   return (
     <svg viewBox="0 0 210 310" aria-hidden="true" overflow="visible">
+      <defs>
+        <clipPath id={canopyClipId}>
+          <path d={canopyPath} />
+        </clipPath>
+      </defs>
       <g stroke="#5b3d28" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
         {/* Soft forest ground shadow & mossy base */}
         <ellipse cx="106" cy="286" rx="74" ry="15" fill="#3f6239" opacity=".17" stroke="none" />
@@ -1431,8 +1515,8 @@ export function DiscoveryArt({ item, found = false }: { item: Discovery; found?:
           d="M44 282c16-10 24-28 28-56l6-94h54l6 94c4 28 12 46 28 56-22 8-42 8-61 8s-39 0-61-8Z"
           fill="#a97349"
         />
-        {/* Side branch extending left */}
-        <path d="M78 164c-18-8-32-16-42-28l9-12c12 10 23 16 36 20Z" fill="#9d6840" />
+        {/* Side branch extending left into the foliage */}
+        <path d="M78 162c-16-6-28-14-36-24l8-10c10 8 19 14 31 18Z" fill="#9d6840" />
         {/* Bark grain details */}
         <path
           d="M84 148v42M126 150v46M76 236c-4 14-8 24-16 32M134 236c4 14 8 24 16 32M105 250v24"
@@ -1441,14 +1525,58 @@ export function DiscoveryArt({ item, found = false }: { item: Discovery; found?:
           opacity=".68"
           fill="none"
         />
-        {/* Lush layered oak leafy crown */}
-        <g stroke="#446840" strokeWidth="2.8">
-          <circle cx="52" cy="96" r="44" fill="#6ca85e" />
-          <circle cx="158" cy="100" r="44" fill="#649f58" />
-          <circle cx="105" cy="58" r="52" fill="#77b467" />
-          <circle cx="76" cy="104" r="42" fill="#82be71" />
-          <circle cx="136" cy="106" r="40" fill="#79b569" />
-          <ellipse cx="105" cy="84" rx="64" ry="36" fill="#88c476" stroke="none" opacity=".55" />
+        {/* Lush deep forest-green oak canopy, clipped cleanly inside outer silhouette */}
+        <g>
+          <path d={canopyPath} fill="#54914b" stroke="none" />
+          <g clipPath={`url(#${canopyClipId})`}>
+            {/* Deep shaded underside mass */}
+            <path
+              d="M-12 106C12 118 42 114 68 122C94 114 124 118 152 114C176 110 198 100 214 84L224 148H-14Z"
+              fill="#3e7538"
+              stroke="none"
+              opacity=".88"
+            />
+            {/* Sunlit upper-left & top foliage cushions */}
+            <ellipse
+              cx="72"
+              cy="46"
+              rx="56"
+              ry="35"
+              transform="rotate(-12 72 46)"
+              fill="#67a659"
+              stroke="none"
+              opacity=".78"
+            />
+            <ellipse
+              cx="134"
+              cy="42"
+              rx="42"
+              ry="28"
+              transform="rotate(10 134 42)"
+              fill="#5f9f53"
+              stroke="none"
+              opacity=".65"
+            />
+            <ellipse
+              cx="96"
+              cy="20"
+              rx="34"
+              ry="19"
+              transform="rotate(-6 96 20)"
+              fill="#77b767"
+              stroke="none"
+              opacity=".58"
+            />
+            {/* Staggered asymmetric open leaf-tuft curves (no center crease) */}
+            <path
+              d="M28 66c14-10 32-10 46-2M128 84c16-10 34-8 48 4M20 104c13-8 28-7 40 1M92 32c14-8 30-8 42-1"
+              fill="none"
+              stroke="#335730"
+              strokeWidth="2.4"
+              opacity=".62"
+            />
+          </g>
+          <path d={canopyPath} fill="none" stroke="#31502e" strokeWidth="3" />
         </g>
         {/* Cozy dark tree hollow in the trunk */}
         <ellipse cx="105" cy="196" rx="22" ry="25" fill="#492e1c" />

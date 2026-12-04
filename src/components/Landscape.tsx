@@ -76,7 +76,7 @@ export function Landscape({
         </>
       )}
 
-      {/* Phase 1: Integrated woodland trail, stepping stones, trickling brook & dappled sunbeams */}
+      {/* Phase 1: Integrated woodland trail, signpost & dappled sunbeams */}
       {phase === 1 && (
         <g>
           <g fill="#7cb075">
@@ -94,97 +94,11 @@ export function Landscape({
             <ellipse cx="1152" cy="340" rx="80" ry="61" fill="#5f9a57" />
           </g>
           <path
-            d="M530 294 C536 332 548 368 556 402 H634 C612 366 576 328 542 294 Z"
-            fill="#89cbd7"
-          />
-          <path
-            d="M546 304c14 22 28 46 42 80"
-            fill="none"
-            stroke="#e4f7fa"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            opacity=".7"
-          />
-          <ellipse cx="520" cy="286" rx="46" ry="23" fill="#8dc47b" />
-          <ellipse cx="572" cy="292" rx="32" ry="18" fill="#98cc85" />
-          <path
             d="M85 520 C195 450 285 435 355 420 C440 400 520 358 595 330 L678 294 L704 296 C675 318 660 332 646 342 C570 390 495 440 430 468 L275 520 Z"
             fill={`url(#${pathId})`}
             stroke="#c9b382"
             strokeWidth="3"
           />
-          <g transform="translate(564 346) rotate(-22)">
-            <rect
-              x="-36"
-              y="-5.5"
-              width="72"
-              height="15"
-              rx="5"
-              fill="#d39f68"
-              stroke="#6e4728"
-              strokeWidth="2.2"
-            />
-            <path d="M-18 -4v12M0 -4v12M18 -4v12" stroke="#8d5d36" strokeWidth="2" />
-            <rect
-              x="-28.5"
-              y="-18"
-              width="5"
-              height="20"
-              rx="2"
-              fill="#9c693d"
-              stroke="#6e4728"
-              strokeWidth="1.6"
-            />
-            <rect
-              x="-2.5"
-              y="-20"
-              width="5"
-              height="20"
-              rx="2"
-              fill="#9c693d"
-              stroke="#6e4728"
-              strokeWidth="1.6"
-            />
-            <rect
-              x="23.5"
-              y="-18"
-              width="5"
-              height="20"
-              rx="2"
-              fill="#9c693d"
-              stroke="#6e4728"
-              strokeWidth="1.6"
-            />
-            <rect
-              x="-33"
-              y="-19.5"
-              width="66"
-              height="4.5"
-              rx="2"
-              fill="#b88250"
-              stroke="#6e4728"
-              strokeWidth="1.8"
-            />
-          </g>
-          <g transform="translate(708 294)">
-            <rect
-              x="-3.5"
-              y="-4"
-              width="7"
-              height="44"
-              rx="3"
-              fill="#8d5f39"
-              stroke="#5c3b22"
-              strokeWidth="2"
-            />
-            <path
-              d="M-20 -9h42l10 9-10 9h-42Z"
-              fill="#d9aa72"
-              stroke="#6d4527"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-          </g>
           {weather === 'sun' && (
             <g>
               <polygon points="175,0 290,0 495,425 340,425" fill={`url(#${beamId})`} />
