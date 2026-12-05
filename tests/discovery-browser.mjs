@@ -88,6 +88,8 @@ try {
   ]) {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
+    const clockStart = new Date('2025-01-01T00:00:00Z');
+    await page.clock.install({ time: clockStart });
     const errors = [];
     const motionRequests = [];
     page.on('request', (request) => {
@@ -103,6 +105,8 @@ try {
     );
     await page.getByRole('button', { name: '装入苹果', exact: true }).click();
     await page.getByRole('button', { name: '出发去森林', exact: true }).click();
+    // Keep the component's settle timer paused while sampling CSS animations by hand.
+    await page.clock.pauseAt(new Date(clockStart.getTime() + 60_000));
     for (const [item, label] of [
       ['butterfly', '找找花丛里的朋友'],
       ['frog', '看看池塘里的朋友'],
@@ -201,7 +205,9 @@ try {
         [],
         'Picnic companion styling must preserve every nested sprite placement',
       );
+      await page.clock.fastForward(3000);
     }
+    await page.clock.resume();
     await page.screenshot({ path: join(output, `discover-rest-${viewport.width}.png`) });
     await page.getByRole('button', { name: '去野餐', exact: true }).click();
     for (const [item, label] of [
