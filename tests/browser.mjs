@@ -204,6 +204,28 @@ try {
       /脚底好痒/,
       'Lower region easily triggers feet tickle',
     );
+    await page.mouse.click(
+      rabbitBox.x + rabbitBox.width * 0.5,
+      rabbitBox.y + rabbitBox.height * 0.14,
+    );
+    assert.match(await status.textContent(), /躲猫猫/, 'Rabbit ear tap triggers peekaboo');
+    await page.locator('.reaction-sparkle').waitFor();
+    const bearNoseBox = await page.locator('.animal-bear').boundingBox();
+    await page.mouse.click(
+      bearNoseBox.x + bearNoseBox.width * 0.5,
+      bearNoseBox.y + bearNoseBox.height * 0.405,
+    );
+    assert.match(await status.textContent(), /大鼻子/, 'Bear nose boop triggers special reaction');
+    const squirrelTailBox = await page.locator('.animal-squirrel').boundingBox();
+    await page.mouse.click(
+      squirrelTailBox.x + squirrelTailBox.width * 1.04,
+      squirrelTailBox.y + squirrelTailBox.height * 0.5,
+    );
+    assert.match(
+      await status.textContent(),
+      /大尾巴/,
+      'Squirrel tail overhang tap triggers fluff reaction',
+    );
     assert.equal(
       await page
         .locator('.animal-rabbit .animal-playing')
@@ -247,7 +269,7 @@ try {
       /圆鼓鼓/,
       'Fed bear no longer says hungry on belly tap',
     );
-    await page.mouse.click(bearBox.x + bearBox.width * 0.5, bearBox.y + bearBox.height * 0.45);
+    await page.mouse.click(bearBox.x + bearBox.width * 0.18, bearBox.y + bearBox.height * 0.55);
     assert.match(
       await status.textContent(),
       /野餐篮里还有/,
@@ -271,7 +293,7 @@ try {
     await basketDialog.waitFor();
     assert.match(await status.textContent(), /野餐篮空啦/);
     await page.getByRole('button', { name: '合上篮子' }).click();
-    await page.mouse.click(bearBox.x + bearBox.width * 0.5, bearBox.y + bearBox.height * 0.45);
+    await page.mouse.click(bearBox.x + bearBox.width * 0.18, bearBox.y + bearBox.height * 0.55);
     assert.match(
       await status.textContent(),
       /纪念照/,

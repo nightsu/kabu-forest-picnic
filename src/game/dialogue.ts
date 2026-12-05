@@ -2,13 +2,29 @@ import lines from './voiceLines.json';
 import { animalNames, foodNames } from './content';
 import { favorites, type Animal, type Discovery, type Food, type PicnicState } from './model';
 
-export type TouchZone = 'head' | 'belly' | 'feet' | 'wave';
+export type TouchZone = 'head' | 'belly' | 'feet' | 'wave' | 'special';
 
 export interface VoiceChoice {
   id: string;
   message: string;
   /** Visual cue to pulse in UI alongside this line. */
-  cue?: 'basket' | 'camera' | 'craving' | 'hearts' | 'music';
+  cue?: 'basket' | 'camera' | 'craving' | 'hearts' | 'music' | 'sparkle';
+}
+
+/**
+ * Resolves a click/tap position inside `.animal-${animal}` into a body hot zone,
+ * carving out one signature body-part Easter egg per friend while keeping core zones intuitive.
+ */
+export function resolveTouchZone(animal: Animal, x: number, y: number, detail: number): TouchZone {
+  if (!detail) return 'wave';
+  if (animal === 'rabbit' && y < 0.23) return 'special';
+  if (animal === 'bear' && y >= 0.33 && y <= 0.5 && x >= 0.3 && x <= 0.7) return 'special';
+  if (animal === 'squirrel' && x >= 0.68 && y >= 0.2 && y <= 0.82) return 'special';
+  if (y < 0.38) return 'head';
+  if (y < 0.55) return 'wave';
+  if (y >= 0.74) return 'feet';
+  if (x < 0.22 || x > 0.78) return 'wave';
+  return 'belly';
 }
 
 const byId = new Map(lines.map((line) => [line.id, line]));
@@ -35,6 +51,12 @@ const FEET_POOL: Record<Animal, string[]> = {
   rabbit: ['tickle-rabbit', 'tickle-rabbit-2', 'tickle-rabbit-3'],
   bear: ['tickle-bear', 'tickle-bear-2', 'tickle-bear-3'],
   squirrel: ['tickle-squirrel', 'tickle-squirrel-2', 'tickle-squirrel-3'],
+};
+
+const SPECIAL_POOL: Record<Animal, string[]> = {
+  rabbit: ['special-rabbit', 'special-rabbit-2', 'special-rabbit-3'],
+  bear: ['special-bear', 'special-bear-2', 'special-bear-3'],
+  squirrel: ['special-squirrel', 'special-squirrel-2', 'special-squirrel-3'],
 };
 
 export interface DialogueTracker {
@@ -126,6 +148,10 @@ export function pickAnimalReaction(
     return entry(tracker.pick(`head:${animal}`, HEAD_POOL[animal]), 'hearts');
   }
 
+  if (zone === 'special') {
+    return entry(tracker.pick(`special:${animal}`, SPECIAL_POOL[animal]), 'sparkle');
+  }
+
   if (zone === 'feet') {
     return entry(tracker.pick(`feet:${animal}`, FEET_POOL[animal]), 'music');
   }
@@ -167,7 +193,7 @@ export const PHASE_PRELOAD_IDS: Record<number, string[]> = {
   1: lines.filter((l) => /^(chapter-1|discover-|weather-)/.test(l.id)).map((l) => l.id),
   2: lines
     .filter((l) =>
-      /^(chapter-2|chapter-3|invite-|pat-|belly-|tickle-|favorite-|share-|after-eat-|all-served-|rain-|umbrella-|picnic-|basket-|select-|choose-|weather-)/.test(
+      /^(chapter-2|chapter-3|invite-|pat-|belly-|tickle-|special-|favorite-|share-|after-eat-|all-served-|rain-|umbrella-|picnic-|basket-|select-|choose-|weather-)/.test(
         l.id,
       ),
     )

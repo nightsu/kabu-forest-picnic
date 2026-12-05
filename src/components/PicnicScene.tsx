@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Animal, Blanket, Discovery, Food, PicnicAction, PicnicState } from '../game/model';
 import { ANIMALS, favorites } from '../game/model';
 import { animalNames, blanketNames, discoveryNames, foodNames } from '../game/content';
+import { resolveTouchZone, type TouchZone } from '../game/dialogue';
 import { useAmbientLife } from '../hooks/useAmbientLife';
 import { AnimalArt, BasketArt, BlanketArt, FoodArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
@@ -20,7 +21,7 @@ import { ReactionBubble, type AnimalReaction } from './ReactionBubble';
 import AnimalPuppet, { type Puppets } from './AnimalPuppet';
 import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
-export type TouchZone = 'head' | 'belly' | 'feet' | 'wave';
+export type { TouchZone };
 
 const BLANKETS: readonly Blanket[] = ['peach', 'sage', 'lavender'];
 
@@ -148,11 +149,13 @@ export function PicnicScene({
         : 'onEatNormal'
       : zone === 'head'
         ? 'onPatHead'
-        : zone === 'feet'
-          ? 'onTickleFeet'
-          : zone === 'wave'
-            ? 'onWave'
-            : 'onPokeBelly';
+        : zone === 'special'
+          ? 'onSpecial'
+          : zone === 'feet'
+            ? 'onTickleFeet'
+            : zone === 'wave'
+              ? 'onWave'
+              : 'onPokeBelly';
     puppets[animal]?.play(action);
     setLastAction((previous) => ({
       ...previous,
@@ -348,23 +351,14 @@ export function PicnicScene({
               const rect = event.currentTarget.getBoundingClientRect();
               const y = (event.clientY - rect.top) / rect.height;
               const x = (event.clientX - rect.left) / rect.width;
-              const zone: TouchZone = !event.detail
-                ? 'wave'
-                : y < 0.38
-                  ? 'head'
-                  : y < 0.53
-                    ? 'wave'
-                    : y >= 0.74
-                      ? 'feet'
-                      : x < 0.22 || x > 0.78
-                        ? 'wave'
-                        : 'belly';
+              const zone = resolveTouchZone(animal, x, y, event.detail);
               triggerAnimalVisuals(animal, zone, state.selected);
               onAnimal(animal, zone);
             }}
             whileHover={{ y: -5 }}
             whileTap={reduced ? { scale: 0.92 } : undefined}
           >
+            {animal === 'squirrel' && <span className="squirrel-tail-hit" aria-hidden="true" />}
             <div className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}>
               <AnimalArt
                 key={plays[animal] ?? 0}

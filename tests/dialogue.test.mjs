@@ -5,6 +5,7 @@ import {
   pickAnimalReaction,
   pickDiscoveryReaction,
   pickFeedVoice,
+  resolveTouchZone,
 } from '../src/game/dialogue';
 import { VoicePlayer } from '../src/lib/VoicePlayer';
 import lines from '../src/game/voiceLines.json';
@@ -92,6 +93,32 @@ describe('dialogue state linkage and variety', () => {
     expect(pickFeedVoice('rabbit', 'carrot').id).toBe('favorite-rabbit');
     expect(pickFeedVoice('bear', 'water').id).toBe('share-bear-water');
     expect(pickFeedVoice('squirrel', 'bread').id).toBe('share-squirrel-bread');
+  });
+
+  it('resolves character-specific Easter egg hot zones and rotates special dialogue', () => {
+    expect(resolveTouchZone('rabbit', 0.5, 0.14, 1)).toBe('special');
+    expect(resolveTouchZone('rabbit', 0.5, 0.25, 1)).toBe('head');
+    expect(resolveTouchZone('bear', 0.5, 0.405, 1)).toBe('special');
+    expect(resolveTouchZone('bear', 0.35, 0.48, 1)).toBe('special');
+    expect(resolveTouchZone('bear', 0.5, 0.25, 1)).toBe('head');
+    expect(resolveTouchZone('bear', 0.5, 0.52, 1)).toBe('wave');
+    expect(resolveTouchZone('bear', 0.18, 0.55, 1)).toBe('wave');
+    expect(resolveTouchZone('bear', 0.5, 0.63, 1)).toBe('belly');
+    expect(resolveTouchZone('squirrel', 1.04, 0.5, 1)).toBe('special');
+    expect(resolveTouchZone('squirrel', 0.5, 0.3, 1)).toBe('head');
+    expect(resolveTouchZone('rabbit', 0.5, 0.14, 0)).toBe('wave');
+
+    const tracker = createDialogueTracker();
+    const state = picnicState();
+    for (const animal of ['rabbit', 'bear', 'squirrel']) {
+      const first = pickAnimalReaction(animal, 'special', state, tracker);
+      const second = pickAnimalReaction(animal, 'special', state, tracker);
+      const third = pickAnimalReaction(animal, 'special', state, tracker);
+      expect(first.id).toBe(`special-${animal}`);
+      expect(first.cue).toBe('sparkle');
+      expect(second.id).not.toBe(first.id);
+      expect(third.id).not.toBe(second.id);
+    }
   });
 });
 

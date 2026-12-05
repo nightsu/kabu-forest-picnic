@@ -658,5 +658,59 @@
     "role": "owl",
     "message": "小猫头鹰眨眨大眼睛：咕咕！看着大家开心野餐，好幸福呀！",
     "text": "咕咕！我在木桩上看着大家开心野餐，觉得好幸福呀！"
+  },
+  {
+    "id": "special-rabbit",
+    "role": "rabbit",
+    "message": "小兔害羞地耷拉下长耳朵，又弹回来啦：躲猫猫！",
+    "text": "哇呀！摸长耳朵会害羞的，躲猫猫！"
+  },
+  {
+    "id": "special-rabbit-2",
+    "role": "rabbit",
+    "message": "小兔晃晃长耳朵：长耳朵盖住眼睛，猜猜我在哪呀？",
+    "text": "呼咻！长耳朵盖住眼睛啦，猜猜我在哪呀？"
+  },
+  {
+    "id": "special-rabbit-3",
+    "role": "rabbit",
+    "message": "小兔噗嗤一笑：卡布，我的长耳朵是不是又长又软呀？",
+    "text": "嘻嘻，卡布，我的长耳朵是不是又长又软呀？"
+  },
+  {
+    "id": "special-bear",
+    "role": "bear",
+    "message": "噗！小熊的大鼻子被点了一下，害羞地捂住脸笑啦！",
+    "text": "阿嚏！噗呼，点我的大鼻子好痒呀！"
+  },
+  {
+    "id": "special-bear-2",
+    "role": "bear",
+    "message": "小熊扭扭鼻子：啵！大鼻子被卡布按下开关啦！",
+    "text": "啵！大鼻子被卡布按下开关啦，哈哈哈！"
+  },
+  {
+    "id": "special-bear-3",
+    "role": "bear",
+    "message": "小熊揉揉鼻头笑弯眼：大鼻子暖暖的，再来一次嘛！",
+    "text": "嘻嘻，大鼻子暖暖的，卡布再来点一次嘛！"
+  },
+  {
+    "id": "special-squirrel",
+    "role": "squirrel",
+    "message": "小松鼠呼啦甩开毛茸茸的大尾巴：看，超蓬松吧！",
+    "text": "哇啊！呼啦甩开大尾巴，是不是超级蓬松呀！"
+  },
+  {
+    "id": "special-squirrel-2",
+    "role": "squirrel",
+    "message": "小松鼠大尾巴晃来晃去：里面还藏着森林的落叶和小秘密呢！",
+    "text": "大尾巴暖呼呼的，里面还藏着森林小秘密呢！"
+  },
+  {
+    "id": "special-squirrel-3",
+    "role": "squirrel",
+    "message": "小松鼠转着大尾巴嘻嘻笑：挠挠大尾巴，好像小棉花糖一样软！",
+    "text": "嘻嘻！挠挠大尾巴，是不是像棉花糖一样软！"
   }
 ]

@@ -248,21 +248,88 @@ export function AnimalArt({
         )}
         <ellipse cx="80" cy="150" rx="34" ry="38" fill={palette.body} />
         <ellipse cx="80" cy="156" rx="20" ry="24" fill={palette.inner} stroke="none" opacity=".8" />
-        <ellipse cx="80" cy="96" rx="39" ry="34" fill={palette.body} />
-        <ellipse cx="80" cy="107" rx="16" ry="11" fill={palette.inner} stroke="none" />
+        <ellipse
+          cx="80"
+          cy="96"
+          rx={animal === 'rabbit' ? 37 : animal === 'bear' ? 43 : 42}
+          ry={animal === 'rabbit' ? 36 : animal === 'bear' ? 33 : 31}
+          fill={palette.body}
+        />
+        {animal === 'squirrel' && (
+          <>
+            <ellipse cx="80" cy="83" rx="32" ry="22" fill={palette.body} stroke="none" />
+            <path d="M74 63l5-10 4 6 6-7 3 11z" fill={palette.body} strokeWidth="2.4" />
+          </>
+        )}
+        <ellipse
+          cx="80"
+          cy={animal === 'rabbit' ? 108 : 107}
+          rx={animal === 'bear' ? 18 : 15}
+          ry={animal === 'bear' ? 12 : 10.5}
+          fill={palette.inner}
+          stroke="none"
+        />
+        {animal === 'bear' && (
+          <>
+            <ellipse cx="62" cy="81" rx="4.5" ry="2.2" fill="#fce8cd" stroke="none" opacity=".9" />
+            <ellipse cx="98" cy="81" rx="4.5" ry="2.2" fill="#fce8cd" stroke="none" opacity=".9" />
+          </>
+        )}
         {smiling ? (
           <>
             <path d="M62 93q5-6 10 0M88 93q5-6 10 0" fill="none" strokeWidth="3.2" />
           </>
         ) : (
           <>
-            <circle cx="67" cy="93" r="4" fill="#3a332d" stroke="none" />
-            <circle cx="93" cy="93" r="4" fill="#3a332d" stroke="none" />
+            <circle
+              cx={animal === 'bear' ? 63 : 67}
+              cy="93"
+              r={animal === 'bear' ? 3.5 : 4.2}
+              fill="#3a332d"
+              stroke="none"
+            />
+            <circle
+              cx={animal === 'bear' ? 97 : 93}
+              cy="93"
+              r={animal === 'bear' ? 3.5 : 4.2}
+              fill="#3a332d"
+              stroke="none"
+            />
           </>
         )}
-        <circle cx="58" cy="104" r="6" fill="#f5a7a7" stroke="none" opacity=".55" />
-        <circle cx="102" cy="104" r="6" fill="#f5a7a7" stroke="none" opacity=".55" />
-        <ellipse cx="80" cy="102" rx="5" ry="3.5" fill={palette.nose} stroke="none" />
+        <circle
+          cx={animal === 'rabbit' ? 58 : 54}
+          cy="104"
+          r="6"
+          fill="#f5a7a7"
+          stroke="none"
+          opacity=".55"
+        />
+        <circle
+          cx={animal === 'rabbit' ? 102 : 106}
+          cy="104"
+          r="6"
+          fill="#f5a7a7"
+          stroke="none"
+          opacity=".55"
+        />
+        {animal === 'squirrel' && (
+          <>
+            <path
+              d="M47 101l-7-2M46 105l-8 1M113 101l7-2M114 105l8 1"
+              strokeWidth="1.8"
+              opacity=".55"
+            />
+          </>
+        )}
+        <ellipse
+          cx="80"
+          cy="102"
+          rx={animal === 'bear' ? 6 : animal === 'rabbit' ? 5 : 4.2}
+          ry={animal === 'bear' ? 4 : animal === 'rabbit' ? 3.5 : 3}
+          fill={palette.nose}
+          stroke="none"
+        />
         <path d={smiling ? 'M73 108q7 7 14 0' : 'M75 109q5 4 10 0'} fill="none" strokeWidth="2.8" />
         <ellipse cx="56" cy="184" rx="13" ry="8" fill={palette.body} />
         <ellipse cx="104" cy="184" rx="13" ry="8" fill={palette.body} />

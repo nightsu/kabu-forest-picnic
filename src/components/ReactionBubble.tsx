@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { favorites, type Animal } from '../game/model';
 import { FoodArt } from './Illustrations';
 
-export type ReactionKind = 'craving' | 'hearts' | 'music';
+export type ReactionKind = 'craving' | 'hearts' | 'music' | 'sparkle';
 
 export interface AnimalReaction {
   id: number;
@@ -59,6 +59,18 @@ export function ReactionBubble({
                 />
                 <circle cx="11" cy="21" r="3.8" fill="#e98c72" />
                 <circle cx="23" cy="18" r="3.8" fill="#e98c72" />
+              </svg>
+            )}
+            {reaction.kind === 'sparkle' && (
+              <svg className="reaction-svg" viewBox="0 0 36 30" aria-hidden="true">
+                <path
+                  d="M15 4L17.4 11.4L24.8 13.8L17.4 16.2L15 23.6L12.6 16.2L5.2 13.8L12.6 11.4Z"
+                  fill="#f7c852"
+                />
+                <path
+                  d="M27.5 14L28.8 17.8L32.6 19.1L28.8 20.4L27.5 24.2L26.2 20.4L22.4 19.1L26.2 17.8Z"
+                  fill="#ef918f"
+                />
               </svg>
             )}
           </motion.span>

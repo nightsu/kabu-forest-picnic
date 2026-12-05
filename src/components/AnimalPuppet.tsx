@@ -12,6 +12,7 @@ export type PuppetAction =
   | 'onPokeBelly'
   | 'onTickleFeet'
   | 'onWave'
+  | 'onSpecial'
   | 'onEatNormal'
   | 'onEatFavorite'
   | 'onFidget';

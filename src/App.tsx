@@ -147,7 +147,13 @@ export default function App() {
     audio.setAmbient(state.phase === 1 || state.phase === 2 ? state.weather : 'none');
     if (choice.cue === 'basket') setBasketPulseNonce((n) => n + 1);
     if (choice.cue === 'camera') setCameraPulseNonce((n) => n + 1);
-    if (animal && (choice.cue === 'craving' || choice.cue === 'hearts' || choice.cue === 'music')) {
+    if (
+      animal &&
+      (choice.cue === 'craving' ||
+        choice.cue === 'hearts' ||
+        choice.cue === 'music' ||
+        choice.cue === 'sparkle')
+    ) {
       showReaction(animal, choice.cue);
     }
   }
@@ -232,6 +238,8 @@ export default function App() {
     }
     if (state.phase === 2 && zone === 'feet') {
       audio.playSfx('giggle');
+    } else if (state.phase === 2 && zone === 'special') {
+      audio.playSfx(animal === 'bear' ? 'boop' : animal === 'rabbit' ? 'earFlop' : 'tailWhoosh');
     }
     const choice = pickAnimalReaction(animal, zone, state, trackerRef.current);
     sayChoice(choice, state.phase === 2 ? animal : undefined);

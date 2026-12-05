@@ -1,4 +1,13 @@
-export type SfxKind = 'eat' | 'drink' | 'basket' | 'umbrella' | 'giggle' | 'shutter';
+export type SfxKind =
+  | 'eat'
+  | 'drink'
+  | 'basket'
+  | 'umbrella'
+  | 'giggle'
+  | 'shutter'
+  | 'boop'
+  | 'earFlop'
+  | 'tailWhoosh';
 export type AmbientMode = 'none' | 'sun' | 'rain';
 
 /**
@@ -77,6 +86,18 @@ export class SoundEffects {
           case 'shutter':
             this.playShutterClick(audio, now);
             this.playShutterClick(audio, now + 0.055);
+            break;
+          case 'boop':
+            this.playBubble(audio, now, 420, 790, 0.036);
+            this.playBubble(audio, now + 0.09, 680, 940, 0.024);
+            break;
+          case 'earFlop':
+            this.playWoodTap(audio, now, 340, 0.032);
+            this.playBubble(audio, now + 0.07, 520, 740, 0.022);
+            break;
+          case 'tailWhoosh':
+            this.playCrunch(audio, now, 0.65);
+            this.playBubble(audio, now + 0.08, 460, 700, 0.022);
             break;
         }
       })
