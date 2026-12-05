@@ -1813,6 +1813,102 @@ body {
   }
 }
 
+/* Tablet Portrait (iPad mini / Air / Pro): compact top chrome and uncropped Rive meadow stage */
+@media (min-width: 761px) and (max-width: 1050px) and (orientation: portrait) {
+  .site-header {
+    height: 62px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 38px;
+  }
+  .brand-mark svg {
+    width: 23px;
+  }
+  main {
+    padding-top: 4px;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .journey-actions {
+    height: calc(104px + env(safe-area-inset-bottom));
+    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+  }
+  .play-stage .picnic-scene.phase-2 {
+    --stage-lift: clamp(24px, 5cqh, 48px);
+  }
+  .play-stage .picnic-scene.phase-2 .stage-canvas,
+  .play-stage .picnic-scene.phase-2 .stage-canopy {
+    top: auto;
+    bottom: var(--stage-lift);
+    height: 58cqw;
+  }
+  .play-stage .picnic-scene.phase-2 .stage-canvas {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 16%,
+      #000 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 94%, transparent 100%);
+  }
+  .play-stage .picnic-scene.phase-2:has(.stage-canvas[data-ready='true']) > .rain-overlay {
+    opacity: 0.45;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 62%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 62%);
+  }
+  .picnic-scene.phase-2 .scene-blanket {
+    width: 74%;
+    height: 28cqw;
+    bottom: calc(var(--stage-lift) + 3.5cqw);
+  }
+  .picnic-scene.phase-2 .weather-button {
+    top: clamp(14px, 4cqh, 30px);
+    left: 72%;
+    width: 108px;
+    height: 108px;
+  }
+  .picnic-scene.phase-2 .animal {
+    bottom: calc(var(--stage-lift) + 8.7cqw);
+    width: 20cqw;
+  }
+  .picnic-scene.phase-2 .animal-rabbit {
+    left: 32.5%;
+    width: 20cqw;
+  }
+  .picnic-scene.phase-2 .animal-bear {
+    left: 50%;
+    width: 21.5cqw;
+  }
+  .picnic-scene.phase-2 .animal-squirrel {
+    left: 67.5%;
+    width: 18.8cqw;
+  }
+  .picnic-scene.phase-2 .serving-plate {
+    bottom: -22%;
+    width: 96%;
+    max-width: none;
+  }
+  .picnic-scene.phase-2 .scene-basket-anchor {
+    left: 10.5%;
+    bottom: calc(var(--stage-lift) + 5.8cqw);
+    width: 17.5cqw;
+  }
+  .picnic-scene.phase-2 .companion-owl {
+    left: 18%;
+    bottom: calc(var(--stage-lift) + 4.2cqw);
+  }
+  .picnic-scene.phase-2 .companion-frog {
+    right: 5.5%;
+    bottom: calc(var(--stage-lift) + 4.2cqw);
+  }
+  .picnic-scene.phase-2 .companion-butterfly {
+    left: 14.5%;
+    top: auto;
+    bottom: calc(var(--stage-lift) + 35cqw);
+  }
+}
+
 /* Plan B: Mobile Landscape — immersive full-screen storybook mode with floating controls */
 @media (orientation: landscape) and (max-height: 520px) {
   .app-shell {
