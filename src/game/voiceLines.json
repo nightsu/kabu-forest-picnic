@@ -454,5 +454,209 @@
     "role": "narrator",
     "message": "野餐篮装得满满的，可以出发去森林啦！",
     "text": "野餐篮装得满满的，可以出发去森林啦！"
+  },
+  {
+    "id": "pat-rabbit-2",
+    "role": "rabbit",
+    "message": "小兔晃晃长耳朵：再轻轻摸摸我的小脑袋呀！",
+    "text": "再轻轻摸摸我的小脑袋呀，好软好舒服！"
+  },
+  {
+    "id": "pat-rabbit-3",
+    "role": "rabbit",
+    "message": "小兔开心眯眼：卡布的手暖呼呼的，最喜欢摸头啦！",
+    "text": "卡布的手暖呼呼的，最喜欢摸头啦！"
+  },
+  {
+    "id": "pat-bear-2",
+    "role": "bear",
+    "message": "小熊蹭蹭手心：摸摸圆耳朵，今天心情超好！",
+    "text": "摸摸圆耳朵，今天心情超好！"
+  },
+  {
+    "id": "pat-bear-3",
+    "role": "bear",
+    "message": "小熊笑眯眯：哼哼，好像在晒暖暖的太阳呀！",
+    "text": "哼哼，好像在晒暖暖的太阳呀！"
+  },
+  {
+    "id": "pat-squirrel-2",
+    "role": "squirrel",
+    "message": "小松鼠竖起耳朵：嘿嘿，被卡布夸乖的时候最开心啦！",
+    "text": "嘿嘿，被卡布夸乖的时候最开心啦！"
+  },
+  {
+    "id": "pat-squirrel-3",
+    "role": "squirrel",
+    "message": "小松鼠摇摇尾巴：轻轻顺顺毛，尾巴也会跟着晃哦！",
+    "text": "轻轻顺顺毛，尾巴也会跟着晃哦！"
+  },
+  {
+    "id": "belly-rabbit-2",
+    "role": "rabbit",
+    "message": "小兔缩缩肚子：哎呀，戳我的小肚皮，像棉花糖一样吧！",
+    "text": "哎呀，戳我的小肚皮，是不是像棉花糖一样软软的！"
+  },
+  {
+    "id": "belly-rabbit-3",
+    "role": "rabbit",
+    "message": "小兔咯咯笑：好痒呀，小肚皮在跳舞啦！",
+    "text": "好痒呀，我的小肚皮在跳舞啦！"
+  },
+  {
+    "id": "belly-bear-2",
+    "role": "bear",
+    "message": "小熊拍拍肚子：咕噜噜，好想吃甜甜的草莓呀！",
+    "text": "咕噜噜，小肚子在敲小鼓，好想吃甜甜的草莓呀！"
+  },
+  {
+    "id": "belly-bear-3",
+    "role": "bear",
+    "message": "小熊晃晃身子：嘿嘿，圆圆的肚子最怕挠痒痒啦！",
+    "text": "嘿嘿，圆圆的小肚子最怕挠痒痒啦！"
+  },
+  {
+    "id": "belly-squirrel-2",
+    "role": "squirrel",
+    "message": "小松鼠偷笑：小肚子咕噜咕噜，好像听见香蕉的香味啦！",
+    "text": "小肚子咕噜咕噜，好像闻到香香的香蕉味啦！"
+  },
+  {
+    "id": "belly-squirrel-3",
+    "role": "squirrel",
+    "message": "小松鼠抱住肚子：嘻嘻，戳一下就弹起来啦！",
+    "text": "嘻嘻，戳一下就会像小皮球一样弹起来哦！"
+  },
+  {
+    "id": "tickle-rabbit-2",
+    "role": "rabbit",
+    "message": "小兔笑得直踢腿：哈哈哈哈，脚丫子最怕痒啦，别挠别挠！",
+    "text": "哈哈哈哈，小脚丫最怕痒啦，别挠别挠！"
+  },
+  {
+    "id": "tickle-rabbit-3",
+    "role": "rabbit",
+    "message": "小兔脚丫乱晃：咯咯咯，像有小蝴蝶在搔痒呀！",
+    "text": "咯咯咯，好像有小蝴蝶在脚底搔痒呀！"
+  },
+  {
+    "id": "tickle-bear-2",
+    "role": "bear",
+    "message": "小熊笑弯了腰：哈哈哈，熊掌小脚丫都要笑出声啦！",
+    "text": "哈哈哈，我的大脚丫都要笑出声啦！"
+  },
+  {
+    "id": "tickle-bear-3",
+    "role": "bear",
+    "message": "小熊缩起小脚：哎呀好痒，卡布快帮我抓抓小脚心！",
+    "text": "哎呀好痒呀，哈哈哈，快停下！小脚丫缩起来啦！"
+  },
+  {
+    "id": "tickle-squirrel-2",
+    "role": "squirrel",
+    "message": "小松鼠哈哈大笑：哇呀呀，脚底痒得尾巴都要转圈啦！",
+    "text": "哇呀呀，脚底痒得大尾巴都要转圈圈啦！"
+  },
+  {
+    "id": "tickle-squirrel-3",
+    "role": "squirrel",
+    "message": "小松鼠缩缩脚丫：嘻嘻哈哈，卡布最爱挠我脚心啦！",
+    "text": "嘻嘻哈哈，卡布最爱挠我的小脚心啦！"
+  },
+  {
+    "id": "belly-full-rabbit",
+    "role": "rabbit",
+    "message": "小兔摸摸圆圆的小肚子：刚刚吃得好香好满足呀！",
+    "text": "摸摸圆圆的小肚子，刚刚吃得好香好满足呀！"
+  },
+  {
+    "id": "belly-full-bear",
+    "role": "bear",
+    "message": "小熊满足地笑眯眯：小肚子圆鼓鼓的，一点也不饿啦！",
+    "text": "小肚子圆鼓鼓的，一点也不饿啦，好幸福！"
+  },
+  {
+    "id": "belly-full-squirrel",
+    "role": "squirrel",
+    "message": "小松鼠开心地拍拍肚子：吃饱喝足，力气满满啦！",
+    "text": "吃饱喝足啦，感觉浑身力气满满的！"
+  },
+  {
+    "id": "after-eat-rabbit",
+    "role": "rabbit",
+    "message": "小兔开心极了：野餐篮里还有好吃的，也分给其他小伙伴吧！",
+    "text": "刚刚真好吃！野餐篮里还有好吃的，快分给其他小伙伴吧！"
+  },
+  {
+    "id": "after-eat-bear",
+    "role": "bear",
+    "message": "小熊点点头：谢谢卡布请我吃东西！看看野餐篮里还有什么吧！",
+    "text": "谢谢卡布请我吃东西！看看野餐篮里还有什么好吃的吧！"
+  },
+  {
+    "id": "after-eat-squirrel",
+    "role": "squirrel",
+    "message": "小松鼠摇摇大尾巴：好香呀！篮子里还有美味等着其他朋友呢！",
+    "text": "好香呀！野餐篮里还有美味在等着其他朋友呢！"
+  },
+  {
+    "id": "all-served-rabbit",
+    "role": "rabbit",
+    "message": "小兔拍拍手：野餐篮都空啦，大家都吃得好开心，拍张纪念照吧！",
+    "text": "野餐篮都空啦，大家都吃得好开心，我们一起拍张纪念照吧！"
+  },
+  {
+    "id": "all-served-bear",
+    "role": "bear",
+    "message": "小熊笑哈哈：大家都吃得饱饱的啦，一起拍张纪念照吧！",
+    "text": "大家都吃得饱饱的啦，点点相机，一起拍张纪念照吧！"
+  },
+  {
+    "id": "all-served-squirrel",
+    "role": "squirrel",
+    "message": "小松鼠转了个圈：今天真是超级棒的野餐！一起来拍张纪念照吧！",
+    "text": "今天真是超级棒的野餐！一起来拍张纪念照留念吧！"
+  },
+  {
+    "id": "rain-rabbit",
+    "role": "rabbit",
+    "message": "小兔听着雨声：滴答滴答，躲在大伞下和卡布一起野餐，好暖和呀！",
+    "text": "滴答滴答，躲在大伞下和卡布一起野餐，好暖和呀！"
+  },
+  {
+    "id": "rain-bear",
+    "role": "bear",
+    "message": "小熊抬头看看大伞：下雨天撑起大伞，也能开开心心分享美食！",
+    "text": "下雨天撑起大伞，也能和朋友开开心心分享美食！"
+  },
+  {
+    "id": "rain-squirrel",
+    "role": "squirrel",
+    "message": "小松鼠抖抖小耳朵：听，雨点在伞顶上跳舞呢！淋不到我们！",
+    "text": "听，雨点在伞顶上跳舞呢，大伞保护着我们，淋不到！"
+  },
+  {
+    "id": "umbrella-tap",
+    "role": "narrator",
+    "message": "雨点落在大伞上，发出叮咚叮咚的好听声音！",
+    "text": "雨点落在大伞上，发出叮咚叮咚的好听声音！"
+  },
+  {
+    "id": "picnic-butterfly",
+    "role": "butterfly",
+    "message": "小蝴蝶在野餐毯上飞来飞去：今天的野餐真香呀，大家都在开心吃东西呢！",
+    "text": "今天的野餐真香呀！我闻着水果和面包的香味飞过来陪你们啦！"
+  },
+  {
+    "id": "picnic-frog",
+    "role": "frog",
+    "message": "小青蛙鼓鼓腮帮子：呱呱！和好朋友一起野餐，比池塘还要热闹！",
+    "text": "呱呱！和这么多好朋友一起野餐，比池塘还要热闹呢！"
+  },
+  {
+    "id": "picnic-owl",
+    "role": "owl",
+    "message": "小猫头鹰眨眨大眼睛：咕咕！看着大家开心野餐，好幸福呀！",
+    "text": "咕咕！我在木桩上看着大家开心野餐，觉得好幸福呀！"
   }
 ]

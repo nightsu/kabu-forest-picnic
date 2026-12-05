@@ -116,7 +116,56 @@ const only = parseCsvArg('--only=');
 const roles = parseCsvArg('--roles=');
 const fromId = process.argv.find((arg) => arg.startsWith('--from='))?.slice(7) || null;
 const force = process.argv.includes('--force');
+const trimExisting = process.argv.includes('--trim-existing');
 const delayMs = Number(process.env.MINIMAX_DELAY_MS ?? 3500);
+
+const AUDIO_FILTER =
+  'silenceremove=start_periods=1:start_silence=0.02:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,loudnorm=I=-19:TP=-2:LRA=7';
+
+if (trimExisting) {
+  const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
+  if (spawnSync(ffmpeg, ['-version'], { stdio: 'ignore' }).status !== 0) {
+    throw new Error('未检测到 ffmpeg，无法裁剪现有音频静音。');
+  }
+  const temporary = await mkdtemp(join(tmpdir(), 'kabu-trim-'));
+  let trimmed = 0;
+  try {
+    for (const line of lines) {
+      const target = join(root, `src/assets/audio/${line.id}.mp3`);
+      if (!existsSync(target)) continue;
+      const outTmp = join(temporary, `${line.id}.mp3`);
+      const res = spawnSync(
+        ffmpeg,
+        [
+          '-y',
+          '-v',
+          'error',
+          '-i',
+          target,
+          '-af',
+          AUDIO_FILTER,
+          '-ar',
+          '44100',
+          '-ac',
+          '1',
+          '-c:a',
+          'libmp3lame',
+          '-b:a',
+          '128k',
+          outTmp,
+        ],
+        { encoding: 'utf8' },
+      );
+      if (res.status !== 0) throw new Error(`ffmpeg 裁剪失败: ${line.id} ${res.stderr || ''}`);
+      await writeFile(target, await readFile(outTmp));
+      trimmed += 1;
+    }
+    console.log(`已裁剪并标准化 ${trimmed} 个现有 MP3 文件的头尾静音。`);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+  process.exit(0);
+}
 
 if (only?.some((id) => !lines.some((line) => line.id === id))) throw new Error('Unknown voice id');
 if (roles?.some((role) => !ROLE_PROFILES[role])) throw new Error('Unknown role');
@@ -275,7 +324,7 @@ try {
           '-i',
           srcMp3,
           '-af',
-          'loudnorm=I=-19:TP=-2:LRA=7',
+          AUDIO_FILTER,
           '-ar',
           '44100',
           '-ac',

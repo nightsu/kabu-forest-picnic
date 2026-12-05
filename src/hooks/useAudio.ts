@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { VoicePlayer } from '../lib/VoicePlayer';
+import { VoicePlayer, type SpeakingState } from '../lib/VoicePlayer';
+import { SoundEffects, type AmbientMode, type SfxKind } from '../lib/SoundEffects';
 import { recordingUrls } from '../assets/recordings';
 
 export function useAudio() {
@@ -10,20 +11,76 @@ export function useAudio() {
       return true;
     }
   });
+  const [speaking, setSpeaking] = useState<SpeakingState | null>(null);
   const context = useRef<AudioContext | null>(null);
   const player = useRef<VoicePlayer | null>(null);
+  const sfxEngine = useRef<SoundEffects | null>(null);
   const chimeVersion = useRef(0);
   const notes = useRef(new Set<OscillatorNode>());
+  const hasInteracted = useRef(false);
+
+  const getPlayer = useCallback(() => {
+    player.current ??= new VoicePlayer(
+      (id) => recordingUrls[id]!,
+      (url) => new Audio(url),
+      (next) => setSpeaking(next),
+    );
+    return player.current;
+  }, []);
+
+  const getSfx = useCallback(() => {
+    sfxEngine.current ??= new SoundEffects();
+    return sfxEngine.current;
+  }, []);
+
+  const preload = useCallback(
+    (ids: readonly string[]) => {
+      if (!enabled) return;
+      getPlayer().preload(ids);
+    },
+    [enabled, getPlayer],
+  );
+
   const speak = useCallback(
     (text: string) => {
+      hasInteracted.current = true;
       if (!enabled) return;
-      player.current ??= new VoicePlayer((id) => recordingUrls[id]!);
-      player.current.speak(text);
+      getPlayer().speak(text);
     },
-    [enabled],
+    [enabled, getPlayer],
+  );
+
+  const speakById = useCallback(
+    (id: string, options?: { restart?: boolean }) => {
+      hasInteracted.current = true;
+      if (!enabled) return;
+      getPlayer().speakById(id, options);
+    },
+    [enabled, getPlayer],
+  );
+
+  const playSfx = useCallback(
+    (kind: SfxKind) => {
+      hasInteracted.current = true;
+      if (!enabled) return;
+      getSfx().play(kind);
+    },
+    [enabled, getSfx],
+  );
+
+  const setAmbient = useCallback(
+    (mode: AmbientMode) => {
+      if (!enabled || !hasInteracted.current) {
+        sfxEngine.current?.setAmbient('none');
+        return;
+      }
+      getSfx().setAmbient(mode);
+    },
+    [enabled, getSfx],
   );
 
   const chime = useCallback(() => {
+    hasInteracted.current = true;
     if (!enabled) return;
     chimeVersion.current += 1;
     for (const note of notes.current) note.stop();
@@ -62,13 +119,16 @@ export function useAudio() {
   useEffect(
     () => () => {
       player.current?.stop();
+      sfxEngine.current?.dispose();
       if (context.current) void context.current.close().catch(() => {});
     },
     [],
   );
 
   function toggle() {
+    hasInteracted.current = true;
     player.current?.stop();
+    sfxEngine.current?.setAmbient('none');
     chimeVersion.current += 1;
     for (const note of notes.current) note.stop();
     notes.current.clear();
@@ -79,5 +139,15 @@ export function useAudio() {
       /* optional */
     }
   }
-  return { enabled, toggle, speak, chime };
+  return {
+    enabled,
+    speaking,
+    toggle,
+    preload,
+    speak,
+    speakById,
+    playSfx,
+    setAmbient,
+    chime,
+  };
 }

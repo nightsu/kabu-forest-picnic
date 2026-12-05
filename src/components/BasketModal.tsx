@@ -8,6 +8,7 @@ interface BasketModalProps {
   open: boolean;
   state: PicnicState;
   onSelect: (food: Food) => void;
+  onDragStartFood?: (food: Food, clientX: number, clientY: number) => void;
   onClose: () => void;
 }
 
@@ -43,8 +44,9 @@ function isOutsideDialog(event: PointerEvent, dialog: HTMLDialogElement): boolea
   );
 }
 
-export function BasketModal({ open, state, onSelect, onClose }: BasketModalProps) {
+export function BasketModal({ open, state, onSelect, onDragStartFood, onClose }: BasketModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const suppressClickRef = useRef(false);
   const reduced = Boolean(useReducedMotion());
   const foods = state.packed;
   const remainingCount = foods.filter(
@@ -174,7 +176,33 @@ export function BasketModal({ open, state, onSelect, onClose }: BasketModalProps
                   aria-label={label}
                   aria-pressed={!served ? selected : undefined}
                   disabled={served}
-                  onClick={() => onSelect(food)}
+                  onPointerDown={(event) => {
+                    if (served || !onDragStartFood || event.button > 0) return;
+                    const startX = event.clientX;
+                    const startY = event.clientY;
+                    const handleMove = (moveEvent: PointerEvent) => {
+                      if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 14) {
+                        cleanup();
+                        suppressClickRef.current = true;
+                        window.setTimeout(() => {
+                          suppressClickRef.current = false;
+                        }, 150);
+                        onDragStartFood(food, moveEvent.clientX, moveEvent.clientY);
+                      }
+                    };
+                    const cleanup = () => {
+                      window.removeEventListener('pointermove', handleMove);
+                      window.removeEventListener('pointerup', cleanup);
+                      window.removeEventListener('pointercancel', cleanup);
+                    };
+                    window.addEventListener('pointermove', handleMove, { passive: true });
+                    window.addEventListener('pointerup', cleanup);
+                    window.addEventListener('pointercancel', cleanup);
+                  }}
+                  onClick={() => {
+                    if (suppressClickRef.current) return;
+                    onSelect(food);
+                  }}
                   whileHover={!served && !reduced ? { y: -4, scale: 1.04 } : undefined}
                   whileTap={!served && !reduced ? { scale: 0.92 } : undefined}
                 >

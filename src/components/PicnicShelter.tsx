@@ -8,7 +8,13 @@ const headProfiles = {
   squirrel: { top: 0.19, eyes: 0.45 },
 };
 
-export function PicnicShelter() {
+export function PicnicShelter({
+  splashNonce = 0,
+  onTap,
+}: {
+  splashNonce?: number;
+  onTap?: () => void;
+}) {
   const anchor = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const host = anchor.current;
@@ -63,10 +69,21 @@ export function PicnicShelter() {
     return () => observer.disconnect();
   }, []);
   return (
-    <span ref={anchor} className="shelter-anchor" aria-hidden="true">
+    <span ref={anchor} className="shelter-anchor" aria-hidden={!onTap}>
       <UmbrellaArt layer="pole" className="umbrella umbrella-pole" />
       <UmbrellaArt layer="canopy-back" className="umbrella umbrella-canopy-back" />
       <UmbrellaArt layer="canopy" className="umbrella umbrella-canopy" />
+      {onTap && (
+        <button type="button" className="umbrella-tap-target" aria-label="点点雨伞" onClick={onTap}>
+          {splashNonce > 0 && (
+            <span key={splashNonce} className="umbrella-drops" aria-hidden="true">
+              <i className="umbrella-drop umbrella-drop-1" />
+              <i className="umbrella-drop umbrella-drop-2" />
+              <i className="umbrella-drop umbrella-drop-3" />
+            </span>
+          )}
+        </button>
+      )}
     </span>
   );
 }

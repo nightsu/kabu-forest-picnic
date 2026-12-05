@@ -13,7 +13,8 @@ export type PuppetAction =
   | 'onTickleFeet'
   | 'onWave'
   | 'onEatNormal'
-  | 'onEatFavorite';
+  | 'onEatFavorite'
+  | 'onFidget';
 export interface Puppet {
   play: (action: PuppetAction) => void;
   look: (x: number | null, y: number | null, options?: { touch?: boolean }) => void;
@@ -29,6 +30,7 @@ function AnimalPuppetCanvas({
   selected,
   rain,
   daisy,
+  speaking,
   paused,
   puppets,
 }: {
@@ -37,6 +39,7 @@ function AnimalPuppetCanvas({
   selected: Food | null;
   rain: boolean;
   daisy: boolean;
+  speaking: boolean;
   paused: boolean;
   puppets: Puppets;
 }) {
@@ -228,11 +231,12 @@ function AnimalPuppetCanvas({
       isFavoriteFood: selected === favorites[animal],
       isRaining: rain,
       showDaisy: daisy,
+      isSpeaking: speaking,
     })) {
       const property = vm.boolean(name);
       if (property) property.value = value;
     }
-  }, [vm, animal, selected, rain, daisy]);
+  }, [vm, animal, selected, rain, daisy, speaking]);
 
   return (
     <div className="puppet-canvas" data-ready={ready && !failed} aria-hidden="true">
@@ -246,6 +250,7 @@ export default function AnimalPuppet({
   selected,
   rain,
   daisy,
+  speaking = false,
   paused = false,
   puppets,
 }: {
@@ -253,6 +258,7 @@ export default function AnimalPuppet({
   selected: Food | null;
   rain: boolean;
   daisy: boolean;
+  speaking?: boolean;
   paused?: boolean;
   puppets: Puppets;
 }) {
@@ -279,6 +285,7 @@ export default function AnimalPuppet({
       selected={selected}
       rain={rain}
       daisy={daisy}
+      speaking={speaking}
       paused={paused}
       puppets={puppets}
     />

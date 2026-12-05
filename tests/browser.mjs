@@ -173,6 +173,16 @@ try {
     assert.match(await status.textContent(), /摸摸长耳朵/, 'Top of head triggers pat head');
     await page.mouse.click(
       rabbitBox.x + rabbitBox.width * 0.5,
+      rabbitBox.y + rabbitBox.height * 0.25,
+    );
+    assert.doesNotMatch(
+      await status.textContent(),
+      /摸摸长耳朵/,
+      'Repeated head tap rotates to a different line',
+    );
+    await page.locator('.reaction-bubble').waitFor();
+    await page.mouse.click(
+      rabbitBox.x + rabbitBox.width * 0.5,
       rabbitBox.y + rabbitBox.height * 0.45,
     );
     assert.match(
@@ -230,15 +240,43 @@ try {
     await page.getByRole('button', { name: '选择苹果' }).click();
     await page.getByRole('button', { name: '小熊', exact: true }).click();
     await page.locator('.animal-bear [data-gesture="eat"]').waitFor();
+    const bearBox = await page.locator('.animal-bear').boundingBox();
+    await page.mouse.click(bearBox.x + bearBox.width * 0.5, bearBox.y + bearBox.height * 0.63);
+    assert.match(
+      await status.textContent(),
+      /圆鼓鼓/,
+      'Fed bear no longer says hungry on belly tap',
+    );
+    await page.mouse.click(bearBox.x + bearBox.width * 0.5, bearBox.y + bearBox.height * 0.45);
+    assert.match(
+      await status.textContent(),
+      /野餐篮里还有/,
+      'Fed bear reminds about remaining food in basket',
+    );
     await page.getByRole('button', { name: '打开野餐篮' }).click();
     await basketDialog.waitFor();
     assert.equal(await page.getByRole('button', { name: '苹果已分享' }).isDisabled(), true);
     await page.getByRole('button', { name: '选择面包' }).click();
-    await page.getByRole('button', { name: '小兔', exact: true }).click();
+    const heldBox = await page.locator('.held-food-badge').boundingBox();
+    const rabbitDropBox = await page.locator('.animal-rabbit').boundingBox();
+    await page.mouse.move(heldBox.x + heldBox.width / 2, heldBox.y + heldBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      rabbitDropBox.x + rabbitDropBox.width / 2,
+      rabbitDropBox.y + rabbitDropBox.height / 2,
+      { steps: 8 },
+    );
+    await page.mouse.up();
     await page.getByRole('button', { name: '看看空野餐篮' }).click();
     await basketDialog.waitFor();
     assert.match(await status.textContent(), /野餐篮空啦/);
     await page.getByRole('button', { name: '合上篮子' }).click();
+    await page.mouse.click(bearBox.x + bearBox.width * 0.5, bearBox.y + bearBox.height * 0.45);
+    assert.match(
+      await status.textContent(),
+      /纪念照/,
+      'When basket is empty, animals invite Kabu to take a photo',
+    );
     assert.deepEqual(
       await page
         .locator('[data-animal-plate="rabbit"] [data-plate-food]')

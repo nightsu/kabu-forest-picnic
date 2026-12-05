@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Animal, Blanket, Discovery, Food, PicnicAction, PicnicState } from '../game/model';
 import { ANIMALS, favorites } from '../game/model';
 import { animalNames, blanketNames, discoveryNames, foodNames } from '../game/content';
+import { useAmbientLife } from '../hooks/useAmbientLife';
 import { AnimalArt, BasketArt, BlanketArt, FoodArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
 import {
@@ -15,6 +16,7 @@ import {
 import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
+import { ReactionBubble, type AnimalReaction } from './ReactionBubble';
 import AnimalPuppet, { type Puppets } from './AnimalPuppet';
 import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
@@ -30,6 +32,12 @@ interface Props {
   state: PicnicState;
   message: string;
   basketOpen?: boolean;
+  speakingAnimal?: Animal | null;
+  basketPulseNonce?: number;
+  reactions?: Partial<Record<Animal, AnimalReaction>>;
+  draggedFood?: { food: Food; x: number; y: number } | null;
+  onStartDragHeld?: (food: Food, x: number, y: number) => void;
+  onUmbrellaTap?: () => void;
   onAction: (action: PicnicAction) => void;
   onAnimal: (animal: Animal, zone: TouchZone) => void;
   onDiscover: (item: Discovery) => void;
@@ -51,6 +59,12 @@ export function PicnicScene({
   state,
   message,
   basketOpen = false,
+  speakingAnimal = null,
+  basketPulseNonce = 0,
+  reactions = {},
+  draggedFood = null,
+  onStartDragHeld,
+  onUmbrellaTap,
   onAction,
   onAnimal,
   onDiscover,
@@ -61,7 +75,10 @@ export function PicnicScene({
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
   const [cardFriendIndex, setCardFriendIndex] = useState(0);
   const [basketBounce, setBasketBounce] = useState(0);
+  const [umbrellaSplash, setUmbrellaSplash] = useState(0);
   const prevPhaseRef = useRef(state.phase);
+  const sceneRef = useRef<HTMLElement>(null);
+  const suppressHeldClickRef = useRef(false);
   const reduced = Boolean(useReducedMotion());
   const animalsVisible = !hidden && state.phase >= 2;
   const remainingFoods = state.packed.filter(
@@ -69,6 +86,19 @@ export function PicnicScene({
   );
   const basketInviting =
     state.phase === 2 && remainingFoods.length > 0 && !state.selected && !basketOpen;
+
+  const ambient = useAmbientLife({
+    active: animalsVisible && !basketOpen,
+    reduced,
+    puppets,
+    sceneRef,
+  });
+
+  useEffect(() => {
+    if (basketPulseNonce > 0) {
+      setBasketBounce((n) => n + 1);
+    }
+  }, [basketPulseNonce]);
 
   useEffect(() => {
     const prevPhase = prevPhaseRef.current;
@@ -88,6 +118,7 @@ export function PicnicScene({
   useEffect(() => {
     if (reduced || !animalsVisible) return;
     function track(event: PointerEvent) {
+      ambient.noteUserInput();
       stageRef.current?.lookAt(event.clientX, event.clientY, {
         touch: event.pointerType !== 'mouse',
       });
@@ -103,14 +134,37 @@ export function PicnicScene({
       window.removeEventListener('pointerdown', track);
       document.removeEventListener('pointerleave', reset);
     };
-  }, [stageRef, reduced, animalsVisible]);
+  }, [stageRef, reduced, animalsVisible, ambient]);
 
   function play(friend: Animal | Discovery) {
     setPlays((previous) => ({ ...previous, [friend]: (previous[friend] ?? 0) + 1 }));
   }
 
+  function triggerAnimalVisuals(animal: Animal, zone: TouchZone, feedingFood: Food | null) {
+    const isEating = state.phase === 2 && Boolean(feedingFood);
+    const action = isEating
+      ? feedingFood === favorites[animal]
+        ? 'onEatFavorite'
+        : 'onEatNormal'
+      : zone === 'head'
+        ? 'onPatHead'
+        : zone === 'feet'
+          ? 'onTickleFeet'
+          : zone === 'wave'
+            ? 'onWave'
+            : 'onPokeBelly';
+    puppets[animal]?.play(action);
+    setLastAction((previous) => ({
+      ...previous,
+      [animal]: isEating ? 'eat' : 'greet',
+    }));
+    play(animal);
+    ambient.notifyAnimalInteraction(animal, isEating && feedingFood === favorites[animal]);
+  }
+
   return (
     <section
+      ref={sceneRef}
       className={`picnic-scene phase-${state.phase} weather-${state.weather} ${!reduced ? 'rive-enhanced' : ''}`}
       aria-label="森林游戏场景"
       hidden={hidden}
@@ -202,10 +256,37 @@ export function PicnicScene({
             <motion.button
               key={state.selected}
               type="button"
-              className="held-food-badge"
+              className={`held-food-badge ${draggedFood ? 'dragging-source' : ''}`}
               aria-label={`放回${foodNames[state.selected]}`}
-              title={`放回${foodNames[state.selected]}`}
-              onClick={() => onFood?.(state.selected!)}
+              title={`放回${foodNames[state.selected]}（可拖给小动物）`}
+              onPointerDown={(event) => {
+                if (!onStartDragHeld || !state.selected || event.button > 0) return;
+                const food = state.selected;
+                const startX = event.clientX;
+                const startY = event.clientY;
+                const handleMove = (moveEvent: PointerEvent) => {
+                  if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) {
+                    cleanup();
+                    suppressHeldClickRef.current = true;
+                    window.setTimeout(() => {
+                      suppressHeldClickRef.current = false;
+                    }, 180);
+                    onStartDragHeld(food, moveEvent.clientX, moveEvent.clientY);
+                  }
+                };
+                const cleanup = () => {
+                  window.removeEventListener('pointermove', handleMove);
+                  window.removeEventListener('pointerup', cleanup);
+                  window.removeEventListener('pointercancel', cleanup);
+                };
+                window.addEventListener('pointermove', handleMove, { passive: true });
+                window.addEventListener('pointerup', cleanup);
+                window.addEventListener('pointercancel', cleanup);
+              }}
+              onClick={() => {
+                if (suppressHeldClickRef.current) return;
+                onFood?.(state.selected!);
+              }}
               initial={reduced ? undefined : { opacity: 0, y: 10, scale: 0.72 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               whileHover={reduced ? undefined : { scale: 1.07 }}
@@ -230,7 +311,7 @@ export function PicnicScene({
             aria-haspopup={state.phase === 2 ? 'dialog' : undefined}
             aria-expanded={state.phase === 2 ? basketOpen : undefined}
             onClick={() => {
-              if (state.phase === 0) setBasketBounce((n) => n + 1);
+              setBasketBounce((n) => n + 1);
               onBasketTap?.();
             }}
             whileHover={reduced ? undefined : { scale: 1.04 }}
@@ -278,24 +359,7 @@ export function PicnicScene({
                       : x < 0.22 || x > 0.78
                         ? 'wave'
                         : 'belly';
-              const action =
-                state.phase === 2 && state.selected
-                  ? state.selected === favorites[animal]
-                    ? 'onEatFavorite'
-                    : 'onEatNormal'
-                  : zone === 'head'
-                    ? 'onPatHead'
-                    : zone === 'feet'
-                      ? 'onTickleFeet'
-                      : zone === 'wave'
-                        ? 'onWave'
-                        : 'onPokeBelly';
-              puppets[animal]?.play(action);
-              setLastAction((previous) => ({
-                ...previous,
-                [animal]: state.phase === 2 && state.selected ? 'eat' : 'greet',
-              }));
-              play(animal);
+              triggerAnimalVisuals(animal, zone, state.selected);
               onAnimal(animal, zone);
             }}
             whileHover={{ y: -5 }}
@@ -320,11 +384,13 @@ export function PicnicScene({
                   selected={state.selected}
                   rain={state.weather === 'rain'}
                   daisy={daisy}
+                  speaking={speakingAnimal === animal}
                   paused={!animalsVisible}
                   puppets={puppets}
                 />
               )}
             </div>
+            {state.phase === 2 && <ReactionBubble animal={animal} reaction={reactions[animal]} />}
             <span className="sr-only">
               {animalNames[animal]}
               {servings.length > 0 && <span className="tiny-heart">♥</span>}
@@ -388,6 +454,7 @@ export function PicnicScene({
               onClick={() => {
                 stageRef.current?.playDiscovery(item);
                 play(item);
+                ambient.notifyCompanionInteraction(item);
                 onDiscover(item);
               }}
             >
@@ -470,7 +537,13 @@ export function PicnicScene({
           </svg>
           {state.phase >= 2 && (
             <>
-              <PicnicShelter />
+              <PicnicShelter
+                splashNonce={umbrellaSplash}
+                onTap={() => {
+                  setUmbrellaSplash((n) => n + 1);
+                  onUmbrellaTap?.();
+                }}
+              />
               {!reduced && <StageUmbrellaCanopy className="stage-canopy" />}
             </>
           )}

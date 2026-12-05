@@ -1,16 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { animalNames, blanketNames, chapters, foodNames } from './game/content';
+import { blanketNames, chapters, foodNames } from './game/content';
 import type { Animal, Discovery, Food, PicnicAction } from './game/model';
 import { ANIMALS, favorites } from './game/model';
+import {
+  createDialogueTracker,
+  PHASE_PRELOAD_IDS,
+  pickAnimalReaction,
+  pickDiscoveryReaction,
+  pickFeedVoice,
+  type VoiceChoice,
+} from './game/dialogue';
 import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
 import { FoodTray } from './components/FoodTray';
 import { BasketModal } from './components/BasketModal';
 import { PicnicScene, type TouchZone } from './components/PicnicScene';
 import { MemoryCard } from './components/MemoryCard';
-import { Icon, Sprout } from './components/Illustrations';
+import { FoodArt, Icon, Sprout } from './components/Illustrations';
 import { JourneyArt } from './components/JourneyArt';
+import type { AnimalReaction, ReactionKind } from './components/ReactionBubble';
 import type { Puppets, Portraits } from './components/AnimalPuppet';
 import type { StageController } from './components/PicnicStageRive';
 
@@ -27,12 +36,19 @@ export default function App() {
   const { state, dispatch } = usePicnic();
   const puppets = useRef<Puppets>({});
   const stageRef = useRef<StageController | null>(null);
+  const trackerRef = useRef(createDialogueTracker());
+  const reactionTimersRef = useRef<Partial<Record<Animal, number>>>({});
+  const reactionIdRef = useRef(0);
   const [portraits, setPortraits] = useState<Portraits>({});
   const [stagePhoto, setStagePhoto] = useState<string | undefined>(undefined);
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
   const [basketOpen, setBasketOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [basketPulseNonce, setBasketPulseNonce] = useState(0);
+  const [cameraPulseNonce, setCameraPulseNonce] = useState(0);
+  const [reactions, setReactions] = useState<Partial<Record<Animal, AnimalReaction>>>({});
+  const [draggedFood, setDraggedFood] = useState<{ food: Food; x: number; y: number } | null>(null);
   const closeBasket = useCallback(() => setBasketOpen(false), []);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
@@ -40,9 +56,30 @@ export default function App() {
   const chapter = chapters[state.phase];
   const message = feedback || chapter.prompt;
   const date = new Intl.DateTimeFormat('sv-SE').format(new Date()).replaceAll('-', '.');
+
+  const speakingAnimal: Animal | null =
+    audio.speaking?.role === 'rabbit' ||
+    audio.speaking?.role === 'bear' ||
+    audio.speaking?.role === 'squirrel'
+      ? audio.speaking.role
+      : null;
+
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [state.phase]);
+
+  useEffect(() => {
+    audio.setAmbient(state.phase === 1 || state.phase === 2 ? state.weather : 'none');
+  }, [audio, state.phase, state.weather]);
+
+  useEffect(
+    () => () => {
+      for (const timer of Object.values(reactionTimersRef.current)) {
+        if (timer) window.clearTimeout(timer);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     const doc = document as FullscreenDoc;
@@ -76,20 +113,57 @@ export default function App() {
     }
   }
 
+  function showReaction(animal: Animal, kind: ReactionKind) {
+    const existing = reactionTimersRef.current[animal];
+    if (existing) window.clearTimeout(existing);
+    reactionIdRef.current += 1;
+    const id = reactionIdRef.current;
+    setReactions((prev) => ({ ...prev, [animal]: { id, kind } }));
+    reactionTimersRef.current[animal] = window.setTimeout(() => {
+      setReactions((prev) => {
+        if (prev[animal]?.id !== id) return prev;
+        const next = { ...prev };
+        delete next[animal];
+        return next;
+      });
+    }, 2200);
+  }
+
+  function warmPhaseAudio(phase: number) {
+    if (phase >= 1) {
+      audio.preload(PHASE_PRELOAD_IDS[2] ?? []);
+    }
+  }
+
   function say(text: string) {
     setFeedback(text);
     audio.speak(text);
+    audio.setAmbient(state.phase === 1 || state.phase === 2 ? state.weather : 'none');
+  }
+
+  function sayChoice(choice: VoiceChoice, animal?: Animal) {
+    setFeedback(choice.message);
+    audio.speakById(choice.id, { restart: true });
+    audio.setAmbient(state.phase === 1 || state.phase === 2 ? state.weather : 'none');
+    if (choice.cue === 'basket') setBasketPulseNonce((n) => n + 1);
+    if (choice.cue === 'camera') setCameraPulseNonce((n) => n + 1);
+    if (animal && (choice.cue === 'craving' || choice.cue === 'hearts' || choice.cue === 'music')) {
+      showReaction(animal, choice.cue);
+    }
   }
 
   function act(action: PicnicAction) {
     dispatch(action);
     audio.chime();
-    if (action.type === 'WEATHER')
+    warmPhaseAudio(state.phase);
+    if (action.type === 'WEATHER') {
       say(
         action.weather === 'rain'
           ? '滴答滴答，下小雨啦。撑起伞，也可以一起野餐。'
           : '太阳出来啦！小花也抬起了头。',
       );
+      audio.setAmbient(state.phase === 1 || state.phase === 2 ? action.weather : 'none');
+    }
     if (action.type === 'BLANKET') say(`带上${blanketNames[action.blanket]}的小毯子，真好看！`);
   }
 
@@ -103,8 +177,10 @@ export default function App() {
           : `${foodNames[food]}装好啦！还想带什么呢？`,
       );
     } else {
+      warmPhaseAudio(2);
       dispatch({ type: 'SELECT', food });
       setBasketOpen(false);
+      setBasketPulseNonce((n) => n + 1);
       say(
         state.selected === food
           ? '没关系，再挑一样喜欢的吧。'
@@ -124,6 +200,8 @@ export default function App() {
       return;
     }
     if (state.phase === 2) {
+      warmPhaseAudio(2);
+      audio.playSfx('basket');
       const hasRemaining = state.packed.some(
         (food) => !state.served.some((item) => item.food === food),
       );
@@ -132,74 +210,110 @@ export default function App() {
     }
   }
 
-  function onAnimal(animal: Animal, zone: TouchZone) {
-    if (state.phase === 2 && state.selected) {
-      const food = state.selected;
+  const performFeed = useCallback(
+    (animal: Animal, food: Food, playPuppet = false) => {
       dispatch({ type: 'FEED', animal });
       audio.chime();
-      if (food === 'water') {
-        say(`${animalNames[animal]}咕嘟咕嘟喝了水：谢谢卡布，真舒服！`);
-      } else if (food === favorites[animal]) {
-        const favoriteWords: Record<Animal, string> = {
-          rabbit: '哇，是我最喜欢的胡萝卜！啊呜，谢谢卡布！',
-          bear: '哇，是我最喜欢的草莓！甜甜的，谢谢卡布！',
-          squirrel: '哇，是我最喜欢的香蕉！太开心啦，谢谢卡布！',
-        };
-        say(favoriteWords[animal]);
-      } else {
-        say(`${animalNames[animal]}吃到了${foodNames[food]}：啊呜，谢谢卡布！`);
+      audio.playSfx(food === 'water' ? 'drink' : 'eat');
+      if (playPuppet) {
+        puppets.current[animal]?.play(food === favorites[animal] ? 'onEatFavorite' : 'onEatNormal');
       }
+      warmPhaseAudio(2);
+      sayChoice(pickFeedVoice(animal, food), animal);
+    },
+    [audio, dispatch],
+  );
+
+  function onAnimal(animal: Animal, zone: TouchZone) {
+    warmPhaseAudio(state.phase);
+    if (state.phase === 2 && state.selected) {
+      performFeed(animal, state.selected, false);
       return;
     }
-    if (zone === 'feet') {
-      const tickleWords: Record<Animal, string> = {
-        rabbit: '哈哈哈，脚底好痒好痒呀！',
-        bear: '哎呀呀，脚底好痒好痒，快停下哈哈！',
-        squirrel: '咯咯咯，别挠我的小脚丫，好痒呀！',
-      };
-      say(tickleWords[animal]);
-      return;
+    if (state.phase === 2 && zone === 'feet') {
+      audio.playSfx('giggle');
     }
-    if (zone === 'head') {
-      const patWords: Record<Animal, string> = {
-        rabbit: '嘿嘿，摸摸长耳朵好舒服呀！',
-        bear: '嗯，摸摸头，暖洋洋的！',
-        squirrel: '哇，轻轻摸，别弄乱我的小毛毛啦！',
-      };
-      say(patWords[animal]);
-      return;
-    }
-    if (zone === 'belly') {
-      const bellyWords: Record<Animal, string> = {
-        rabbit: '哎呀，我的小肚子软绵绵的！',
-        bear: '咕噜噜，小肚子有点饿啦！',
-        squirrel: '嘿嘿，小肚子里装满了开心！',
-      };
-      say(bellyWords[animal]);
-      return;
-    }
-    say(
-      state.phase === 0
-        ? `我是${animalNames[animal]}。卡布，我在森林等你哦！`
-        : state.phase === 3
-          ? `${animalNames[animal]}挥挥手：下次再一起玩吧！`
-          : `我是${animalNames[animal]}，想和你一起野餐。先点一样食物吧！`,
-    );
+    const choice = pickAnimalReaction(animal, zone, state, trackerRef.current);
+    sayChoice(choice, state.phase === 2 ? animal : undefined);
   }
 
   function onDiscover(item: Discovery) {
     dispatch({ type: 'DISCOVER', item });
     audio.chime();
-    const words: Record<Discovery, string> = {
-      butterfly: '蝴蝶飞出来啦！扑扇扑扇，你好，卡布。',
-      frog: '呱，呱！小青蛙跳上了荷叶，和你打招呼。',
-      owl: '咕咕，咕咕！小猫头鹰从树洞里探出头，和你打招呼。',
-    };
-    say(words[item]);
+    warmPhaseAudio(state.phase);
+    sayChoice(pickDiscoveryReaction(item, state.phase));
   }
+
+  function onUmbrellaTap() {
+    audio.playSfx('umbrella');
+    warmPhaseAudio(2);
+    sayChoice({
+      id: 'umbrella-tap',
+      message: '雨点落在大伞上，发出叮咚叮咚的好听声音！',
+    });
+  }
+
+  function startFoodDrag(food: Food, x: number, y: number, fromModal: boolean) {
+    if (state.phase !== 2) return;
+    warmPhaseAudio(2);
+    if (fromModal) {
+      setBasketOpen(false);
+    }
+    if (state.selected !== food) {
+      dispatch({ type: 'SELECT', food });
+      audio.chime();
+    }
+    setDraggedFood({ food, x, y });
+    stageRef.current?.lookAt(x, y, { touch: true });
+  }
+
+  useEffect(() => {
+    if (!draggedFood) return;
+    const activeFood = draggedFood.food;
+
+    const findAnimalAtPoint = (clientX: number, clientY: number): Animal | null => {
+      for (const animal of ANIMALS) {
+        const el = document.querySelector<HTMLElement>(`.animal-${animal}`);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (
+          clientX >= rect.left - 8 &&
+          clientX <= rect.right + 8 &&
+          clientY >= rect.top - 8 &&
+          clientY <= rect.bottom + 8
+        ) {
+          return animal;
+        }
+      }
+      return null;
+    };
+
+    const onMove = (event: PointerEvent) => {
+      setDraggedFood({ food: activeFood, x: event.clientX, y: event.clientY });
+      stageRef.current?.lookAt(event.clientX, event.clientY, { touch: true });
+    };
+
+    const onEnd = (event: PointerEvent) => {
+      const targetAnimal = findAnimalAtPoint(event.clientX, event.clientY);
+      setDraggedFood(null);
+      if (targetAnimal) {
+        performFeed(targetAnimal, activeFood, true);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+    };
+  }, [draggedFood?.food, performFeed]);
 
   function move(type: 'NEXT' | 'BACK' | 'RESET') {
     if (type === 'NEXT' && state.phase === 2) {
+      audio.playSfx('shutter');
       const unified = stageRef.current?.capturePhoto();
       setStagePhoto(unified);
       const photos: Portraits = {};
@@ -212,9 +326,11 @@ export default function App() {
     if (type === 'RESET') {
       setStagePhoto(undefined);
       setPortraits({});
+      trackerRef.current.reset();
     }
     dispatch({ type });
     setBasketOpen(false);
+    setDraggedFood(null);
     setFeedback('');
     audio.chime();
     const nextPhase =
@@ -223,7 +339,9 @@ export default function App() {
         : type === 'NEXT'
           ? Math.min(3, state.phase + 1)
           : Math.max(0, state.phase - 1);
+    warmPhaseAudio(nextPhase);
     audio.speak(chapters[nextPhase]!.prompt);
+    audio.setAmbient(nextPhase === 1 || nextPhase === 2 ? state.weather : 'none');
   }
 
   async function savePhoto() {
@@ -245,6 +363,12 @@ export default function App() {
       : state.phase === 2
         ? state.served.length > 0
         : true;
+
+  const remainingFoodsCount = state.packed.filter(
+    (food) => !state.served.some((item) => item.food === food),
+  ).length;
+  const cameraEncouraged =
+    state.phase === 2 && remainingFoodsCount === 0 && state.served.length > 0;
 
   return (
     <div className="app-shell">
@@ -325,6 +449,12 @@ export default function App() {
             state={state}
             message={message}
             basketOpen={state.phase === 2 && basketOpen}
+            speakingAnimal={speakingAnimal}
+            basketPulseNonce={basketPulseNonce}
+            reactions={reactions}
+            draggedFood={draggedFood}
+            onStartDragHeld={(food, x, y) => startFoodDrag(food, x, y, false)}
+            onUmbrellaTap={onUmbrellaTap}
             onAction={act}
             onAnimal={onAnimal}
             onDiscover={onDiscover}
@@ -336,8 +466,18 @@ export default function App() {
             open={state.phase === 2 && basketOpen}
             state={state}
             onSelect={onFood}
+            onDragStartFood={(food, x, y) => startFoodDrag(food, x, y, true)}
             onClose={closeBasket}
           />
+          {draggedFood && (
+            <div
+              className="food-drag-ghost"
+              style={{ left: draggedFood.x, top: draggedFood.y }}
+              aria-hidden="true"
+            >
+              <FoodArt food={draggedFood.food} shadow={false} />
+            </div>
+          )}
         </div>
         <div className="journey-actions">
           <div className="journey-secondary">
@@ -355,7 +495,8 @@ export default function App() {
           </div>
           <div className="next-action">
             <motion.button
-              className="picture-button picture-next"
+              key={`next-${cameraPulseNonce}`}
+              className={`picture-button picture-next ${cameraEncouraged ? 'camera-ready-glow' : ''} ${cameraPulseNonce > 0 ? 'camera-pulsing' : ''}`}
               disabled={!canContinue}
               aria-label={chapter.next}
               title={chapter.next}

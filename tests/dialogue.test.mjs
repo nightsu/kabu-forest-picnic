@@ -1,0 +1,137 @@
+import { describe, it, expect, vi } from 'vite-plus/test';
+import { initialState, update } from '../src/game/model';
+import {
+  createDialogueTracker,
+  pickAnimalReaction,
+  pickDiscoveryReaction,
+  pickFeedVoice,
+} from '../src/game/dialogue';
+import { VoicePlayer } from '../src/lib/VoicePlayer';
+import lines from '../src/game/voiceLines.json';
+
+function picnicState({
+  packed = ['apple', 'carrot'],
+  served = [],
+  weather = 'sun',
+  phase = 2,
+} = {}) {
+  let state = initialState();
+  for (const food of packed) state = update(state, { type: 'PACK', food });
+  if (weather !== 'sun') state = update(state, { type: 'WEATHER', weather });
+  if (phase >= 1) state = update(state, { type: 'NEXT' });
+  if (phase >= 2) state = update(state, { type: 'NEXT' });
+  for (const item of served) {
+    state = update(state, { type: 'SELECT', food: item.food });
+    state = update(state, { type: 'FEED', animal: item.animal });
+  }
+  if (phase >= 3) state = update(state, { type: 'NEXT' });
+  return state;
+}
+
+describe('dialogue state linkage and variety', () => {
+  it('rotates body zone lines without repeating consecutive lines and keeps first click deterministic', () => {
+    const tracker = createDialogueTracker();
+    const state = picnicState();
+
+    const firstHead = pickAnimalReaction('rabbit', 'head', state, tracker);
+    expect(firstHead.id).toBe('pat-rabbit');
+    expect(firstHead.message).toContain('摸摸长耳朵');
+
+    const secondHead = pickAnimalReaction('rabbit', 'head', state, tracker);
+    const thirdHead = pickAnimalReaction('rabbit', 'head', state, tracker);
+    const fourthHead = pickAnimalReaction('rabbit', 'head', state, tracker);
+    expect(secondHead.id).not.toBe(firstHead.id);
+    expect(thirdHead.id).not.toBe(secondHead.id);
+    expect(fourthHead.id).not.toBe(thirdHead.id);
+
+    const firstBelly = pickAnimalReaction('rabbit', 'belly', state, tracker);
+    expect(firstBelly.id).toBe('belly-rabbit');
+    expect(firstBelly.cue).toBe('craving');
+
+    const firstFeet = pickAnimalReaction('rabbit', 'feet', state, tracker);
+    expect(firstFeet.id).toBe('tickle-rabbit');
+    expect(firstFeet.cue).toBe('music');
+  });
+
+  it('adapts animal wave and belly dialogue after eating and when basket is empty', () => {
+    const tracker = createDialogueTracker();
+    const fedWithRemaining = picnicState({
+      packed: ['apple', 'carrot'],
+      served: [{ food: 'apple', animal: 'bear' }],
+    });
+
+    const bearBelly = pickAnimalReaction('bear', 'belly', fedWithRemaining, tracker);
+    expect(bearBelly.id).toBe('belly-full-bear');
+    expect(bearBelly.cue).toBe('hearts');
+
+    const bearWave = pickAnimalReaction('bear', 'wave', fedWithRemaining, tracker);
+    expect(bearWave.id).toBe('after-eat-bear');
+    expect(bearWave.cue).toBe('basket');
+
+    const rabbitWave = pickAnimalReaction('rabbit', 'wave', fedWithRemaining, tracker);
+    expect(rabbitWave.id).toBe('invite-rabbit');
+    expect(rabbitWave.cue).toBe('basket');
+
+    const allServed = picnicState({
+      packed: ['apple'],
+      served: [{ food: 'apple', animal: 'bear' }],
+    });
+    const bearDoneWave = pickAnimalReaction('bear', 'wave', allServed, tracker);
+    expect(bearDoneWave.id).toBe('all-served-bear');
+    expect(bearDoneWave.cue).toBe('camera');
+  });
+
+  it('uses picnic-specific discovery voice lines in Phase 2', () => {
+    expect(pickDiscoveryReaction('frog', 1).id).toBe('discover-frog');
+    expect(pickDiscoveryReaction('frog', 2).id).toBe('picnic-frog');
+    expect(pickDiscoveryReaction('butterfly', 2).id).toBe('picnic-butterfly');
+    expect(pickDiscoveryReaction('owl', 2).id).toBe('picnic-owl');
+  });
+
+  it('selects favorite, water, and standard feed lines accurately', () => {
+    expect(pickFeedVoice('rabbit', 'carrot').id).toBe('favorite-rabbit');
+    expect(pickFeedVoice('bear', 'water').id).toBe('share-bear-water');
+    expect(pickFeedVoice('squirrel', 'bread').id).toBe('share-squirrel-bread');
+  });
+});
+
+describe('VoicePlayer preload and speaking state callbacks', () => {
+  it('preloads clips once, reuses them with currentTime=0, and notifies speaking role', () => {
+    const created = [];
+    const states = [];
+    const player = new VoicePlayer(
+      (id) => `/assets/${id}.mp3`,
+      (url) => {
+        const clip = {
+          src: url,
+          preload: '',
+          currentTime: 5,
+          volume: 1,
+          onended: null,
+          onerror: null,
+          load: vi.fn(),
+          pause: vi.fn(),
+          play: vi.fn().mockResolvedValue(undefined),
+        };
+        created.push(clip);
+        return clip;
+      },
+      (state) => states.push(state),
+    );
+
+    const patLine = lines.find((l) => l.id === 'pat-rabbit');
+    player.preload(['pat-rabbit', 'pat-rabbit']);
+    expect(created).toHaveLength(1);
+    expect(created[0].preload).toBe('auto');
+    expect(created[0].load).toHaveBeenCalledOnce();
+
+    player.speakById('pat-rabbit');
+    expect(created).toHaveLength(1);
+    expect(created[0].currentTime).toBe(0);
+    expect(created[0].play).toHaveBeenCalledOnce();
+    expect(states.at(-1)).toEqual({ id: patLine.id, role: 'rabbit' });
+
+    created[0].onended();
+    expect(states.at(-1)).toBeNull();
+  });
+});
