@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Animal, Blanket, Discovery, Food, PicnicAction, PicnicState } from '../game/model';
 import { ANIMALS, favorites } from '../game/model';
 import { animalNames, blanketNames, discoveryNames, foodNames } from '../game/content';
 import { resolveTouchZone, type TouchZone } from '../game/dialogue';
 import { useAmbientLife } from '../hooks/useAmbientLife';
+import type { AircraftKind, FlybyDirection } from '../lib/SoundEffects';
 import { AnimalArt, BasketArt, BlanketArt, FoodArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
 import {
@@ -18,6 +19,7 @@ import { ServingArt } from './ServingArt';
 import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
 import { ReactionBubble, type AnimalReaction } from './ReactionBubble';
+import { SkyFlyby } from './SkyAircraft';
 import AnimalPuppet, { type Puppets } from './AnimalPuppet';
 import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
@@ -39,6 +41,9 @@ interface Props {
   draggedFood?: { food: Food; x: number; y: number } | null;
   onStartDragHeld?: (food: Food, x: number, y: number) => void;
   onUmbrellaTap?: () => void;
+  onFlybyStart?: (kind: AircraftKind, durationSec: number, direction: FlybyDirection) => void;
+  onFlybyEnd?: () => void;
+  onFlybyTap?: () => void;
   onAction: (action: PicnicAction) => void;
   onAnimal: (animal: Animal, zone: TouchZone) => void;
   onDiscover: (item: Discovery) => void;
@@ -66,6 +71,9 @@ export function PicnicScene({
   draggedFood = null,
   onStartDragHeld,
   onUmbrellaTap,
+  onFlybyStart,
+  onFlybyEnd,
+  onFlybyTap,
   onAction,
   onAnimal,
   onDiscover,
@@ -73,6 +81,7 @@ export function PicnicScene({
   onFood,
 }: Props) {
   const [plays, setPlays] = useState<Record<string, number>>({});
+  const [companionPlays, setCompanionPlays] = useState<Record<string, number>>({});
   const [lastAction, setLastAction] = useState<Record<string, 'greet' | 'eat'>>({});
   const [cardFriendIndex, setCardFriendIndex] = useState(0);
   const [basketBounce, setBasketBounce] = useState(0);
@@ -94,6 +103,15 @@ export function PicnicScene({
     puppets,
     sceneRef,
   });
+  const { notifySkyFlyby } = ambient;
+
+  const handleFlybyStart = useCallback(
+    (kind: AircraftKind, durationSec: number, direction: FlybyDirection) => {
+      notifySkyFlyby(direction);
+      onFlybyStart?.(kind, durationSec, direction);
+    },
+    [notifySkyFlyby, onFlybyStart],
+  );
 
   useEffect(() => {
     if (basketPulseNonce > 0) {
@@ -139,6 +157,10 @@ export function PicnicScene({
 
   function play(friend: Animal | Discovery) {
     setPlays((previous) => ({ ...previous, [friend]: (previous[friend] ?? 0) + 1 }));
+  }
+
+  function playCompanion(item: Discovery) {
+    setCompanionPlays((previous) => ({ ...previous, [item]: (previous[item] ?? 0) + 1 }));
   }
 
   function triggerAnimalVisuals(animal: Animal, zone: TouchZone, feedingFood: Food | null) {
@@ -207,6 +229,13 @@ export function PicnicScene({
           <WeatherArt weather={state.weather} />
         </span>
       </motion.button>
+      <SkyFlyby
+        active={!hidden && !reduced && state.phase === 2 && state.weather === 'sun'}
+        pausedScheduling={basketOpen}
+        onStartFlight={handleFlybyStart}
+        onEndFlight={onFlybyEnd}
+        onPuffCloud={onFlybyTap}
+      />
       <span className="sr-only" data-stage-status role="status" aria-live="polite">
         {message}
       </span>
@@ -447,12 +476,12 @@ export function PicnicScene({
               aria-label={`和${discoveryNames[item]}玩`}
               onClick={() => {
                 stageRef.current?.playDiscovery(item);
-                play(item);
+                playCompanion(item);
                 ambient.notifyCompanionInteraction(item);
                 onDiscover(item);
               }}
             >
-              <DiscoveryFriend item={item} playCount={plays[item] ?? 0} />
+              <DiscoveryFriend item={item} playCount={companionPlays[item] ?? 0} />
               {item === 'frog' && (
                 <svg
                   className="companion-base companion-puddle"

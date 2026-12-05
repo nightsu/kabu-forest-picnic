@@ -50,6 +50,10 @@ export default function App() {
   const [reactions, setReactions] = useState<Partial<Record<Animal, AnimalReaction>>>({});
   const [draggedFood, setDraggedFood] = useState<{ food: Food; x: number; y: number } | null>(null);
   const closeBasket = useCallback(() => setBasketOpen(false), []);
+  const { playSfx, playFlyby, stopFlyby } = audio;
+  const onFlybyTap = useCallback(() => {
+    playSfx('cloudPuff');
+  }, [playSfx]);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -463,6 +467,9 @@ export default function App() {
             draggedFood={draggedFood}
             onStartDragHeld={(food, x, y) => startFoodDrag(food, x, y, false)}
             onUmbrellaTap={onUmbrellaTap}
+            onFlybyStart={playFlyby}
+            onFlybyEnd={stopFlyby}
+            onFlybyTap={onFlybyTap}
             onAction={act}
             onAnimal={onAnimal}
             onDiscover={onDiscover}

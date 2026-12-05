@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { ANIMALS, type Animal, type Discovery } from '../game/model';
 import type { Puppets } from '../components/AnimalPuppet';
+import type { FlybyDirection } from '../lib/SoundEffects';
 
 interface UseAmbientLifeOptions {
   active: boolean;
@@ -87,6 +88,18 @@ export function useAmbientLife({ active, reduced, puppets, sceneRef }: UseAmbien
     [active, puppets, reduced, sceneRef],
   );
 
+  const notifySkyFlyby = useCallback(
+    (direction: FlybyDirection) => {
+      if (reduced || !active) return;
+      const now = Date.now();
+      if (now - lastInputAt.current <= 3200 || now <= socialUntil.current) return;
+      const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)]!;
+      const xRatio = direction === 'ltr' ? 0.36 : 0.64;
+      lookAtSceneTarget(animal, { xRatio, yRatio: 0.16 }, 1800);
+    },
+    [active, lookAtSceneTarget, reduced],
+  );
+
   useEffect(() => {
     if (!active || reduced) return;
     lastInputAt.current = Date.now();
@@ -164,5 +177,6 @@ export function useAmbientLife({ active, reduced, puppets, sceneRef }: UseAmbien
     noteUserInput,
     notifyAnimalInteraction,
     notifyCompanionInteraction,
+    notifySkyFlyby,
   };
 }

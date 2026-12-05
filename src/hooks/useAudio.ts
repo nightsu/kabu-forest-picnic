@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { VoicePlayer, type SpeakingState } from '../lib/VoicePlayer';
-import { SoundEffects, type AmbientMode, type SfxKind } from '../lib/SoundEffects';
+import {
+  SoundEffects,
+  type AircraftKind,
+  type AmbientMode,
+  type FlybyDirection,
+  type SfxKind,
+} from '../lib/SoundEffects';
 import { recordingUrls } from '../assets/recordings';
 
 export function useAudio() {
@@ -79,6 +85,22 @@ export function useAudio() {
     [enabled, getSfx],
   );
 
+  const playFlyby = useCallback(
+    (kind: AircraftKind, durationSec: number, direction: FlybyDirection) => {
+      if (!enabled || !hasInteracted.current) return;
+      getSfx().playFlyby(kind, durationSec, direction);
+    },
+    [enabled, getSfx],
+  );
+
+  const stopFlyby = useCallback((fadeSec = 0.25) => {
+    sfxEngine.current?.stopFlyby(fadeSec);
+  }, []);
+
+  useEffect(() => {
+    sfxEngine.current?.setVoiceDucking(Boolean(speaking));
+  }, [speaking]);
+
   const chime = useCallback(() => {
     hasInteracted.current = true;
     if (!enabled) return;
@@ -129,6 +151,7 @@ export function useAudio() {
     hasInteracted.current = true;
     player.current?.stop();
     sfxEngine.current?.setAmbient('none');
+    sfxEngine.current?.stopFlyby(0.15);
     chimeVersion.current += 1;
     for (const note of notes.current) note.stop();
     notes.current.clear();
@@ -148,6 +171,8 @@ export function useAudio() {
     speakById,
     playSfx,
     setAmbient,
+    playFlyby,
+    stopFlyby,
     chime,
   };
 }

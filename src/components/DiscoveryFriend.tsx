@@ -1,12 +1,24 @@
+import { useEffect, useState } from 'react';
 import type { Discovery } from '../game/model';
 import { ButterflyArt, FrogArt, OwlArt } from './SvgArtwork';
 
 export function DiscoveryFriend({ item, playCount }: { item: Discovery; playCount: number }) {
-  const playing = playCount > 0;
+  const [settledCount, setSettledCount] = useState(0);
+  const playing = playCount > settledCount;
+
+  useEffect(() => {
+    if (playCount <= settledCount) return;
+    const durationMs = item === 'butterfly' ? 2900 : 1500;
+    const timer = window.setTimeout(() => {
+      setSettledCount(playCount);
+    }, durationMs);
+    return () => window.clearTimeout(timer);
+  }, [playCount, settledCount, item]);
+
   return (
     <span
-      key={playCount}
-      className={`friend-actor friend-${item} ${playing ? 'responding' : ''} ${playCount === 1 ? 'first-play' : ''}`}
+      key={playing ? playCount : 'idle'}
+      className={`friend-actor friend-${item} ${playing ? 'responding' : ''} ${playing && playCount === 1 ? 'first-play' : ''}`}
       aria-hidden="true"
     >
       {item === 'frog' && (

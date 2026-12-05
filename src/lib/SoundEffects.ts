@@ -7,8 +7,11 @@ export type SfxKind =
   | 'shutter'
   | 'boop'
   | 'earFlop'
-  | 'tailWhoosh';
+  | 'tailWhoosh'
+  | 'cloudPuff';
 export type AmbientMode = 'none' | 'sun' | 'rain';
+export type AircraftKind = 'airliner' | 'helicopter' | 'blimp';
+export type FlybyDirection = 'ltr' | 'rtl';
 
 /**
  * Lightweight procedural storybook SFX & ambient soundscape built on Web Audio.
@@ -21,6 +24,10 @@ export class SoundEffects {
   private rainSource: AudioBufferSourceNode | null = null;
   private rainGain: GainNode | null = null;
   private birdTimer = 0;
+  private flybySession = 0;
+  private flybyDuckGain: GainNode | null = null;
+  private flybyStop: ((fadeSec?: number) => void) | null = null;
+  private voiceDucked = false;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined' || typeof AudioContext === 'undefined') return null;
@@ -99,9 +106,50 @@ export class SoundEffects {
             this.playCrunch(audio, now, 0.65);
             this.playBubble(audio, now + 0.08, 460, 700, 0.022);
             break;
+          case 'cloudPuff':
+            this.playCloudPuff(audio, now);
+            break;
         }
       })
       .catch(() => {});
+  }
+
+  setVoiceDucking(ducked: boolean) {
+    if (this.voiceDucked === ducked) return;
+    this.voiceDucked = ducked;
+    const audio = this.context;
+    const gain = this.flybyDuckGain;
+    if (!audio || !gain) return;
+    const now = audio.currentTime;
+    try {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(ducked ? 0.3 : 1, now + (ducked ? 0.18 : 0.35));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  playFlyby(kind: AircraftKind, durationSec: number, direction: FlybyDirection) {
+    this.stopFlyby(0.12);
+    const audio = this.ensureContext();
+    if (!audio) return;
+    const session = ++this.flybySession;
+    const safeDuration = Math.max(4, durationSec);
+    void audio
+      .resume()
+      .then(() => {
+        if (session !== this.flybySession) return;
+        this.startFlybyNodes(audio, session, kind, safeDuration, direction);
+      })
+      .catch(() => {});
+  }
+
+  stopFlyby(fadeSec = 0.25) {
+    this.flybySession += 1;
+    const stop = this.flybyStop;
+    this.flybyStop = null;
+    if (stop) stop(fadeSec);
   }
 
   setAmbient(mode: AmbientMode) {
@@ -189,6 +237,186 @@ export class SoundEffects {
     source.start(start, Math.random() * 0.5, 0.04);
   }
 
+  private playCloudPuff(audio: AudioContext, start: number) {
+    const source = audio.createBufferSource();
+    source.buffer = this.getNoiseBuffer(audio);
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 920;
+    filter.Q.value = 1.1;
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.0008, start);
+    gain.gain.linearRampToValueAtTime(0.022, start + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.1);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+    source.start(start, Math.random() * 0.6, 0.12);
+    this.playBubble(audio, start + 0.01, 380, 560, 0.014);
+  }
+
+  private startFlybyNodes(
+    audio: AudioContext,
+    session: number,
+    kind: AircraftKind,
+    durationSec: number,
+    direction: FlybyDirection,
+  ) {
+    const now = audio.currentTime;
+    const nodes: AudioNode[] = [];
+    const stoppables: Array<{ stop: (when?: number) => void }> = [];
+
+    const source = audio.createBufferSource();
+    source.buffer = this.getNoiseBuffer(audio);
+    source.loop = true;
+    nodes.push(source);
+    stoppables.push(source);
+
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    nodes.push(filter);
+
+    const envelope = audio.createGain();
+    nodes.push(envelope);
+
+    const duckGain = audio.createGain();
+    duckGain.gain.setValueAtTime(this.voiceDucked ? 0.3 : 1, now);
+    nodes.push(duckGain);
+    this.flybyDuckGain = duckGain;
+
+    let tail: AudioNode = envelope;
+    if (typeof audio.createStereoPanner === 'function') {
+      const panner = audio.createStereoPanner();
+      const startPan = direction === 'ltr' ? -0.45 : 0.45;
+      panner.pan.setValueAtTime(startPan, now);
+      panner.pan.linearRampToValueAtTime(-startPan, now + durationSec);
+      envelope.connect(panner);
+      tail = panner;
+      nodes.push(panner);
+    }
+    tail.connect(duckGain);
+    duckGain.connect(audio.destination);
+
+    let peak = 0.016;
+    if (kind === 'airliner') {
+      peak = 0.016;
+      filter.frequency.setValueAtTime(360, now);
+      filter.frequency.linearRampToValueAtTime(210, now + durationSec);
+      filter.Q.value = 0.9;
+      source.connect(filter);
+      filter.connect(envelope);
+    } else if (kind === 'helicopter') {
+      peak = 0.015;
+      filter.frequency.setValueAtTime(420, now);
+      filter.Q.value = 1.1;
+
+      const rotorGain = audio.createGain();
+      rotorGain.gain.setValueAtTime(0.68, now);
+      const lfo = audio.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(7.5, now);
+      const lfoDepth = audio.createGain();
+      lfoDepth.gain.setValueAtTime(0.28, now);
+
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(rotorGain.gain);
+      source.connect(filter);
+      filter.connect(rotorGain);
+      rotorGain.connect(envelope);
+
+      lfo.start(now);
+      lfo.stop(now + durationSec + 0.1);
+      nodes.push(rotorGain, lfo, lfoDepth);
+      stoppables.push(lfo);
+    } else {
+      peak = 0.011;
+      filter.frequency.setValueAtTime(220, now);
+      filter.Q.value = 0.7;
+      source.connect(filter);
+      filter.connect(envelope);
+
+      const hum = audio.createOscillator();
+      hum.type = 'sine';
+      hum.frequency.setValueAtTime(98, now);
+      const humGain = audio.createGain();
+      humGain.gain.setValueAtTime(0.0025, now);
+      hum.connect(humGain);
+      humGain.connect(envelope);
+      hum.start(now);
+      hum.stop(now + durationSec + 0.1);
+      nodes.push(hum, humGain);
+      stoppables.push(hum);
+    }
+
+    const fadeInEnd = now + durationSec * 0.25;
+    const peakAt = now + durationSec * 0.45;
+    const fadeOutStart = now + durationSec * 0.7;
+    const endAt = now + durationSec;
+
+    envelope.gain.setValueAtTime(0.0004, now);
+    envelope.gain.linearRampToValueAtTime(peak * 0.85, fadeInEnd);
+    envelope.gain.linearRampToValueAtTime(peak, peakAt);
+    envelope.gain.linearRampToValueAtTime(peak * 0.78, fadeOutStart);
+    envelope.gain.linearRampToValueAtTime(0.0004, endAt);
+
+    source.start(now);
+    source.stop(endAt + 0.08);
+
+    let cleaned = false;
+    let stopTimer = 0;
+    const cleanupNow = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (stopTimer) window.clearTimeout(stopTimer);
+      for (const item of stoppables) {
+        try {
+          item.stop();
+        } catch {
+          /* ignore */
+        }
+      }
+      for (const node of nodes) {
+        try {
+          node.disconnect();
+        } catch {
+          /* ignore */
+        }
+      }
+      if (this.flybyDuckGain === duckGain) {
+        this.flybyDuckGain = null;
+      }
+    };
+
+    stopTimer = window.setTimeout(
+      () => {
+        if (session === this.flybySession) {
+          this.flybyStop = null;
+        }
+        cleanupNow();
+      },
+      (durationSec + 0.15) * 1000,
+    );
+
+    this.flybyStop = (fadeSec = 0.25) => {
+      if (cleaned) return;
+      if (fadeSec <= 0) {
+        cleanupNow();
+        return;
+      }
+      const t = audio.currentTime;
+      try {
+        envelope.gain.cancelScheduledValues(t);
+        envelope.gain.setValueAtTime(Math.max(0.0004, envelope.gain.value), t);
+        envelope.gain.linearRampToValueAtTime(0.0004, t + fadeSec);
+      } catch {
+        cleanupNow();
+        return;
+      }
+      if (stopTimer) window.clearTimeout(stopTimer);
+      stopTimer = window.setTimeout(cleanupNow, fadeSec * 1000 + 40);
+    };
+  }
+
   private startRain(audio: AudioContext) {
     this.stopRain();
     const source = audio.createBufferSource();
@@ -257,6 +485,7 @@ export class SoundEffects {
 
   dispose() {
     this.ambientMode = 'none';
+    this.stopFlyby(0);
     this.stopBirdLoop();
     this.stopRain();
     if (this.context) {

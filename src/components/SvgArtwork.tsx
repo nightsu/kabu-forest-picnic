@@ -948,12 +948,16 @@ export function ButterflyArt({ animated = false }: { animated?: boolean } = {}) 
     return (
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g stroke="#5b4338" strokeWidth="2.8" strokeLinejoin="round">
-          <path d="M57 58C38 30 14 26 14 48c0 16 18 22 40 16Z" fill="#f9d06d" />
-          <circle cx="32" cy="46" r="6" fill="#fff6d4" stroke="none" opacity=".75" />
-          <path d="M63 58C82 30 106 26 106 48c0 16-18 22-40 16Z" fill="#f9d06d" />
-          <circle cx="88" cy="46" r="6" fill="#fff6d4" stroke="none" opacity=".75" />
-          <path d="M56 64C34 68 24 84 36 92c10 7 20-4 22-22Z" fill="#f3a668" />
-          <path d="M64 64C86 68 96 84 84 92c-10 7-20-4-22-22Z" fill="#f3a668" />
+          <g className="butterfly-idle-wing butterfly-idle-wing-left">
+            <path d="M57 58C38 30 14 26 14 48c0 16 18 22 40 16Z" fill="#f9d06d" />
+            <circle cx="32" cy="46" r="6" fill="#fff6d4" stroke="none" opacity=".75" />
+            <path d="M56 64C34 68 24 84 36 92c10 7 20-4 22-22Z" fill="#f3a668" />
+          </g>
+          <g className="butterfly-idle-wing butterfly-idle-wing-right">
+            <path d="M63 58C82 30 106 26 106 48c0 16-18 22-40 16Z" fill="#f9d06d" />
+            <circle cx="88" cy="46" r="6" fill="#fff6d4" stroke="none" opacity=".75" />
+            <path d="M64 64C86 68 96 84 84 92c-10 7-20-4-22-22Z" fill="#f3a668" />
+          </g>
           <rect x="55" y="42" width="10" height="44" rx="5" fill="#684a3c" />
           <circle cx="60" cy="40" r="6.5" fill="#684a3c" />
           <path
@@ -1150,12 +1154,14 @@ export function OwlArt({ animated = false, ...props }: ArtProps & { animated?: b
         <circle cx="47" cy="50" r="14" fill="#fff7e8" stroke="#8a5d3b" strokeWidth="2.2" />
         <circle cx="73" cy="50" r="14" fill="#fff7e8" stroke="#8a5d3b" strokeWidth="2.2" />
         {/* Big expressive eyes with glossy catchlights */}
-        <circle cx="48" cy="50" r="6.8" fill="#3a281d" stroke="none" />
-        <circle cx="72" cy="50" r="6.8" fill="#3a281d" stroke="none" />
-        <circle cx="45.8" cy="47.8" r="2.4" fill="#fff" stroke="none" />
-        <circle cx="69.8" cy="47.8" r="2.4" fill="#fff" stroke="none" />
-        <circle cx="50.4" cy="52.4" r="1.2" fill="#fff" stroke="none" />
-        <circle cx="74.4" cy="52.4" r="1.2" fill="#fff" stroke="none" />
+        <g className="owl-eye-blink">
+          <circle cx="48" cy="50" r="6.8" fill="#3a281d" stroke="none" />
+          <circle cx="72" cy="50" r="6.8" fill="#3a281d" stroke="none" />
+          <circle cx="45.8" cy="47.8" r="2.4" fill="#fff" stroke="none" />
+          <circle cx="69.8" cy="47.8" r="2.4" fill="#fff" stroke="none" />
+          <circle cx="50.4" cy="52.4" r="1.2" fill="#fff" stroke="none" />
+          <circle cx="74.4" cy="52.4" r="1.2" fill="#fff" stroke="none" />
+        </g>
         {/* Rosy cheeks */}
         <ellipse cx="36" cy="59" rx="4.5" ry="2.6" fill="#f3a6a6" opacity=".7" stroke="none" />
         <ellipse cx="84" cy="59" rx="4.5" ry="2.6" fill="#f3a6a6" opacity=".7" stroke="none" />

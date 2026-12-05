@@ -335,7 +335,7 @@ body {
   z-index: 3;
 }
 .picnic-scene .weather-button {
-  z-index: 4;
+  z-index: 2;
   top: 12px;
   right: auto;
   left: 70%;
@@ -847,6 +847,146 @@ body {
 .friend-owl.responding .owl-wing-right {
   animation: owl-wing-right 0.24s ease-in-out 5 both;
 }
+
+/* Gentle unclicked idle micro-motions for the three discovered friends */
+.picnic-scene .friend-butterfly:not(.responding) .friend-motion {
+  animation: butterfly-idle-hover 3.2s ease-in-out infinite;
+}
+.butterfly-idle-wing-left {
+  transform-origin: 58px 60px;
+}
+.butterfly-idle-wing-right {
+  transform-origin: 62px 60px;
+}
+.picnic-scene .friend-butterfly:not(.responding) .butterfly-idle-wing-left {
+  animation: butterfly-idle-wing-l 3.2s ease-in-out infinite;
+}
+.picnic-scene .friend-butterfly:not(.responding) .butterfly-idle-wing-right {
+  animation: butterfly-idle-wing-r 3.2s ease-in-out infinite;
+}
+.picnic-scene .friend-frog:not(.responding) .friend-motion {
+  transform-origin: 50% 88%;
+  animation: frog-idle-breathe 4.1s ease-in-out infinite;
+}
+.picnic-scene .friend-frog:not(.responding) .friend-shadow {
+  animation: frog-idle-shadow 4.1s ease-in-out infinite;
+}
+.picnic-scene .friend-owl:not(.responding) .friend-motion {
+  transform-origin: 50% 90%;
+  animation: owl-idle-sway 4.8s ease-in-out infinite;
+}
+.picnic-scene .friend-owl:not(.responding) .owl-wing-left {
+  animation: owl-idle-wing-l 4.8s ease-in-out infinite;
+}
+.picnic-scene .friend-owl:not(.responding) .owl-wing-right {
+  animation: owl-idle-wing-r 4.8s ease-in-out infinite;
+}
+.owl-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.picnic-scene .friend-owl:not(.responding) .owl-eye-blink {
+  animation: owl-idle-blink 4.8s ease-in-out infinite;
+}
+
+@keyframes butterfly-idle-hover {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1.6deg);
+  }
+}
+@keyframes butterfly-idle-wing-l {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  50% {
+    transform: scaleX(0.68) rotate(-4deg);
+  }
+}
+@keyframes butterfly-idle-wing-r {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  50% {
+    transform: scaleX(0.68) rotate(4deg);
+  }
+}
+@keyframes frog-idle-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  28% {
+    transform: scale(1.03, 0.96);
+  }
+  52% {
+    transform: scale(0.99, 1.025) translateY(-1px);
+  }
+  76% {
+    transform: scale(1.01, 0.99);
+  }
+}
+@keyframes frog-idle-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.17;
+  }
+  28% {
+    transform: scaleX(1.05);
+    opacity: 0.19;
+  }
+  52% {
+    transform: scaleX(0.97);
+    opacity: 0.15;
+  }
+}
+@keyframes owl-idle-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-2.2deg);
+  }
+  68% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes owl-idle-wing-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes owl-idle-wing-r {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  68% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes owl-idle-blink {
+  0%,
+  40%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.12);
+  }
+}
 @keyframes butterfly-explore {
   0%,
   100% {
@@ -1157,7 +1297,9 @@ body {
   .plate-food,
   .friend-motion,
   .butterfly-wing,
+  .butterfly-idle-wing,
   .owl-wing,
+  .owl-eye-blink,
   .frog-poses .frog-pose,
   .friend-shadow,
   .frog-ripple,
@@ -2330,7 +2472,192 @@ dialog.basket-dialog[open][data-closing] {
 @media (prefers-reduced-motion: reduce) {
   .picture-button.camera-ready-glow:not(:disabled),
   .picture-button.camera-pulsing:not(:disabled),
-  .umbrella-drop {
+  .umbrella-drop,
+  .sky-aircraft-track,
+  .helicopter-rotor,
+  .blimp-float,
+  .sky-cloud-puff-drift,
+  .sky-aircraft-wiggle {
     animation: none !important;
+  }
+}
+
+/* Distant storybook sky visitors (Phase 2 sunny meadow only) */
+.sky-flyby-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sky-aircraft-track {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+.sky-aircraft-ltr {
+  animation-name: sky-fly-ltr;
+}
+.sky-aircraft-rtl {
+  animation-name: sky-fly-rtl;
+}
+.sky-aircraft-anchor {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.sky-aircraft-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  padding: 14px;
+  background: none;
+  border-radius: 999px;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+}
+.sky-aircraft-button:focus-visible {
+  outline-offset: 2px;
+}
+.sky-aircraft-body {
+  display: block;
+  width: clamp(56px, 7.2cqw, 78px);
+  filter: drop-shadow(0 2px 3px #4b6a7a16);
+}
+.sky-aircraft-kind-helicopter .sky-aircraft-body {
+  width: clamp(54px, 6.8cqw, 74px);
+}
+.sky-aircraft-kind-blimp .sky-aircraft-body {
+  width: clamp(62px, 8cqw, 86px);
+}
+.sky-aircraft-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.sky-aircraft-wiggle {
+  animation: sky-aircraft-wiggle 0.42s ease-out;
+}
+.helicopter-rotor {
+  animation: helicopter-rotor-spin 0.22s linear infinite;
+}
+.blimp-float {
+  animation: blimp-gentle-float 3.4s ease-in-out infinite;
+}
+.sky-cloud-puff {
+  position: absolute;
+  width: 34px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.sky-cloud-puff-drift {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: sky-puff-drift 1.4s ease-out forwards;
+}
+.sky-cloud-puff svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (max-width: 720px) {
+  .sky-aircraft-body,
+  .sky-aircraft-kind-helicopter .sky-aircraft-body {
+    width: clamp(48px, 13.5cqw, 62px);
+  }
+  .sky-aircraft-kind-blimp .sky-aircraft-body {
+    width: clamp(54px, 15.2cqw, 70px);
+  }
+  .sky-cloud-puff {
+    width: 28px;
+    height: 18px;
+  }
+}
+@keyframes sky-fly-ltr {
+  0% {
+    transform: translateX(-14%);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.86;
+  }
+  94% {
+    opacity: 0.86;
+  }
+  100% {
+    transform: translateX(114%);
+    opacity: 0;
+  }
+}
+@keyframes sky-fly-rtl {
+  0% {
+    transform: translateX(114%);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.86;
+  }
+  94% {
+    opacity: 0.86;
+  }
+  100% {
+    transform: translateX(-14%);
+    opacity: 0;
+  }
+}
+@keyframes sky-aircraft-wiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(-4deg) scale(1.06);
+  }
+  70% {
+    transform: rotate(3deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes helicopter-rotor-spin {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.22);
+  }
+}
+@keyframes blimp-gentle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.4px);
+  }
+}
+@keyframes sky-puff-drift {
+  0% {
+    opacity: 0.92;
+    transform: scale(calc(var(--puff-scale, 1) * 0.55)) translateY(2px);
+  }
+  35% {
+    opacity: 0.88;
+    transform: scale(calc(var(--puff-scale, 1) * 1.05)) translateY(-5px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(calc(var(--puff-scale, 1) * 1.38)) translateY(-14px);
   }
 }
