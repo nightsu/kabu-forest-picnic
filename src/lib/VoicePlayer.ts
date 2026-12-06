@@ -21,7 +21,12 @@ export class VoicePlayer {
     private readonly resolveUrl: (id: string) => string,
     private readonly createClip: CreateClip = (url) => new Audio(url),
     private readonly onSpeakingChange?: (speaking: SpeakingState | null) => void,
+    private readonly resolveFallbackUrl?: (id: string) => string | undefined,
   ) {}
+
+  clearPreloaded() {
+    this.preloaded.clear();
+  }
 
   preload(ids: readonly string[]) {
     for (const id of ids) {
@@ -55,6 +60,10 @@ export class VoicePlayer {
     this.stop();
 
     const cached = this.preloaded.get(id);
+    this.playClip(id, url, cached ?? null, false);
+  }
+
+  private playClip(id: string, url: string, cached: Clip | null, isFallback: boolean) {
     const clip = cached ?? this.createClip(url);
     const fromPreload = Boolean(cached);
     if (fromPreload) {
@@ -68,18 +77,35 @@ export class VoicePlayer {
     this.current = { id, clip, fromPreload };
     this.onSpeakingChange?.({ id, role: roles.get(id) });
 
+    let settled = false;
     const finish = () => {
+      if (settled) return;
+      settled = true;
       if (this.current?.clip === clip) {
         this.current = null;
         this.onSpeakingChange?.(null);
       }
     };
     const fail = () => {
+      if (settled) return;
+      settled = true;
+      const wasActive = this.current?.clip === clip;
+      clip.onended = null;
+      clip.onerror = null;
       clip.pause();
       if (fromPreload && this.preloaded.get(id) === clip) {
         this.preloaded.delete(id);
       }
-      finish();
+      if (!wasActive) return;
+
+      const fallbackUrl = !isFallback ? this.resolveFallbackUrl?.(id) : undefined;
+      if (fallbackUrl && fallbackUrl !== url) {
+        this.playClip(id, fallbackUrl, null, true);
+        return;
+      }
+
+      this.current = null;
+      this.onSpeakingChange?.(null);
     };
     clip.onended = finish;
     clip.onerror = fail;

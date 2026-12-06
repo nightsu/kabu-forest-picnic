@@ -98,6 +98,7 @@ try {
     });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(base);
+    await page.getByRole('button', { name: '用默认名字「卡布」直接玩', exact: true }).click();
     assert.deepEqual(
       motionRequests,
       [],
@@ -225,6 +226,7 @@ try {
   const reduced = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await reduced.newPage();
   await page.goto(base);
+  await page.getByRole('button', { name: '用默认名字「卡布」直接玩', exact: true }).click();
   await page.getByRole('button', { name: '装入苹果', exact: true }).click();
   await page.getByRole('button', { name: '出发去森林', exact: true }).click();
   await page.getByRole('button', { name: '找找花丛里的朋友', exact: true }).click();
@@ -253,6 +255,7 @@ try {
   offlineArt.on('pageerror', (error) => fallbackErrors.push(error.message));
   await offlineArt.route(/\.webp(?:\?.*)?$/, (route) => route.abort());
   await offlineArt.goto(base);
+  await offlineArt.getByRole('button', { name: '用默认名字「卡布」直接玩', exact: true }).click();
   await offlineArt.getByRole('button', { name: '装入苹果', exact: true }).click();
   await offlineArt.getByRole('button', { name: '出发去森林', exact: true }).click();
   await offlineArt.getByRole('button', { name: '找找花丛里的朋友', exact: true }).click();

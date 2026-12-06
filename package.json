@@ -13,6 +13,7 @@
     "test": "vp test run",
     "test:e2e": "node tests/browser.mjs",
     "test:discovery": "node tests/discovery-browser.mjs",
+    "server": "node server/index.mjs",
     "deploy": "node scripts/deploy.mjs",
     "audio:plan": "node scripts/generate-voices.mjs",
     "audio:generate": "node scripts/generate-voices.mjs --generate",

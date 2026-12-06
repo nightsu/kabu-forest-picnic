@@ -8,8 +8,10 @@ import {
   type SfxKind,
 } from '../lib/SoundEffects';
 import { recordingUrls } from '../assets/recordings';
+import { DEFAULT_CHILD_NAME } from '../lib/childName';
+import { resolvePersonalizedVoiceUrl } from '../lib/voiceApi';
 
-export function useAudio() {
+export function useAudio(childName = DEFAULT_CHILD_NAME) {
   const [enabled, setEnabled] = useState(() => {
     try {
       return localStorage.getItem('kabu-picnic:sound') !== 'off';
@@ -18,6 +20,7 @@ export function useAudio() {
     }
   });
   const [speaking, setSpeaking] = useState<SpeakingState | null>(null);
+  const childNameRef = useRef(childName);
   const context = useRef<AudioContext | null>(null);
   const player = useRef<VoicePlayer | null>(null);
   const sfxEngine = useRef<SoundEffects | null>(null);
@@ -25,11 +28,18 @@ export function useAudio() {
   const notes = useRef(new Set<OscillatorNode>());
   const hasInteracted = useRef(false);
 
+  if (childNameRef.current !== childName) {
+    childNameRef.current = childName;
+    player.current?.stop();
+    player.current?.clearPreloaded();
+  }
+
   const getPlayer = useCallback(() => {
     player.current ??= new VoicePlayer(
-      (id) => recordingUrls[id]!,
+      (id) => resolvePersonalizedVoiceUrl(id, childNameRef.current) ?? recordingUrls[id]!,
       (url) => new Audio(url),
       (next) => setSpeaking(next),
+      (id) => recordingUrls[id],
     );
     return player.current;
   }, []);

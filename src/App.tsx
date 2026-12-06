@@ -13,8 +13,11 @@ import {
 } from './game/dialogue';
 import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
+import { useChildName } from './hooks/useChildName';
+import { formatChildText } from './lib/childName';
 import { FoodTray } from './components/FoodTray';
 import { BasketModal } from './components/BasketModal';
+import { NameModal } from './components/NameModal';
 import { PicnicScene, type TouchZone } from './components/PicnicScene';
 import { MemoryCard } from './components/MemoryCard';
 import { FoodArt, Icon, Sprout } from './components/Illustrations';
@@ -34,6 +37,17 @@ type FullscreenEl = HTMLElement & {
 
 export default function App() {
   const { state, dispatch } = usePicnic();
+  const {
+    childName,
+    needsSetup,
+    modalOpen: nameModalOpen,
+    submitting: nameSubmitting,
+    error: nameError,
+    openModal: openNameModal,
+    closeModal: closeNameModal,
+    useDefaultName,
+    confirmName,
+  } = useChildName();
   const puppets = useRef<Puppets>({});
   const stageRef = useRef<StageController | null>(null);
   const trackerRef = useRef(createDialogueTracker());
@@ -41,7 +55,7 @@ export default function App() {
   const reactionIdRef = useRef(0);
   const [portraits, setPortraits] = useState<Portraits>({});
   const [stagePhoto, setStagePhoto] = useState<string | undefined>(undefined);
-  const audio = useAudio();
+  const audio = useAudio(childName);
   const [feedback, setFeedback] = useState('');
   const [basketOpen, setBasketOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -58,7 +72,7 @@ export default function App() {
   const [canFullscreen, setCanFullscreen] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const chapter = chapters[state.phase];
-  const message = feedback || chapter.prompt;
+  const message = formatChildText(feedback || chapter.prompt, childName);
   const date = new Intl.DateTimeFormat('sv-SE').format(new Date()).replaceAll('-', '.');
 
   const speakingAnimal: Animal | null =
@@ -71,6 +85,10 @@ export default function App() {
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [state.phase]);
+
+  useEffect(() => {
+    document.title = `${childName}的森林野餐 · 小小世界，大大快乐`;
+  }, [childName]);
 
   useEffect(() => {
     audio.setAmbient(state.phase === 1 || state.phase === 2 ? state.weather : 'none');
@@ -360,13 +378,27 @@ export default function App() {
     setSaving(true);
     try {
       const { exportMemory } = await import('./lib/exportMemory');
-      await exportMemory(state, date, portraits, stagePhoto);
+      await exportMemory(state, date, portraits, stagePhoto, childName);
       say('纪念照准备好啦！可以在下载的图片里找到它。');
     } catch (error) {
       say(error instanceof Error ? error.message : '纪念照暂时没有保存成功，请再试一次。');
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleConfirmName(rawName: string) {
+    const result = await confirmName(rawName);
+    if (!result.ok) return;
+    audio.chime();
+    setFeedback('');
+    const greetingId = state.phase === 3 ? 'chapter-3' : 'chapter-0';
+    // Speak immediately inside/following user confirmation; VoicePlayer falls back to local MP3 if needed.
+    window.setTimeout(() => {
+      audio.speakById(greetingId, { restart: true });
+      const ids = PHASE_PRELOAD_IDS[state.phase] ?? [];
+      audio.preload(ids.slice(0, 6));
+    }, 0);
   }
 
   const canContinue =
@@ -385,14 +417,23 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <div className="brand">
+        <button
+          type="button"
+          className="brand brand-button"
+          onClick={openNameModal}
+          aria-label={`修改宝贝名字（当前：${childName}）`}
+          title="点击修改宝贝名字"
+        >
           <span className="brand-mark">
             <Sprout />
           </span>
           <div>
-            <span className="brand-name">卡布的小世界</span>
+            <span className="brand-name">{`${childName}的小世界`}</span>
           </div>
-        </div>
+          <span className="brand-edit-tag" aria-hidden="true">
+            改名
+          </span>
+        </button>
         <div className="header-actions">
           {canFullscreen && (
             <button
@@ -434,6 +475,7 @@ export default function App() {
                   stagePhoto={stagePhoto}
                   state={state}
                   date={date}
+                  childName={childName}
                 />
               </div>
               <div className="memory-copy">
@@ -449,7 +491,7 @@ export default function App() {
                   <Icon name="download" />
                 </button>
                 <p className="photo-feedback" role="status">
-                  {feedback || '挥挥手，我们下次再见！'}
+                  {formatChildText(feedback || '挥挥手，我们下次再见！', childName)}
                 </p>
               </div>
             </section>
@@ -483,6 +525,16 @@ export default function App() {
             onSelect={onFood}
             onDragStartFood={(food, x, y) => startFoodDrag(food, x, y, true)}
             onClose={closeBasket}
+          />
+          <NameModal
+            open={nameModalOpen}
+            currentName={childName}
+            isFirstVisit={needsSetup}
+            submitting={nameSubmitting}
+            error={nameError}
+            onConfirm={handleConfirmName}
+            onUseDefault={useDefaultName}
+            onClose={closeNameModal}
           />
           {draggedFood && (
             <div

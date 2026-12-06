@@ -6,6 +6,7 @@ import { WeatherArt } from './SvgArtwork';
 import { ServingArt } from './ServingArt';
 
 import type { Portraits } from './AnimalPuppet';
+import { DEFAULT_CHILD_NAME } from '../lib/childName';
 
 /** Shared composition; exportMemory embeds any external raster artwork before PNG export. */
 export function MemoryCard({
@@ -13,11 +14,13 @@ export function MemoryCard({
   date,
   portraits = {},
   stagePhoto,
+  childName = DEFAULT_CHILD_NAME,
 }: {
   state: PicnicState;
   date: string;
   portraits?: Portraits;
   stagePhoto?: string;
+  childName?: string;
 }) {
   return (
     <svg
@@ -26,7 +29,7 @@ export function MemoryCard({
       width="1200"
       height="840"
       role="img"
-      aria-label="卡布的野餐纪念照"
+      aria-label={`${childName}的野餐纪念照`}
     >
       <rect width="1200" height="840" rx="12" fill="#fffdf5" />
       <svg
@@ -122,7 +125,7 @@ export function MemoryCard({
         fontSize="39"
         fontFamily="STSong, Songti SC, serif"
       >
-        卡布的森林野餐
+        {`${childName}的森林野餐`}
       </text>
       <text
         x="600"

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { PicnicState } from '../game/model';
 import type { Portraits } from '../components/AnimalPuppet';
 import { MemoryCard } from '../components/MemoryCard';
+import { DEFAULT_CHILD_NAME } from './childName';
 
 async function embedArtwork(markup: string): Promise<string> {
   const document = new DOMParser().parseFromString(markup, 'image/svg+xml');
@@ -48,10 +49,17 @@ export async function exportMemory(
   date: string,
   portraits: Portraits = {},
   stagePhoto?: string,
+  childName = DEFAULT_CHILD_NAME,
 ): Promise<void> {
   const svg = await embedArtwork(
     renderToStaticMarkup(
-      <MemoryCard portraits={portraits} stagePhoto={stagePhoto} state={state} date={date} />,
+      <MemoryCard
+        portraits={portraits}
+        stagePhoto={stagePhoto}
+        state={state}
+        date={date}
+        childName={childName}
+      />,
     ),
   );
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));

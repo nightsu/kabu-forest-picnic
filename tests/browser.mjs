@@ -10,6 +10,13 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:5173';
 const output = process.env.ARTIFACT_DIR || 'test-results';
 await mkdir(output, { recursive: true });
 const failures = [];
+async function dismissNameModal(page, useTap = false) {
+  const skip = page.getByRole('button', { name: '用默认名字「卡布」直接玩', exact: true });
+  await skip.waitFor();
+  if (useTap) await skip.tap();
+  else await skip.click();
+  await page.locator('dialog.name-dialog[open]').waitFor({ state: 'detached' });
+}
 async function assertOneScreen(page) {
   await page.waitForFunction(() => {
     const stage = document.querySelector('.play-stage');
@@ -51,6 +58,7 @@ try {
     });
     page.on('pageerror', (error) => failures.push(error.message));
     await page.goto(base);
+    await dismissNameModal(page);
     await page.getByRole('heading', { name: '装好篮子' }).waitFor();
     await assertOneScreen(page);
     const weather = await page.locator('.weather-button').boundingBox();
@@ -420,6 +428,7 @@ try {
     };
   });
   await page.goto(base);
+  await dismissNameModal(page);
   await page.getByRole('button', { name: '装入苹果' }).click();
   await page.getByRole('button', { name: '出发去森林' }).click();
   await page.getByRole('heading', { name: '走进森林' }).waitFor();
@@ -434,6 +443,7 @@ try {
   const touch = await touchContext.newPage();
   touch.on('pageerror', (error) => failures.push(error.message));
   await touch.goto(base);
+  await dismissNameModal(touch, true);
   for (const name of [
     '装入水壶',
     '出发去森林',
@@ -503,6 +513,7 @@ try {
   const meal = await sharing.newPage();
   meal.on('pageerror', (error) => failures.push(error.message));
   await meal.goto(base);
+  await dismissNameModal(meal);
   for (const food of ['苹果', '香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
     await meal.getByRole('button', { name: `装入${food}`, exact: true }).click();
   }
@@ -564,6 +575,7 @@ try {
   const landscape = await landscapeContext.newPage();
   landscape.on('pageerror', (error) => failures.push(error.message));
   await landscape.goto(base);
+  await dismissNameModal(landscape, true);
   await landscape.getByRole('heading', { name: '装好篮子' }).waitFor();
   const landscapeScene = await landscape.locator('.picnic-scene').boundingBox();
   assert.ok(
@@ -621,6 +633,63 @@ try {
   await landscape.screenshot({ path: join(output, 'photo-landscape-844.png'), fullPage: true });
   await landscapeContext.close();
   console.log('PASS mobile landscape immersive storybook mode at 844x390');
+
+  // Verify personalized child name modal, API prepare call, UI updates, and memory card title.
+  const customContext = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: 'reduce',
+  });
+  const customPage = await customContext.newPage();
+  customPage.on('pageerror', (error) => failures.push(error.message));
+  let preparePayload = null;
+  const clipRequests = [];
+  await customPage.route('**/api/voice/prepare', async (route) => {
+    preparePayload = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        name: preparePayload.name,
+        personalized: true,
+        readyIds: ['chapter-0'],
+      }),
+    });
+  });
+  await customPage.route('**/api/voice/clip*', async (route) => {
+    clipRequests.push(route.request().url());
+    await route.abort();
+  });
+  await customPage.goto(base);
+  const nameDialog = customPage.locator('dialog.name-dialog[open]');
+  await nameDialog.waitFor();
+  await customPage.getByRole('textbox', { name: '宝贝小名' }).fill('123');
+  await customPage.getByRole('button', { name: '确认出发' }).click();
+  await customPage.locator('.name-dialog-error').waitFor();
+  await customPage.getByRole('textbox', { name: '宝贝小名' }).fill('豆豆');
+  const greetingClipRequest = customPage.waitForRequest(
+    (req) => req.url().includes('/api/voice/clip') && req.url().includes('id=chapter-0'),
+  );
+  await customPage.getByRole('button', { name: '确认出发' }).click();
+  await customPage.locator('dialog.name-dialog[open]').waitFor({ state: 'detached' });
+  await greetingClipRequest;
+  assert.deepEqual(preparePayload, { name: '豆豆' });
+  assert.match(await customPage.locator('.brand-name').textContent(), /豆豆的小世界/);
+  assert.match(
+    await customPage.locator('[data-stage-status]').textContent(),
+    /豆豆，要出发去野餐啦/,
+  );
+  await customPage.getByRole('button', { name: '装入苹果' }).click();
+  await customPage.getByRole('button', { name: '出发去森林' }).click();
+  await customPage.getByRole('button', { name: '去野餐' }).click();
+  await customPage.getByRole('button', { name: '打开野餐篮' }).click();
+  await customPage.getByRole('button', { name: '选择苹果' }).click();
+  await customPage.getByRole('button', { name: '小兔', exact: true }).click();
+  await customPage.getByRole('button', { name: '拍张纪念照' }).click();
+  await customPage.getByRole('img', { name: '豆豆的野餐纪念照' }).waitFor();
+  await customContext.close();
+  console.log('PASS personalized child name setup, validation, TTS request, and memory card');
+
   assert.deepEqual(failures, []);
   console.log('PASS touch companions, keyboard gestures, reduced motion, and optional exploration');
 } finally {

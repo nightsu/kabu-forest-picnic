@@ -4,25 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { loadEnvFiles } from '../server/config.mjs';
+import { createRoleProfiles } from '../server/voiceProfiles.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-for (const envFile of ['.env.local', 'env.local', '.env']) {
-  const fullPath = join(root, envFile);
-  if (!existsSync(fullPath)) continue;
-  const content = await readFile(fullPath, 'utf8');
-  for (const rawLine of content.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
-    const eq = line.indexOf('=');
-    if (eq <= 0) continue;
-    const key = line.slice(0, eq).trim();
-    const value = line
-      .slice(eq + 1)
-      .trim()
-      .replace(/^(['"])(.*)\1$/, '$2');
-    if (key && !(key in process.env)) process.env[key] = value;
-  }
-}
+await loadEnvFiles(root);
 const lines = JSON.parse(await readFile(join(root, 'src/game/voiceLines.json'), 'utf8'));
 
 const model = process.env.MINIMAX_TTS_MODEL || 'speech-2.8-hd';
@@ -39,50 +25,7 @@ const withGroupId = (path) =>
  * 可通过环境变量覆盖任意角色音色，例如 MINIMAX_VOICE_RABBIT=lovely_girl。
  * 运行 `MINIMAX_API_KEY=... node scripts/generate-voices.mjs --list-voices` 可查看账号下全部可用音色。
  */
-const ROLE_PROFILES = {
-  narrator: {
-    voice_id: process.env.MINIMAX_VOICE_NARRATOR || 'Chinese (Mandarin)_Gentle_Senior',
-    speed: 0.94,
-    pitch: 0,
-    emotion: 'happy',
-  },
-  rabbit: {
-    voice_id: process.env.MINIMAX_VOICE_RABBIT || 'lovely_girl',
-    speed: 1.0,
-    pitch: 1,
-    emotion: 'happy',
-  },
-  bear: {
-    voice_id: process.env.MINIMAX_VOICE_BEAR || 'Chinese (Mandarin)_Cute_Spirit',
-    speed: 0.94,
-    pitch: -1,
-    emotion: 'happy',
-  },
-  squirrel: {
-    voice_id: process.env.MINIMAX_VOICE_SQUIRREL || 'qiaopi_mengmei',
-    speed: 1.04,
-    pitch: 1,
-    emotion: 'happy',
-  },
-  owl: {
-    voice_id: process.env.MINIMAX_VOICE_OWL || 'clever_boy',
-    speed: 0.95,
-    pitch: 0,
-    emotion: 'happy',
-  },
-  butterfly: {
-    voice_id: process.env.MINIMAX_VOICE_BUTTERFLY || 'Chinese (Mandarin)_Crisp_Girl',
-    speed: 0.98,
-    pitch: 0,
-    emotion: 'happy',
-  },
-  frog: {
-    voice_id: process.env.MINIMAX_VOICE_FROG || 'cute_boy',
-    speed: 1.02,
-    pitch: -1,
-    emotion: 'happy',
-  },
-};
+const ROLE_PROFILES = createRoleProfiles(process.env);
 
 function parseCsvArg(prefix) {
   const found = process.argv.find((arg) => arg.startsWith(prefix));

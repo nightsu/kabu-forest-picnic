@@ -72,4 +72,43 @@ describe('recorded voice playback', () => {
       expect(line.text.trim().length).toBeGreaterThan(0);
     }
   });
+  it('falls back to static audio when a personalized URL fails and ignores stale failures after stop', async () => {
+    const clips = [];
+    const player = new VoicePlayer(
+      (id) => `/api/voice/clip?name=豆豆&id=${id}`,
+      (url) => {
+        const clip = {
+          src: url,
+          volume: 1,
+          currentTime: 0,
+          onended: null,
+          onerror: null,
+          pause: vi.fn(),
+          play: vi.fn().mockResolvedValue(undefined),
+        };
+        clips.push(clip);
+        return clip;
+      },
+      undefined,
+      (id) => `/assets/${id}.mp3`,
+    );
+
+    player.speakById('chapter-0');
+    expect(clips).toHaveLength(1);
+    expect(clips[0].src).toBe('/api/voice/clip?name=豆豆&id=chapter-0');
+
+    // Simulate network/429 failure on personalized clip -> falls back to static MP3.
+    clips[0].onerror();
+    expect(clips).toHaveLength(2);
+    expect(clips[1].src).toBe('/assets/chapter-0.mp3');
+    expect(clips[1].play).toHaveBeenCalledOnce();
+
+    // Stopping before an error fires prevents stale fallback playback.
+    player.speakById('hello-rabbit');
+    expect(clips).toHaveLength(3);
+    const stoppedClip = clips[2];
+    player.stop();
+    stoppedClip.onerror?.();
+    expect(clips).toHaveLength(3);
+  });
 });

@@ -34,6 +34,9 @@ try {
       };
     });
     await page.goto(base);
+    const skipName = page.getByRole('button', { name: '用默认名字「卡布」直接玩', exact: true });
+    if (mobile) await skipName.tap();
+    else await skipName.click();
     assert.deepEqual(audioRequests, [], 'Narration is not downloaded before interaction');
     const click = async (name) => {
       const button = page.getByRole('button', { name, exact: true });
