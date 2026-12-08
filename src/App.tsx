@@ -456,6 +456,14 @@ export default function App() {
       }
 
       clearCeremonyTimers();
+      const rainbowAtStart = showRainbow;
+      if (rainbowAtStart) {
+        clearRainbowTimer();
+        rainbowTimerRef.current = window.setTimeout(() => {
+          rainbowTimerRef.current = 0;
+          setShowRainbow(false);
+        }, 4500);
+      }
       setCaptureStage('countdown-3');
       audio.playSfx('countdown3');
       audio.speakById('photo-count-3', { restart: true });
@@ -488,7 +496,7 @@ export default function App() {
           setCaptureStage('flash');
           audio.playSfx('shutter');
           captureStageSnapshots();
-          setPhotoRainbow(showRainbow);
+          setPhotoRainbow(rainbowAtStart);
         }, 3550),
         window.setTimeout(() => {
           setCaptureStage('idle');

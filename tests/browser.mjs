@@ -726,12 +726,12 @@ try {
   await live.locator('.animal-bear[data-arrival="seated"]').waitFor({ timeout: 8000 });
   await live.locator('.animal-squirrel[data-arrival="seated"]').waitFor({ timeout: 8000 });
   assert.equal(await callCue.count(), 0);
-  await live.getByRole('button', { name: '变成下雨天' }).click();
-  await live.getByRole('button', { name: '变成晴天' }).click();
-  await live.locator('.sky-rainbow-live').waitFor();
   await live.getByRole('button', { name: '打开野餐篮' }).click();
   await live.getByRole('button', { name: '选择草莓' }).click();
   await live.getByRole('button', { name: '小熊', exact: true }).click();
+  await live.getByRole('button', { name: '变成下雨天' }).click();
+  await live.getByRole('button', { name: '变成晴天' }).click();
+  await live.locator('.sky-rainbow-live').waitFor();
   await live.getByRole('button', { name: '拍张纪念照' }).click();
   await live.locator('.camera-ceremony').waitFor();
   await live.getByRole('heading', { name: '留下回忆' }).waitFor({ timeout: 10000 });
