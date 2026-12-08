@@ -348,6 +348,8 @@ export default function App() {
   useEffect(() => {
     if (!draggedFood) return;
     const activeFood = draggedFood.food;
+    let finished = false;
+    document.body.classList.add('food-dragging');
 
     const findAnimalAtPoint = (clientX: number, clientY: number): Animal | null => {
       for (const animal of ANIMALS) {
@@ -366,26 +368,72 @@ export default function App() {
       return null;
     };
 
-    const onMove = (event: PointerEvent) => {
-      setDraggedFood({ food: activeFood, x: event.clientX, y: event.clientY });
-      stageRef.current?.lookAt(event.clientX, event.clientY, { touch: true });
+    const updateDragPoint = (x: number, y: number) => {
+      if (finished) return;
+      setDraggedFood({ food: activeFood, x, y });
+      stageRef.current?.lookAt(x, y, { touch: true });
     };
 
-    const onEnd = (event: PointerEvent) => {
-      const targetAnimal = findAnimalAtPoint(event.clientX, event.clientY);
+    const finishDragAt = (x: number, y: number) => {
+      if (finished) return;
+      finished = true;
+      const targetAnimal = findAnimalAtPoint(x, y);
       setDraggedFood(null);
       if (targetAnimal) {
         performFeed(targetAnimal, activeFood, true);
       }
     };
 
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
+    const onPointerMove = (event: PointerEvent) => {
+      updateDragPoint(event.clientX, event.clientY);
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      finishDragAt(event.clientX, event.clientY);
+    };
+
+    const onPointerCancel = (event: PointerEvent) => {
+      // On iOS/iPadOS Safari, closing the <dialog> mid-drag can emit touch pointercancel
+      // while the finger is still down; let touchend/touchcancel own touch completion.
+      if (event.pointerType === 'touch') return;
+      if (!finished) {
+        finished = true;
+        setDraggedFood(null);
+      }
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault();
+      const touch = event.touches[0];
+      if (touch) updateDragPoint(touch.clientX, touch.clientY);
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      const touch = event.changedTouches[0];
+      finishDragAt(touch ? touch.clientX : -1, touch ? touch.clientY : -1);
+    };
+
+    const onTouchCancel = () => {
+      if (!finished) {
+        finished = true;
+        setDraggedFood(null);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd);
+    window.addEventListener('touchcancel', onTouchCancel);
     return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
+      document.body.classList.remove('food-dragging');
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
     };
   }, [draggedFood?.food, performFeed]);
 

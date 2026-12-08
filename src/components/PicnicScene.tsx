@@ -479,24 +479,40 @@ export function PicnicScene({
                 const food = state.selected;
                 const startX = event.clientX;
                 const startY = event.clientY;
+                const startDrag = (x: number, y: number) => {
+                  cleanup();
+                  suppressHeldClickRef.current = true;
+                  window.setTimeout(() => {
+                    suppressHeldClickRef.current = false;
+                  }, 180);
+                  onStartDragHeld(food, x, y);
+                };
                 const handleMove = (moveEvent: PointerEvent) => {
                   if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) {
-                    cleanup();
-                    suppressHeldClickRef.current = true;
-                    window.setTimeout(() => {
-                      suppressHeldClickRef.current = false;
-                    }, 180);
-                    onStartDragHeld(food, moveEvent.clientX, moveEvent.clientY);
+                    startDrag(moveEvent.clientX, moveEvent.clientY);
+                  }
+                };
+                const handleTouchMove = (touchEvent: TouchEvent) => {
+                  if (touchEvent.cancelable) touchEvent.preventDefault();
+                  const touch = touchEvent.touches[0];
+                  if (touch && Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
+                    startDrag(touch.clientX, touch.clientY);
                   }
                 };
                 const cleanup = () => {
                   window.removeEventListener('pointermove', handleMove);
                   window.removeEventListener('pointerup', cleanup);
                   window.removeEventListener('pointercancel', cleanup);
+                  window.removeEventListener('touchmove', handleTouchMove);
+                  window.removeEventListener('touchend', cleanup);
+                  window.removeEventListener('touchcancel', cleanup);
                 };
                 window.addEventListener('pointermove', handleMove, { passive: true });
                 window.addEventListener('pointerup', cleanup);
                 window.addEventListener('pointercancel', cleanup);
+                window.addEventListener('touchmove', handleTouchMove, { passive: false });
+                window.addEventListener('touchend', cleanup);
+                window.addEventListener('touchcancel', cleanup);
               }}
               onClick={() => {
                 if (suppressHeldClickRef.current) return;

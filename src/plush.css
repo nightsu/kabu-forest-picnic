@@ -4,9 +4,20 @@
     repeating-linear-gradient(0deg, #ffffff25 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, #405b4710 0 1px, transparent 1px 3px);
 }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 body {
   background-color: #f5f4ed;
   background-image: var(--fabric);
+}
+body.food-dragging {
+  touch-action: none;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 .brand-name {
   letter-spacing: 0;
@@ -143,6 +154,8 @@ body {
   display: grid;
   place-items: center;
   z-index: 4;
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 .held-food-badge > svg:first-child {
   width: 100%;
@@ -2402,6 +2415,8 @@ dialog.basket-dialog {
   max-width: none;
   max-height: none;
   overflow: visible;
+  touch-action: none;
+  overscroll-behavior: contain;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.28s;
@@ -2540,6 +2555,8 @@ dialog.basket-dialog[open][data-closing] {
     0 4px 10px #4f3b2622;
   display: grid;
   place-items: center;
+  touch-action: none;
+  -webkit-touch-callout: none;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,

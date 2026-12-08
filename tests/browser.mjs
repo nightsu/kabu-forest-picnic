@@ -295,6 +295,14 @@ try {
         dialogBox.y + dialogBox.height <= viewport.height,
       'Open picnic basket modal fits within the viewport',
     );
+    assert.equal(
+      await page
+        .locator('.basket-slot')
+        .first()
+        .evaluate((el) => getComputedStyle(el).touchAction),
+      'none',
+      'Basket food slots disable browser touch panning so mobile drag never scrolls',
+    );
     await page.screenshot({ path: join(output, `basket-open-${viewport.width}.png`) });
     await page.getByRole('button', { name: '合上篮子' }).click();
     assert.equal(await basketDialog.count(), 0, 'Close button dismisses the basket modal');
@@ -303,6 +311,11 @@ try {
     await page.getByRole('button', { name: '选择苹果' }).click();
     assert.equal(await basketDialog.count(), 0, 'Picking a food closes the basket modal');
     await page.getByRole('button', { name: '放回苹果' }).waitFor();
+    assert.equal(
+      await page.locator('.held-food-badge').evaluate((el) => getComputedStyle(el).touchAction),
+      'none',
+      'Held food badge disables touch panning during drag-to-feed',
+    );
     await page.getByRole('button', { name: '放回苹果' }).click();
     assert.equal(await page.locator('.held-food-badge').count(), 0);
     assert.match(await status.textContent(), /再挑一样/);
