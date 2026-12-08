@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { blanketNames, chapters, foodNames } from './game/content';
 import type { Animal, Discovery, Food, PicnicAction } from './game/model';
 import { ANIMALS, favorites } from './game/model';
+import {
+  appendSticker,
+  PHOTO_POSE_PRESETS,
+  pickAutoStickerSlot,
+  type PhotoFrameId,
+  type PlacedSticker,
+  type StickerKind,
+} from './game/memoryDecor';
 import {
   createDialogueTracker,
   PHASE_PRELOAD_IDS,
@@ -15,8 +23,8 @@ import { usePicnic } from './hooks/usePicnic';
 import { useAudio } from './hooks/useAudio';
 import { FoodTray } from './components/FoodTray';
 import { BasketModal } from './components/BasketModal';
-import { PicnicScene, type TouchZone } from './components/PicnicScene';
-import { MemoryCard } from './components/MemoryCard';
+import { PicnicScene, type CaptureStage, type TouchZone } from './components/PicnicScene';
+import { MemoryStudio } from './components/MemoryStudio';
 import { FoodArt, Icon, Sprout } from './components/Illustrations';
 import { JourneyArt } from './components/JourneyArt';
 import type { AnimalReaction, ReactionKind } from './components/ReactionBubble';
@@ -39,8 +47,21 @@ export default function App() {
   const trackerRef = useRef(createDialogueTracker());
   const reactionTimersRef = useRef<Partial<Record<Animal, number>>>({});
   const reactionIdRef = useRef(0);
+  const ceremonyTimersRef = useRef<number[]>([]);
+  const rainbowTimerRef = useRef(0);
+  const stickerIdRef = useRef(0);
+  const reduced = Boolean(useReducedMotion());
   const [portraits, setPortraits] = useState<Portraits>({});
   const [stagePhoto, setStagePhoto] = useState<string | undefined>(undefined);
+  const [showRainbow, setShowRainbow] = useState(false);
+  const [photoRainbow, setPhotoRainbow] = useState(false);
+  const [captureStage, setCaptureStage] = useState<CaptureStage>('idle');
+  const [retaking, setRetaking] = useState(false);
+  const [photoNonce, setPhotoNonce] = useState(0);
+  const [posePreset, setPosePreset] = useState(0);
+  const [photoFrame, setPhotoFrame] = useState<PhotoFrameId>('classic');
+  const [stickers, setStickers] = useState<PlacedSticker[]>([]);
+  const [selectedSticker, setSelectedSticker] = useState<StickerKind | null>(null);
   const audio = useAudio();
   const [feedback, setFeedback] = useState('');
   const [basketOpen, setBasketOpen] = useState(false);
@@ -81,6 +102,10 @@ export default function App() {
       for (const timer of Object.values(reactionTimersRef.current)) {
         if (timer) window.clearTimeout(timer);
       }
+      for (const timer of ceremonyTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      if (rainbowTimerRef.current) window.clearTimeout(rainbowTimerRef.current);
     },
     [],
   );
@@ -162,11 +187,52 @@ export default function App() {
     }
   }
 
+  function clearCeremonyTimers() {
+    for (const timer of ceremonyTimersRef.current) {
+      window.clearTimeout(timer);
+    }
+    ceremonyTimersRef.current = [];
+  }
+
+  function clearRainbowTimer() {
+    if (rainbowTimerRef.current) {
+      window.clearTimeout(rainbowTimerRef.current);
+      rainbowTimerRef.current = 0;
+    }
+  }
+
+  function captureStageSnapshots() {
+    const unified = stageRef.current?.capturePhoto();
+    setStagePhoto(unified);
+    const photos: Portraits = {};
+    for (const animal of ANIMALS) {
+      const portrait = puppets.current[animal]?.snapshot();
+      if (portrait) photos[animal] = portrait;
+    }
+    setPortraits(photos);
+  }
+
   function act(action: PicnicAction) {
     dispatch(action);
     audio.chime();
     warmPhaseAudio(state.phase);
     if (action.type === 'WEATHER') {
+      if (
+        state.weather === 'rain' &&
+        action.weather === 'sun' &&
+        (state.phase === 1 || state.phase === 2)
+      ) {
+        clearRainbowTimer();
+        setShowRainbow(true);
+        audio.playSfx('rainbow');
+        rainbowTimerRef.current = window.setTimeout(() => {
+          rainbowTimerRef.current = 0;
+          setShowRainbow(false);
+        }, 6500);
+      } else if (action.weather === 'rain') {
+        clearRainbowTimer();
+        setShowRainbow(false);
+      }
       say(
         action.weather === 'rain'
           ? '滴答滴答，下小雨啦。撑起伞，也可以一起野餐。'
@@ -324,20 +390,78 @@ export default function App() {
   }, [draggedFood?.food, performFeed]);
 
   function move(type: 'NEXT' | 'BACK' | 'RESET') {
+    if (captureStage !== 'idle' || retaking) return;
     if (type === 'NEXT' && state.phase === 2) {
-      audio.playSfx('shutter');
-      const unified = stageRef.current?.capturePhoto();
-      setStagePhoto(unified);
-      const photos: Portraits = {};
-      for (const animal of ANIMALS) {
-        const portrait = puppets.current[animal]?.snapshot();
-        if (portrait) photos[animal] = portrait;
+      setBasketOpen(false);
+      setDraggedFood(null);
+      if (reduced) {
+        audio.playSfx('shutter');
+        captureStageSnapshots();
+        setPhotoRainbow(showRainbow);
+        setPhotoNonce((n) => n + 1);
+        dispatch({ type });
+        setFeedback('');
+        warmPhaseAudio(3);
+        audio.speak(chapters[3]!.prompt);
+        audio.setAmbient('none');
+        return;
       }
-      setPortraits(photos);
+
+      clearCeremonyTimers();
+      setCaptureStage('countdown-3');
+      audio.playSfx('countdown3');
+      const preset = PHOTO_POSE_PRESETS[posePreset % PHOTO_POSE_PRESETS.length]!;
+      ceremonyTimersRef.current = [
+        window.setTimeout(() => {
+          setCaptureStage('countdown-2');
+          audio.playSfx('countdown2');
+          stageRef.current?.lookAt(null, null);
+          for (const animal of ANIMALS) {
+            puppets.current[animal]?.play(preset.actions[animal]);
+          }
+        }, 450),
+        window.setTimeout(() => {
+          setCaptureStage('countdown-1');
+          audio.playSfx('countdown1');
+        }, 900),
+        window.setTimeout(() => {
+          setCaptureStage('flash');
+          audio.playSfx('shutter');
+          captureStageSnapshots();
+          setPhotoRainbow(showRainbow);
+        }, 1350),
+        window.setTimeout(() => {
+          setCaptureStage('idle');
+          setPhotoNonce((n) => n + 1);
+          dispatch({ type: 'NEXT' });
+          setFeedback('');
+          warmPhaseAudio(3);
+          audio.speak(chapters[3]!.prompt);
+          audio.setAmbient('none');
+        }, 1660),
+      ];
+      return;
+    }
+
+    clearCeremonyTimers();
+    setCaptureStage('idle');
+    setRetaking(false);
+    setSelectedSticker(null);
+    if (type === 'BACK' && state.phase <= 1) {
+      clearRainbowTimer();
+      setShowRainbow(false);
     }
     if (type === 'RESET') {
+      clearRainbowTimer();
+      setShowRainbow(false);
+      setPhotoRainbow(false);
       setStagePhoto(undefined);
       setPortraits({});
+      setStickers([]);
+      setSelectedSticker(null);
+      setPhotoFrame('classic');
+      setPosePreset(0);
+      setPhotoNonce(0);
       trackerRef.current.reset();
     }
     dispatch({ type });
@@ -356,11 +480,95 @@ export default function App() {
     audio.setAmbient(nextPhase === 1 || nextPhase === 2 ? state.weather : 'none');
   }
 
+  function handleRetakePhoto() {
+    if (state.phase !== 3 || retaking || captureStage !== 'idle') return;
+    const nextPreset = (posePreset + 1) % PHOTO_POSE_PRESETS.length;
+    setPosePreset(nextPreset);
+    const preset = PHOTO_POSE_PRESETS[nextPreset]!;
+
+    if (reduced) {
+      audio.playSfx('shutter');
+      captureStageSnapshots();
+      setPhotoNonce((n) => n + 1);
+      setFeedback(`咔嚓！换成“${preset.label}”再拍一张！`);
+      return;
+    }
+
+    clearCeremonyTimers();
+    setRetaking(true);
+    setCaptureStage('countdown-1');
+    audio.playSfx('countdown1');
+    ceremonyTimersRef.current = [
+      window.setTimeout(() => {
+        stageRef.current?.lookAt(null, null);
+        for (const animal of ANIMALS) {
+          puppets.current[animal]?.play(preset.actions[animal]);
+        }
+      }, 90),
+      window.setTimeout(() => {
+        setCaptureStage('flash');
+        audio.playSfx('shutter');
+        captureStageSnapshots();
+      }, 540),
+      window.setTimeout(() => {
+        setCaptureStage('idle');
+        setRetaking(false);
+        setPhotoNonce((n) => n + 1);
+        setFeedback(`咔嚓！换成“${preset.label}”又拍好啦！`);
+      }, 840),
+    ];
+  }
+
+  function handleStickerButton(kind: StickerKind) {
+    audio.playSfx('stamp');
+    if (selectedSticker === kind) {
+      setSelectedSticker(null);
+      return;
+    }
+    setSelectedSticker(kind);
+    stickerIdRef.current += 1;
+    const id = stickerIdRef.current;
+    const slot = pickAutoStickerSlot(id - 1);
+    setStickers((prev) => appendSticker(prev, { kind, ...slot }, id));
+  }
+
+  function handleStampAt(x: number, y: number) {
+    if (!selectedSticker) return;
+    audio.playSfx('stamp');
+    stickerIdRef.current += 1;
+    const id = stickerIdRef.current;
+    const rotate = ((id * 11) % 24) - 12;
+    setStickers((prev) =>
+      appendSticker(prev, { kind: selectedSticker, x, y, rotate, scale: 1 }, id),
+    );
+  }
+
+  function handleSelectFrame(frame: PhotoFrameId) {
+    audio.playSfx('stamp');
+    setPhotoFrame(frame);
+  }
+
+  function handleClearStickers() {
+    audio.chime();
+    setStickers([]);
+    setSelectedSticker(null);
+  }
+
+  function handleAnimalBye(animal: Animal) {
+    const choice = pickAnimalReaction(animal, 'wave', state, trackerRef.current);
+    sayChoice(choice, animal);
+  }
+
   async function savePhoto() {
     setSaving(true);
     try {
       const { exportMemory } = await import('./lib/exportMemory');
-      await exportMemory(state, date, portraits, stagePhoto);
+      await exportMemory(state, date, portraits, stagePhoto, {
+        frame: photoFrame,
+        stickers,
+        showRainbow: photoRainbow,
+        posePreset,
+      });
       say('纪念照准备好啦！可以在下载的图片里找到它。');
     } catch (error) {
       say(error instanceof Error ? error.message : '纪念照暂时没有保存成功，请再试一次。');
@@ -425,39 +633,34 @@ export default function App() {
           </div>
         </section>
         <div className="play-stage">
-          {state.phase === 3 && (
-            <section className="memory-section" aria-label="野餐纪念照">
-              <div className="memory-picture">
-                <span className="paper-tape" />
-                <MemoryCard
-                  portraits={portraits}
-                  stagePhoto={stagePhoto}
-                  state={state}
-                  date={date}
-                />
-              </div>
-              <div className="memory-copy">
-                <button
-                  className="picture-button save-picture"
-                  onClick={() => void savePhoto()}
-                  disabled={saving}
-                  aria-label={saving ? '正在准备' : '保存纪念照'}
-                  aria-busy={saving}
-                  title="保存纪念照"
-                >
-                  <JourneyArt phase={3} />
-                  <Icon name="download" />
-                </button>
-                <p className="photo-feedback" role="status">
-                  {feedback || '挥挥手，我们下次再见！'}
-                </p>
-              </div>
-            </section>
+          {state.phase === 3 && !retaking && (
+            <MemoryStudio
+              state={state}
+              date={date}
+              portraits={portraits}
+              stagePhoto={stagePhoto}
+              frame={photoFrame}
+              stickers={stickers}
+              selectedSticker={selectedSticker}
+              showRainbow={photoRainbow}
+              posePreset={posePreset}
+              photoNonce={photoNonce}
+              retaking={retaking}
+              saving={saving}
+              feedback={feedback}
+              onSelectFrame={handleSelectFrame}
+              onStickerButton={handleStickerButton}
+              onStampAt={handleStampAt}
+              onClearStickers={handleClearStickers}
+              onAnimalBye={handleAnimalBye}
+              onRetake={handleRetakePhoto}
+              onSave={() => void savePhoto()}
+            />
           )}
           <PicnicScene
             puppets={puppets.current}
             stageRef={stageRef}
-            hidden={state.phase === 3}
+            hidden={state.phase === 3 && !retaking}
             state={state}
             message={message}
             basketOpen={state.phase === 2 && basketOpen}
@@ -465,6 +668,9 @@ export default function App() {
             basketPulseNonce={basketPulseNonce}
             reactions={reactions}
             draggedFood={draggedFood}
+            showRainbow={showRainbow}
+            captureStage={captureStage}
+            onSfx={audio.playSfx}
             onStartDragHeld={(food, x, y) => startFoodDrag(food, x, y, false)}
             onUmbrellaTap={onUmbrellaTap}
             onFlybyStart={playFlyby}
@@ -512,7 +718,7 @@ export default function App() {
             <motion.button
               key={`next-${cameraPulseNonce}`}
               className={`picture-button picture-next ${cameraEncouraged ? 'camera-ready-glow' : ''} ${cameraPulseNonce > 0 ? 'camera-pulsing' : ''}`}
-              disabled={!canContinue}
+              disabled={!canContinue || captureStage !== 'idle' || retaking}
               aria-label={chapter.next}
               title={chapter.next}
               onClick={() => move(state.phase === 3 ? 'RESET' : 'NEXT')}

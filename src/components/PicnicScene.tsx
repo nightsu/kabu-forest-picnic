@@ -5,7 +5,7 @@ import { ANIMALS, favorites } from '../game/model';
 import { animalNames, blanketNames, discoveryNames, foodNames } from '../game/content';
 import { resolveTouchZone, type TouchZone } from '../game/dialogue';
 import { useAmbientLife } from '../hooks/useAmbientLife';
-import type { AircraftKind, FlybyDirection } from '../lib/SoundEffects';
+import type { AircraftKind, FlybyDirection, SfxKind } from '../lib/SoundEffects';
 import { AnimalArt, BasketArt, BlanketArt, FoodArt, Icon, Sprout } from './Illustrations';
 import { Landscape } from './Landscape';
 import {
@@ -20,12 +20,61 @@ import { DiscoveryFriend } from './DiscoveryFriend';
 import { PicnicShelter } from './PicnicShelter';
 import { ReactionBubble, type AnimalReaction } from './ReactionBubble';
 import { SkyFlyby } from './SkyAircraft';
+import { SkyRainbow } from './SkyRainbow';
 import AnimalPuppet, { type Puppets } from './AnimalPuppet';
 import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
 export type { TouchZone };
+export type ArrivalState = 'peeking' | 'arriving' | 'seated';
+export type CaptureStage = 'idle' | 'countdown-3' | 'countdown-2' | 'countdown-1' | 'flash';
 
 const BLANKETS: readonly Blanket[] = ['peach', 'sage', 'lavender'];
+const GAIT_DURATION_MS: Record<Animal, number> = {
+  rabbit: 920,
+  bear: 1120,
+  squirrel: 820,
+};
+
+function PeekBush({ animal, leaving }: { animal: Animal; leaving: boolean }) {
+  return (
+    <svg
+      className={`peek-bush peek-bush-${animal} ${leaving ? 'peek-bush-leaving' : ''}`}
+      viewBox="0 0 140 68"
+      aria-hidden="true"
+    >
+      <ellipse cx="70" cy="60" rx="56" ry="7" fill="#3a5d3d" opacity=".16" />
+      <g stroke="#4b6c46" strokeWidth="2.6" strokeLinejoin="round">
+        <path
+          d="M16 56c-4-16 10-28 24-22 6-14 24-18 34-8 12-10 30-6 35 10 13-3 24 8 18 20Z"
+          fill="#82b876"
+        />
+        <path
+          d="M28 56c2-11 14-17 24-11 7-10 21-10 28 0 10-6 23 0 25 11Z"
+          fill="#96c988"
+          stroke="none"
+        />
+      </g>
+      {animal === 'rabbit' && (
+        <g>
+          <circle cx="44" cy="41" r="4.5" fill="#f7d7da" stroke="#b9787d" strokeWidth="1.5" />
+          <circle cx="96" cy="43" r="4" fill="#fff2b5" stroke="#c09b44" strokeWidth="1.5" />
+        </g>
+      )}
+      {animal === 'bear' && (
+        <g>
+          <circle cx="52" cy="39" r="3.5" fill="#e58c7e" />
+          <circle cx="88" cy="41" r="3.5" fill="#e58c7e" />
+        </g>
+      )}
+      {animal === 'squirrel' && (
+        <g>
+          <circle cx="46" cy="42" r="4" fill="#f8e39b" stroke="#bc9b44" strokeWidth="1.5" />
+          <circle cx="92" cy="39" r="3.5" fill="#d9ec9c" stroke="#769d52" strokeWidth="1.5" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 interface Props {
   puppets: Puppets;
@@ -39,6 +88,9 @@ interface Props {
   basketPulseNonce?: number;
   reactions?: Partial<Record<Animal, AnimalReaction>>;
   draggedFood?: { food: Food; x: number; y: number } | null;
+  showRainbow?: boolean;
+  captureStage?: CaptureStage;
+  onSfx?: (kind: SfxKind) => void;
   onStartDragHeld?: (food: Food, x: number, y: number) => void;
   onUmbrellaTap?: () => void;
   onFlybyStart?: (kind: AircraftKind, durationSec: number, direction: FlybyDirection) => void;
@@ -69,6 +121,9 @@ export function PicnicScene({
   basketPulseNonce = 0,
   reactions = {},
   draggedFood = null,
+  showRainbow = false,
+  captureStage = 'idle',
+  onSfx,
   onStartDragHeld,
   onUmbrellaTap,
   onFlybyStart,
@@ -86,11 +141,25 @@ export function PicnicScene({
   const [cardFriendIndex, setCardFriendIndex] = useState(0);
   const [basketBounce, setBasketBounce] = useState(0);
   const [umbrellaSplash, setUmbrellaSplash] = useState(0);
+  const [arrivals, setArrivals] = useState<Record<Animal, ArrivalState>>({
+    rabbit: 'seated',
+    bear: 'seated',
+    squirrel: 'seated',
+  });
+  const arrivalsRef = useRef<Record<Animal, ArrivalState>>(arrivals);
+  arrivalsRef.current = arrivals;
+  const scheduledSummonsRef = useRef<Partial<Record<Animal, boolean>>>({});
+  const arrivalTimersRef = useRef<number[]>([]);
   const prevPhaseRef = useRef(state.phase);
+  const servedCountRef = useRef(state.served.length);
+  servedCountRef.current = state.served.length;
   const sceneRef = useRef<HTMLElement>(null);
   const suppressHeldClickRef = useRef(false);
   const reduced = Boolean(useReducedMotion());
+  const displayPhase = state.phase === 3 && !hidden ? 2 : state.phase;
   const animalsVisible = !hidden && state.phase >= 2;
+  const hasPeeking = state.phase === 2 && ANIMALS.some((animal) => arrivals[animal] === 'peeking');
+  const allSeated = ANIMALS.every((animal) => arrivals[animal] === 'seated');
   const remainingFoods = state.packed.filter(
     (food) => !state.served.some((item) => item.food === food),
   );
@@ -98,12 +167,60 @@ export function PicnicScene({
     state.phase === 2 && remainingFoods.length > 0 && !state.selected && !basketOpen;
 
   const ambient = useAmbientLife({
-    active: animalsVisible && !basketOpen,
+    active: animalsVisible && !basketOpen && allSeated && captureStage === 'idle',
     reduced,
     puppets,
     sceneRef,
   });
   const { notifySkyFlyby } = ambient;
+
+  const clearArrivalTimers = useCallback(() => {
+    for (const timer of arrivalTimersRef.current) {
+      window.clearTimeout(timer);
+    }
+    arrivalTimersRef.current = [];
+    scheduledSummonsRef.current = {};
+  }, []);
+
+  const summonAnimal = useCallback(
+    (animal: Animal, delayMs = 0, withSound = true) => {
+      if (arrivalsRef.current[animal] !== 'peeking' || scheduledSummonsRef.current[animal]) {
+        return;
+      }
+      scheduledSummonsRef.current[animal] = true;
+      const startTimer = window.setTimeout(() => {
+        if (arrivalsRef.current[animal] !== 'peeking') return;
+        setArrivals((prev) =>
+          prev[animal] === 'peeking' ? { ...prev, [animal]: 'arriving' } : prev,
+        );
+        if (withSound) {
+          onSfx?.(animal === 'bear' ? 'step' : 'hop');
+        }
+        const settleTimer = window.setTimeout(() => {
+          setArrivals((prev) =>
+            prev[animal] === 'arriving' ? { ...prev, [animal]: 'seated' } : prev,
+          );
+          puppets[animal]?.play('onWave');
+        }, GAIT_DURATION_MS[animal]);
+        arrivalTimersRef.current.push(settleTimer);
+      }, delayMs);
+      arrivalTimersRef.current.push(startTimer);
+    },
+    [onSfx, puppets],
+  );
+
+  const summonAllPeeking = useCallback(
+    (staggerMs = 180) => {
+      let count = 0;
+      for (const animal of ANIMALS) {
+        if (arrivalsRef.current[animal] === 'peeking' && !scheduledSummonsRef.current[animal]) {
+          summonAnimal(animal, count * staggerMs, count === 0 || staggerMs >= 250);
+          count += 1;
+        }
+      }
+    },
+    [summonAnimal],
+  );
 
   const handleFlybyStart = useCallback(
     (kind: AircraftKind, durationSec: number, direction: FlybyDirection) => {
@@ -122,17 +239,38 @@ export function PicnicScene({
   useEffect(() => {
     const prevPhase = prevPhaseRef.current;
     prevPhaseRef.current = state.phase;
-    if (reduced || state.phase !== 2 || prevPhase === 2) return;
-    const timers = ANIMALS.map((animal, index) =>
-      window.setTimeout(
-        () => {
-          puppets[animal]?.play('onWave');
-        },
-        100 + index * 130,
-      ),
-    );
-    return () => timers.forEach(window.clearTimeout);
-  }, [state.phase, reduced, puppets]);
+    clearArrivalTimers();
+
+    if (state.phase !== 2) {
+      setArrivals({ rabbit: 'seated', bear: 'seated', squirrel: 'seated' });
+      return;
+    }
+
+    const shouldPeek = !reduced && prevPhase < 2 && servedCountRef.current === 0;
+    if (!shouldPeek) {
+      setArrivals({ rabbit: 'seated', bear: 'seated', squirrel: 'seated' });
+      if (reduced || prevPhase === 2) return;
+      const timers = ANIMALS.map((animal, index) =>
+        window.setTimeout(
+          () => {
+            puppets[animal]?.play('onWave');
+          },
+          100 + index * 130,
+        ),
+      );
+      arrivalTimersRef.current.push(...timers);
+      return clearArrivalTimers;
+    }
+
+    setArrivals({ rabbit: 'peeking', bear: 'peeking', squirrel: 'peeking' });
+    const autoTimer = window.setTimeout(() => {
+      summonAllPeeking(650);
+    }, 3500);
+    arrivalTimersRef.current.push(autoTimer);
+    return clearArrivalTimers;
+  }, [state.phase, reduced, puppets, clearArrivalTimers, summonAllPeeking]);
+
+  useEffect(() => clearArrivalTimers, [clearArrivalTimers]);
 
   useEffect(() => {
     if (reduced || !animalsVisible) return;
@@ -190,7 +328,7 @@ export function PicnicScene({
   return (
     <section
       ref={sceneRef}
-      className={`picnic-scene phase-${state.phase} weather-${state.weather} ${!reduced ? 'rive-enhanced' : ''}`}
+      className={`picnic-scene phase-${displayPhase} weather-${state.weather} ${!reduced ? 'rive-enhanced' : ''}`}
       aria-label="森林游戏场景"
       hidden={hidden}
     >
@@ -230,12 +368,15 @@ export function PicnicScene({
         </span>
       </motion.button>
       <SkyFlyby
-        active={!hidden && !reduced && state.phase === 2 && state.weather === 'sun'}
-        pausedScheduling={basketOpen}
+        active={!hidden && !reduced && displayPhase === 2 && state.weather === 'sun'}
+        pausedScheduling={basketOpen || captureStage !== 'idle'}
         onStartFlight={handleFlybyStart}
         onEndFlight={onFlybyEnd}
         onPuffCloud={onFlybyTap}
       />
+      {showRainbow && state.weather === 'sun' && (state.phase === 1 || state.phase === 2) && (
+        <SkyRainbow staticMode={reduced} />
+      )}
       <span className="sr-only" data-stage-status role="status" aria-live="polite">
         {message}
       </span>
@@ -282,6 +423,23 @@ export function PicnicScene({
         </>
       )}
       {state.phase >= 2 && <BlanketArt color={state.blanket} className="scene-blanket" />}
+      {hasPeeking && (
+        <motion.button
+          type="button"
+          className="blanket-call-cue"
+          aria-label="喊好朋友过来野餐"
+          onClick={() => {
+            onSfx?.('hop');
+            summonAllPeeking(160);
+          }}
+          initial={reduced ? undefined : { opacity: 0, scale: 0.84 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileTap={reduced ? undefined : { scale: 0.92 }}
+        >
+          <span className="blanket-call-ring" aria-hidden="true" />
+          <Icon name="heart" />
+        </motion.button>
+      )}
       {state.phase !== 1 && (
         <div className="scene-basket-anchor">
           {state.phase === 2 && state.selected && (
@@ -344,6 +502,9 @@ export function PicnicScene({
             aria-expanded={state.phase === 2 ? basketOpen : undefined}
             onClick={() => {
               setBasketBounce((n) => n + 1);
+              if (state.phase === 2) {
+                summonAllPeeking(180);
+              }
               onBasketTap?.();
             }}
             whileHover={reduced ? undefined : { scale: 1.04 }}
@@ -368,15 +529,25 @@ export function PicnicScene({
       {ANIMALS.map((animal) => {
         const servings = state.served.filter((item) => item.animal === animal);
         const plateContents = servings.map((item) => foodNames[item.food]);
+        const arrivalState = state.phase === 2 ? arrivals[animal] : 'seated';
         return (
           <motion.button
             key={animal}
             type="button"
             className={`animal animal-${animal} ${state.selected ? 'ready-to-share' : ''} ${!animalsVisible ? 'animal-parked' : ''}`}
+            data-arrival={arrivalState}
             aria-label={animalNames[animal]}
             aria-hidden={!animalsVisible || undefined}
             tabIndex={!animalsVisible ? -1 : undefined}
             onClick={(event) => {
+              if (state.phase === 2 && arrivalsRef.current[animal] === 'peeking') {
+                if (!state.selected) {
+                  summonAnimal(animal, 0, true);
+                  onAnimal(animal, 'wave');
+                  return;
+                }
+                summonAllPeeking(120);
+              }
               const rect = event.currentTarget.getBoundingClientRect();
               const y = (event.clientY - rect.top) / rect.height;
               const x = (event.clientX - rect.left) / rect.width;
@@ -388,39 +559,46 @@ export function PicnicScene({
             whileTap={reduced ? { scale: 0.92 } : undefined}
           >
             {animal === 'squirrel' && <span className="squirrel-tail-hit" aria-hidden="true" />}
-            <div className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}>
-              <AnimalArt
-                key={plays[animal] ?? 0}
-                animal={animal}
-                happy={state.phase === 3}
-                gesture={
-                  servings.length > 0 && lastAction[animal] === 'eat'
-                    ? 'eat'
-                    : plays[animal]
-                      ? 'greet'
-                      : undefined
-                }
-              />
-              {!reduced && (
-                <AnimalPuppet
+            <div className={`animal-gait animal-gait-${arrivalState}`}>
+              <div className={plays[animal] ? 'animal-portrait animal-playing' : 'animal-portrait'}>
+                <AnimalArt
+                  key={plays[animal] ?? 0}
                   animal={animal}
-                  selected={state.selected}
-                  rain={state.weather === 'rain'}
-                  daisy={daisy}
-                  speaking={speakingAnimal === animal}
-                  paused={!animalsVisible}
-                  puppets={puppets}
+                  happy={state.phase === 3}
+                  gesture={
+                    servings.length > 0 && lastAction[animal] === 'eat'
+                      ? 'eat'
+                      : plays[animal]
+                        ? 'greet'
+                        : undefined
+                  }
                 />
+                {!reduced && (
+                  <AnimalPuppet
+                    animal={animal}
+                    selected={state.selected}
+                    rain={state.weather === 'rain'}
+                    daisy={daisy}
+                    speaking={speakingAnimal === animal}
+                    paused={!animalsVisible}
+                    puppets={puppets}
+                  />
+                )}
+              </div>
+              {state.phase === 2 && arrivalState === 'seated' && (
+                <ReactionBubble animal={animal} reaction={reactions[animal]} />
               )}
             </div>
-            {state.phase === 2 && <ReactionBubble animal={animal} reaction={reactions[animal]} />}
+            {state.phase === 2 && !reduced && arrivalState !== 'seated' && (
+              <PeekBush animal={animal} leaving={arrivalState === 'arriving'} />
+            )}
             <span className="sr-only">
               {animalNames[animal]}
               {servings.length > 0 && <span className="tiny-heart">♥</span>}
             </span>
             {state.phase === 2 && (
               <span
-                className="serving-plate"
+                className={`serving-plate ${arrivalState === 'seated' ? 'serving-plate-seated' : 'serving-plate-hidden'}`}
                 role="img"
                 data-animal-plate={animal}
                 aria-label={
@@ -478,6 +656,7 @@ export function PicnicScene({
                 stageRef.current?.playDiscovery(item);
                 playCompanion(item);
                 ambient.notifyCompanionInteraction(item);
+                summonAllPeeking(180);
                 onDiscover(item);
               }}
             >
@@ -571,6 +750,27 @@ export function PicnicScene({
             </>
           )}
         </>
+      )}
+      {captureStage !== 'idle' && (
+        <div
+          className={`camera-ceremony camera-ceremony-${captureStage}`}
+          aria-live="assertive"
+          aria-label="正在拍照留念"
+        >
+          <div className="camera-viewfinder" aria-hidden="true">
+            <span className="vf-corner vf-tl" />
+            <span className="vf-corner vf-tr" />
+            <span className="vf-corner vf-bl" />
+            <span className="vf-corner vf-br" />
+            <span className="vf-focus-ring" />
+          </div>
+          {captureStage.startsWith('countdown-') && (
+            <div key={captureStage} className="camera-countdown-badge">
+              {captureStage.split('-')[1]}
+            </div>
+          )}
+          {captureStage === 'flash' && <div className="camera-flash" aria-hidden="true" />}
+        </div>
       )}
     </section>
   );

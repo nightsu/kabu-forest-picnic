@@ -8,7 +8,14 @@ export type SfxKind =
   | 'boop'
   | 'earFlop'
   | 'tailWhoosh'
-  | 'cloudPuff';
+  | 'cloudPuff'
+  | 'hop'
+  | 'step'
+  | 'rainbow'
+  | 'countdown1'
+  | 'countdown2'
+  | 'countdown3'
+  | 'stamp';
 export type AmbientMode = 'none' | 'sun' | 'rain';
 export type AircraftKind = 'airliner' | 'helicopter' | 'blimp';
 export type FlybyDirection = 'ltr' | 'rtl';
@@ -108,6 +115,32 @@ export class SoundEffects {
             break;
           case 'cloudPuff':
             this.playCloudPuff(audio, now);
+            break;
+          case 'hop':
+            this.playBubble(audio, now, 390, 620, 0.022);
+            this.playBubble(audio, now + 0.11, 460, 720, 0.018);
+            break;
+          case 'step':
+            this.playWoodTap(audio, now, 175, 0.032);
+            this.playWoodTap(audio, now + 0.16, 155, 0.028);
+            break;
+          case 'rainbow':
+            [523.25, 587.33, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              this.playBubble(audio, now + idx * 0.075, freq * 0.98, freq, 0.015);
+            });
+            break;
+          case 'countdown3':
+            this.playBubble(audio, now, 523.25, 528, 0.028);
+            break;
+          case 'countdown2':
+            this.playBubble(audio, now, 587.33, 593, 0.03);
+            break;
+          case 'countdown1':
+            this.playBubble(audio, now, 659.25, 666, 0.032);
+            break;
+          case 'stamp':
+            this.playWoodTap(audio, now, 440, 0.03);
+            this.playBubble(audio, now + 0.04, 620, 920, 0.022);
             break;
         }
       })

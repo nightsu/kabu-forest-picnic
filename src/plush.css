@@ -1791,25 +1791,27 @@ body {
     transform: scale(0.84);
   }
   .play-stage .memory-section {
-    padding: 18px 12px 12px;
-    gap: 16px;
+    padding: 12px 12px 10px;
+    gap: 10px;
     justify-content: center;
   }
   .play-stage .memory-picture {
     flex: 0 1 auto;
     width: 100%;
-    max-width: min(100%, 440px);
+    max-width: min(100%, 400px);
   }
+  .play-stage .memory-picture .polaroid-develop > svg,
   .play-stage .memory-picture > svg {
     width: 100%;
     height: auto;
-    max-height: 54svh;
+    max-height: 45svh;
   }
   .play-stage .memory-copy {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    width: 100%;
   }
 }
 
@@ -2185,8 +2187,22 @@ body {
   }
   .play-stage .memory-section {
     height: 100svh;
-    padding: 54px 124px 12px;
-    gap: 12px;
+    padding: 50px 118px 10px;
+    gap: 14px;
+    flex-direction: row;
+  }
+  .play-stage .memory-picture {
+    max-width: min(52vw, 355px);
+    max-height: 100%;
+  }
+  .play-stage .memory-picture .polaroid-develop > svg {
+    max-height: calc(100svh - 72px);
+    width: auto;
+    max-width: 100%;
+  }
+  .play-stage .memory-copy {
+    width: 215px;
+    align-items: stretch;
   }
 }
 
@@ -2755,5 +2771,610 @@ dialog.basket-dialog[open][data-closing] {
   100% {
     opacity: 0;
     transform: scale(calc(var(--puff-scale, 1) * 1.38)) translateY(-14px);
+  }
+}
+
+/* Plan A+ interactive peek & storybook gait arrival */
+.animal-gait {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 90%;
+}
+.animal-gait-peeking {
+  transform-origin: 50% 90%;
+}
+.animal-rabbit .animal-gait-peeking {
+  transform: translate(-18%, -18%) scale(0.72);
+  animation: peek-bob-rabbit 2.4s ease-in-out infinite;
+}
+.animal-bear .animal-gait-peeking {
+  transform: translate(0%, -22%) scale(0.7);
+  animation: peek-sway-bear 2.8s ease-in-out infinite;
+}
+.animal-squirrel .animal-gait-peeking {
+  transform: translate(20%, -16%) scale(0.72);
+  animation: peek-twitch-squirrel 2.1s ease-in-out infinite;
+}
+.animal-rabbit .animal-gait-arriving {
+  animation: gait-rabbit-hop 0.92s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+}
+.animal-bear .animal-gait-arriving {
+  animation: gait-bear-waddle 1.12s ease-in-out forwards;
+}
+.animal-squirrel .animal-gait-arriving {
+  animation: gait-squirrel-scamper 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes peek-bob-rabbit {
+  0%,
+  100% {
+    transform: translate(-18%, -18%) scale(0.72) rotate(-2deg);
+  }
+  50% {
+    transform: translate(-18%, -23%) scale(0.72) rotate(3deg);
+  }
+}
+@keyframes peek-sway-bear {
+  0%,
+  100% {
+    transform: translate(0%, -22%) scale(0.7) rotate(-2.5deg);
+  }
+  50% {
+    transform: translate(0%, -20%) scale(0.7) rotate(2.5deg);
+  }
+}
+@keyframes peek-twitch-squirrel {
+  0%,
+  65%,
+  100% {
+    transform: translate(20%, -16%) scale(0.72) rotate(0deg);
+  }
+  75% {
+    transform: translate(19%, -19%) scale(0.73) rotate(-4deg);
+  }
+  88% {
+    transform: translate(20%, -16%) scale(0.72) rotate(3deg);
+  }
+}
+@keyframes gait-rabbit-hop {
+  0% {
+    transform: translate(-18%, -18%) scale(0.72);
+  }
+  20% {
+    transform: translate(-12%, -34%) scale(0.8, 0.86);
+  }
+  42% {
+    transform: translate(-8%, -4%) scale(0.92, 0.84);
+  }
+  62% {
+    transform: translate(-3%, -24%) scale(0.94, 1.03);
+  }
+  84% {
+    transform: translate(0, 3%) scale(1.05, 0.94);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes gait-bear-waddle {
+  0% {
+    transform: translate(0%, -22%) scale(0.7) rotate(0deg);
+  }
+  24% {
+    transform: translate(-4%, -16%) scale(0.78) rotate(-6deg);
+  }
+  48% {
+    transform: translate(4%, -10%) scale(0.86) rotate(5.5deg);
+  }
+  72% {
+    transform: translate(-2%, -4%) scale(0.95) rotate(-4deg);
+  }
+  88% {
+    transform: translate(0, 2%) scale(1.03, 0.96) rotate(1.5deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+}
+@keyframes gait-squirrel-scamper {
+  0% {
+    transform: translate(20%, -16%) scale(0.72) rotate(3deg);
+  }
+  28% {
+    transform: translate(11%, -26%) scale(0.84) rotate(-5deg);
+  }
+  56% {
+    transform: translate(3%, -6%) scale(0.94) rotate(-3deg);
+  }
+  78% {
+    transform: translate(-2%, -10%) scale(1.03, 0.96) rotate(2deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+}
+.peek-bush {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 112%;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.45s ease-out;
+}
+.animal-rabbit .peek-bush {
+  transform: translate(-64%, -12%);
+}
+.animal-bear .peek-bush {
+  transform: translate(-50%, -15%);
+}
+.animal-squirrel .peek-bush {
+  transform: translate(-34%, -10%);
+}
+.peek-bush-leaving {
+  opacity: 0;
+  transform: translate(-50%, 10%) scale(0.9);
+}
+.serving-plate {
+  transition:
+    opacity 0.34s ease-out,
+    transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+.serving-plate-hidden {
+  opacity: 0;
+  transform: scale(0.65);
+  pointer-events: none;
+}
+.serving-plate-seated {
+  opacity: 1;
+  transform: scale(1);
+}
+.blanket-call-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  translate: -50% 0;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #fffdf5ed;
+  border: 2px dashed #7aa37d;
+  color: #e67e7b;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  box-shadow: 0 6px 16px #37553b24;
+}
+.blanket-call-cue .icon {
+  width: 26px;
+  height: 26px;
+  fill: #f28b88;
+  stroke: #a14b4b;
+}
+.blanket-call-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid #88b98b;
+  animation: call-ring-pulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes call-ring-pulse {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.36);
+  }
+}
+
+/* Rain-to-sun storybook rainbow */
+.sky-rainbow-live {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  width: min(560px, 66cqw);
+  height: auto;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+  animation: rainbow-appear-fade 6.5s ease-in-out forwards;
+}
+.sky-rainbow-arc {
+  stroke-dasharray: 720;
+  stroke-dashoffset: 720;
+  animation: rainbow-draw 1.4s ease-out forwards;
+}
+@keyframes rainbow-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rainbow-appear-fade {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.85;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Camera 3-2-1 ceremony & gentle cream flash */
+.camera-ceremony {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: all;
+  display: grid;
+  place-items: center;
+}
+.camera-viewfinder {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+}
+.vf-corner {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-color: #fffdf5eb;
+  border-style: solid;
+  filter: drop-shadow(0 2px 4px #2f433540);
+}
+.vf-tl {
+  top: 0;
+  left: 0;
+  border-width: 4px 0 0 4px;
+  border-top-left-radius: 10px;
+}
+.vf-tr {
+  top: 0;
+  right: 0;
+  border-width: 4px 4px 0 0;
+  border-top-right-radius: 10px;
+}
+.vf-bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 4px 4px;
+  border-bottom-left-radius: 10px;
+}
+.vf-br {
+  bottom: 0;
+  right: 0;
+  border-width: 0 4px 4px 0;
+  border-bottom-right-radius: 10px;
+}
+.vf-focus-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dashed #fffdf5b8;
+}
+.camera-countdown-badge {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #fffdf4ed;
+  border: 3px solid #e0b75b;
+  color: #4f6f57;
+  font-family: 'Noto Serif SC', 'Songti SC', serif;
+  font-size: 38px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px #2f453633;
+  animation: countdown-pop 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+@keyframes countdown-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.camera-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffef6;
+  animation: camera-flash-fade 0.34s ease-out forwards;
+}
+@keyframes camera-flash-fade {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Phase 3 Polaroid develop & Memory Studio */
+.polaroid-develop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.polaroid-develop > svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.polaroid-develop-live {
+  animation: polaroid-emerge 0.72s ease-out;
+}
+@keyframes polaroid-emerge {
+  0% {
+    filter: brightness(1.38) saturate(0.45);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+}
+.memory-picture-stamping {
+  cursor: crosshair;
+}
+.memory-animal-hotspots {
+  position: absolute;
+  left: 2.6%;
+  right: 2.6%;
+  top: 4%;
+  bottom: 28%;
+  pointer-events: none;
+}
+.memory-animal-hotspot {
+  position: absolute;
+  top: 28%;
+  width: 13.5%;
+  height: 52%;
+  transform: translateX(-50%);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0;
+  pointer-events: auto;
+}
+.memory-animal-hotspot:hover {
+  background: #fffdf526;
+}
+.memory-bye-heart {
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  transform: translateX(-50%);
+  color: #ef7b83;
+  animation: bye-heart-float 0.95s ease-out forwards;
+  pointer-events: none;
+}
+.memory-bye-heart .icon {
+  width: 22px;
+  height: 22px;
+  fill: #ef7b83;
+  stroke: #964147;
+}
+@keyframes bye-heart-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px) scale(0.95);
+  }
+}
+.memory-copy {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.memory-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fffdf5de;
+  border: 1.5px dashed #b9c5ad;
+  box-shadow: 0 6px 16px #37553b16;
+}
+.memory-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.sticker-tool-btn,
+.sticker-clear-btn {
+  width: 38px;
+  height: 38px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f5f3e6;
+  border: 1.5px solid #d7d2bd;
+  display: grid;
+  place-items: center;
+}
+.sticker-tool-btn svg {
+  width: 100%;
+  height: 100%;
+}
+.sticker-tool-btn.active {
+  background: #dff2e8;
+  border: 2px solid #478d7b;
+  box-shadow: 0 2px 8px #2f695628;
+}
+.sticker-clear-btn {
+  color: #846a5d;
+}
+.sticker-clear-btn:disabled {
+  opacity: 0.35;
+}
+.sticker-clear-btn .icon {
+  width: 17px;
+  height: 17px;
+}
+.frame-swatch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid;
+  display: grid;
+  place-items: center;
+  color: #426451;
+}
+.frame-swatch-btn.active {
+  box-shadow: 0 0 0 2.5px #478d7b;
+  transform: scale(1.06);
+}
+.frame-swatch-btn .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.8;
+}
+.memory-action-row {
+  gap: 10px;
+}
+.retake-photo-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  background: #f4d475;
+  border: 2px solid #c49f42;
+  color: #435d46;
+  box-shadow: 0 3px 0 #c49f42;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.retake-photo-btn .icon {
+  width: 22px;
+  height: 22px;
+}
+.retake-photo-btn .retake-sync-icon {
+  width: 18px;
+  height: 18px;
+}
+.save-picture-subtle {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #edf1e4;
+  border: 1.5px solid #c2cbb2;
+  color: #5d745f;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.save-picture-subtle .icon {
+  width: 20px;
+  height: 20px;
+}
+.memory-copy .photo-feedback {
+  text-align: center;
+  font-size: 11px;
+  min-height: 24px;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .memory-copy {
+    width: 100%;
+    max-width: 380px;
+  }
+  .memory-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .sticker-tool-btn,
+  .sticker-clear-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .frame-swatch-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .retake-photo-btn,
+  .save-picture-subtle {
+    height: 42px;
+  }
+  .save-picture-subtle {
+    width: 42px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .memory-toolbar {
+    padding: 8px;
+    gap: 7px;
+  }
+  .sticker-tool-btn,
+  .sticker-clear-btn {
+    width: 30px;
+    height: 30px;
+    padding: 3px;
+  }
+  .frame-swatch-btn {
+    width: 26px;
+    height: 26px;
+  }
+  .retake-photo-btn,
+  .save-picture-subtle {
+    height: 38px;
+  }
+  .save-picture-subtle {
+    width: 38px;
+  }
+  .memory-copy .photo-feedback {
+    font-size: 9px;
+    min-height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animal-gait,
+  .blanket-call-ring,
+  .sky-rainbow-live,
+  .sky-rainbow-arc,
+  .camera-countdown-badge,
+  .camera-flash,
+  .polaroid-develop-live,
+  .memory-bye-heart {
+    animation: none !important;
+  }
+  .animal-gait-peeking {
+    transform: none !important;
   }
 }

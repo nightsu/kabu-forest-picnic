@@ -386,6 +386,15 @@ try {
       1,
       'Photo preserves food ownership',
     );
+    await page.getByRole('button', { name: '和小熊挥手再见' }).click();
+    assert.match(await page.locator('.photo-feedback').textContent(), /下次再一起玩吧/);
+    await page.getByRole('button', { name: '小星星贴纸' }).click();
+    assert.equal(await page.locator('[data-memory-sticker="star"]').count(), 1);
+    await page.getByRole('button', { name: '森林小叶相纸' }).click();
+    assert.equal(await page.locator('[data-frame="meadow"]').count(), 1);
+    await page.getByRole('button', { name: '换个姿势再拍一张' }).click();
+    assert.equal(await page.locator('[data-pose-preset="1"]').count(), 1);
+    await assertOneScreen(page);
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: '保存纪念照' }).click();
     const photo = await download;
@@ -618,9 +627,52 @@ try {
   await landscape.getByRole('button', { name: '小熊', exact: true }).tap();
   await landscape.getByRole('button', { name: '拍张纪念照' }).tap();
   await landscape.getByRole('img', { name: '卡布的野餐纪念照' }).waitFor();
+  assert.equal(
+    await landscape.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        document.documentElement.scrollHeight <= innerHeight + 1,
+    ),
+    true,
+    'Landscape photo studio fits one screen without overflow',
+  );
   await landscape.screenshot({ path: join(output, 'photo-landscape-844.png'), fullPage: true });
   await landscapeContext.close();
   console.log('PASS mobile landscape immersive storybook mode at 844x390');
+
+  // Verify Plan A+ peeking arrival, rain-to-sun rainbow, and 3-2-1 photo ceremony under full motion
+  const liveMotionContext = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+  });
+  const live = await liveMotionContext.newPage();
+  live.on('pageerror', (error) => failures.push(error.message));
+  await live.goto(base);
+  await live.getByRole('button', { name: '装入草莓' }).click();
+  await live.getByRole('button', { name: '出发去森林' }).click();
+  await live.getByRole('button', { name: '去野餐' }).click();
+  await live.locator('.animal-rabbit[data-arrival="peeking"]').waitFor();
+  await live.locator('.blanket-call-cue').waitFor();
+  await live.getByRole('button', { name: '小兔', exact: true }).click();
+  await live.locator('.animal-rabbit[data-arrival="seated"]').waitFor({ timeout: 3000 });
+  await live.getByRole('button', { name: '喊好朋友过来野餐' }).click();
+  await live.locator('.animal-bear[data-arrival="seated"]').waitFor({ timeout: 3000 });
+  await live.locator('.animal-squirrel[data-arrival="seated"]').waitFor({ timeout: 3000 });
+  assert.equal(await live.locator('.blanket-call-cue').count(), 0);
+  await live.getByRole('button', { name: '变成下雨天' }).click();
+  await live.getByRole('button', { name: '变成晴天' }).click();
+  await live.locator('.sky-rainbow-live').waitFor();
+  await live.getByRole('button', { name: '打开野餐篮' }).click();
+  await live.getByRole('button', { name: '选择草莓' }).click();
+  await live.getByRole('button', { name: '小熊', exact: true }).click();
+  await live.getByRole('button', { name: '拍张纪念照' }).click();
+  await live.locator('.camera-ceremony').waitFor();
+  await live.getByRole('heading', { name: '留下回忆' }).waitFor({ timeout: 4000 });
+  assert.equal(await live.locator('[data-memory-rainbow="true"]').count(), 1);
+  await live.getByRole('button', { name: '换个姿势再拍一张' }).click();
+  await live.locator('[data-pose-preset="1"]').waitFor({ timeout: 3000 });
+  await liveMotionContext.close();
+  console.log('PASS Plan A+ peeking arrival, rainbow Easter egg, 3-2-1 ceremony, and retake');
+
   assert.deepEqual(failures, []);
   console.log('PASS touch companions, keyboard gestures, reduced motion, and optional exploration');
 } finally {
