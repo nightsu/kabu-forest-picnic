@@ -410,26 +410,38 @@ export default function App() {
       clearCeremonyTimers();
       setCaptureStage('countdown-3');
       audio.playSfx('countdown3');
+      audio.speakById('photo-count-3', { restart: true });
+      stageRef.current?.lookAt(null, null);
       const preset = PHOTO_POSE_PRESETS[posePreset % PHOTO_POSE_PRESETS.length]!;
       ceremonyTimersRef.current = [
         window.setTimeout(() => {
           setCaptureStage('countdown-2');
           audio.playSfx('countdown2');
+          audio.speakById('photo-count-2', { restart: true });
           stageRef.current?.lookAt(null, null);
           for (const animal of ANIMALS) {
             puppets.current[animal]?.play(preset.actions[animal]);
           }
-        }, 450),
+        }, 900),
         window.setTimeout(() => {
           setCaptureStage('countdown-1');
           audio.playSfx('countdown1');
-        }, 900),
+          audio.speakById('photo-count-1', { restart: true });
+        }, 1800),
+        window.setTimeout(() => {
+          setCaptureStage('cheese');
+          audio.speakById('photo-cheese', { restart: true });
+          stageRef.current?.lookAt(null, null);
+          for (const animal of ANIMALS) {
+            puppets.current[animal]?.play(preset.actions[animal]);
+          }
+        }, 2700),
         window.setTimeout(() => {
           setCaptureStage('flash');
           audio.playSfx('shutter');
           captureStageSnapshots();
           setPhotoRainbow(showRainbow);
-        }, 1350),
+        }, 3550),
         window.setTimeout(() => {
           setCaptureStage('idle');
           setPhotoNonce((n) => n + 1);
@@ -438,7 +450,7 @@ export default function App() {
           warmPhaseAudio(3);
           audio.speak(chapters[3]!.prompt);
           audio.setAmbient('none');
-        }, 1660),
+        }, 3900),
       ];
       return;
     }
@@ -496,8 +508,9 @@ export default function App() {
 
     clearCeremonyTimers();
     setRetaking(true);
-    setCaptureStage('countdown-1');
+    setCaptureStage('cheese');
     audio.playSfx('countdown1');
+    audio.speakById('photo-cheese', { restart: true });
     ceremonyTimersRef.current = [
       window.setTimeout(() => {
         stageRef.current?.lookAt(null, null);
@@ -509,13 +522,13 @@ export default function App() {
         setCaptureStage('flash');
         audio.playSfx('shutter');
         captureStageSnapshots();
-      }, 540),
+      }, 820),
       window.setTimeout(() => {
         setCaptureStage('idle');
         setRetaking(false);
         setPhotoNonce((n) => n + 1);
         setFeedback(`咔嚓！换成“${preset.label}”又拍好啦！`);
-      }, 840),
+      }, 1140),
     ];
   }
 

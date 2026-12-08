@@ -10,6 +10,14 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:5173';
 const output = process.env.ARTIFACT_DIR || 'test-results';
 await mkdir(output, { recursive: true });
 const failures = [];
+function boxesOverlap(a, b) {
+  return !(
+    a.x + a.width <= b.x + 1 ||
+    b.x + b.width <= a.x + 1 ||
+    a.y + a.height <= b.y + 1 ||
+    b.y + b.height <= a.y + 1
+  );
+}
 async function assertOneScreen(page) {
   await page.waitForFunction(() => {
     const stage = document.querySelector('.play-stage');
@@ -25,10 +33,28 @@ async function assertOneScreen(page) {
     0,
     'No blanket controls during the picnic',
   );
-  const dock = await page.locator('.journey-actions').boundingBox();
+  const vp = page.viewportSize();
+  const navBoxes = [];
+  for (const btn of await page.locator('.journey-actions .picture-button:visible').all()) {
+    const navBox = await btn.boundingBox();
+    if (navBox) navBoxes.push(navBox);
+  }
   for (const food of await page.locator('.food-option').all()) {
     const box = await food.boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= dock.y, 'Every food is visible above navigation');
+    assert.ok(
+      box.x >= 0 &&
+        box.y >= 0 &&
+        box.x + box.width <= vp.width + 1 &&
+        box.y + box.height <= vp.height + 1,
+      'Every food stays visible inside the viewport',
+    );
+    for (const navBox of navBoxes) {
+      assert.equal(
+        boxesOverlap(box, navBox),
+        false,
+        'Floating food dock never overlaps corner navigation buttons',
+      );
+    }
   }
 }
 try {
@@ -55,6 +81,16 @@ try {
     await assertOneScreen(page);
     const weather = await page.locator('.weather-button').boundingBox();
     const sceneBounds = await page.locator('.picnic-scene').boundingBox();
+    const headerActions = await page.locator('.header-actions').boundingBox();
+    assert.ok(
+      sceneBounds.width >= viewport.width - 1 && sceneBounds.height >= viewport.height - 1,
+      `Immersive stage fills the full viewport at ${viewport.width}x${viewport.height}`,
+    );
+    assert.equal(
+      boxesOverlap(weather, headerActions),
+      false,
+      'Weather button stays clear of the floating top-right actions pill',
+    );
     assert.ok(
       weather.width >= 88 && weather.height >= 88,
       'Weather has a prominent child-sized target',
@@ -156,8 +192,21 @@ try {
     assert.equal(await page.locator('.food-tray').count(), 0, 'Phase 2 hides bottom food tray');
     assert.equal(await page.locator('.serving-plate').count(), 3, 'Each friend has a small plate');
     assert.equal(await page.locator('.animal-treat').count(), 0, 'No food count badges');
+    const picnicBackBox = await page.getByRole('button', { name: '回去看看' }).boundingBox();
     const picnicNextBox = await page.getByRole('button', { name: '拍张纪念照' }).boundingBox();
     assert.ok(Math.abs(picnicNextBox.y - nextBox.y) < 2, 'Picnic keeps the same navigation anchor');
+    const basketBox = await page.locator('.scene-basket').boundingBox();
+    assert.equal(
+      boxesOverlap(basketBox, picnicBackBox),
+      false,
+      `Picnic basket stays clear of the floating back button at ${viewport.width}px`,
+    );
+    const frogBox = await page.locator('.companion-frog').boundingBox();
+    assert.equal(
+      boxesOverlap(frogBox, picnicNextBox),
+      false,
+      `Frog companion stays clear of the floating photo button at ${viewport.width}px`,
+    );
     await page.getByRole('button', { name: '和蝴蝶玩', exact: true }).click();
     await assertOneScreen(page);
     await page.getByRole('button', { name: '和小青蛙玩', exact: true }).click();
@@ -653,10 +702,10 @@ try {
   await live.locator('.animal-rabbit[data-arrival="peeking"]').waitFor();
   await live.locator('.blanket-call-cue').waitFor();
   await live.getByRole('button', { name: '小兔', exact: true }).click();
-  await live.locator('.animal-rabbit[data-arrival="seated"]').waitFor({ timeout: 3000 });
   await live.getByRole('button', { name: '喊好朋友过来野餐' }).click();
-  await live.locator('.animal-bear[data-arrival="seated"]').waitFor({ timeout: 3000 });
-  await live.locator('.animal-squirrel[data-arrival="seated"]').waitFor({ timeout: 3000 });
+  await live.locator('.animal-rabbit[data-arrival="seated"]').waitFor({ timeout: 6000 });
+  await live.locator('.animal-bear[data-arrival="seated"]').waitFor({ timeout: 6000 });
+  await live.locator('.animal-squirrel[data-arrival="seated"]').waitFor({ timeout: 6000 });
   assert.equal(await live.locator('.blanket-call-cue').count(), 0);
   await live.getByRole('button', { name: '变成下雨天' }).click();
   await live.getByRole('button', { name: '变成晴天' }).click();
@@ -666,10 +715,10 @@ try {
   await live.getByRole('button', { name: '小熊', exact: true }).click();
   await live.getByRole('button', { name: '拍张纪念照' }).click();
   await live.locator('.camera-ceremony').waitFor();
-  await live.getByRole('heading', { name: '留下回忆' }).waitFor({ timeout: 4000 });
+  await live.getByRole('heading', { name: '留下回忆' }).waitFor({ timeout: 10000 });
   assert.equal(await live.locator('[data-memory-rainbow="true"]').count(), 1);
   await live.getByRole('button', { name: '换个姿势再拍一张' }).click();
-  await live.locator('[data-pose-preset="1"]').waitFor({ timeout: 3000 });
+  await live.locator('[data-pose-preset="1"]').waitFor({ timeout: 6000 });
   await liveMotionContext.close();
   console.log('PASS Plan A+ peeking arrival, rainbow Easter egg, 3-2-1 ceremony, and retake');
 

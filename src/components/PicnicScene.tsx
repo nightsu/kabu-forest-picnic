@@ -26,7 +26,13 @@ import { PicnicStageRive, type StageController } from './PicnicStageRive';
 
 export type { TouchZone };
 export type ArrivalState = 'peeking' | 'arriving' | 'seated';
-export type CaptureStage = 'idle' | 'countdown-3' | 'countdown-2' | 'countdown-1' | 'flash';
+export type CaptureStage =
+  | 'idle'
+  | 'countdown-3'
+  | 'countdown-2'
+  | 'countdown-1'
+  | 'cheese'
+  | 'flash';
 
 const BLANKETS: readonly Blanket[] = ['peach', 'sage', 'lavender'];
 const GAIT_DURATION_MS: Record<Animal, number> = {
@@ -150,6 +156,7 @@ export function PicnicScene({
   arrivalsRef.current = arrivals;
   const scheduledSummonsRef = useRef<Partial<Record<Animal, boolean>>>({});
   const arrivalTimersRef = useRef<number[]>([]);
+  const autoArrivalTimerRef = useRef(0);
   const prevPhaseRef = useRef(state.phase);
   const servedCountRef = useRef(state.served.length);
   servedCountRef.current = state.served.length;
@@ -179,6 +186,10 @@ export function PicnicScene({
       window.clearTimeout(timer);
     }
     arrivalTimersRef.current = [];
+    if (autoArrivalTimerRef.current) {
+      window.clearTimeout(autoArrivalTimerRef.current);
+      autoArrivalTimerRef.current = 0;
+    }
     scheduledSummonsRef.current = {};
   }, []);
 
@@ -211,6 +222,10 @@ export function PicnicScene({
 
   const summonAllPeeking = useCallback(
     (staggerMs = 180) => {
+      if (autoArrivalTimerRef.current) {
+        window.clearTimeout(autoArrivalTimerRef.current);
+        autoArrivalTimerRef.current = 0;
+      }
       let count = 0;
       for (const animal of ANIMALS) {
         if (arrivalsRef.current[animal] === 'peeking' && !scheduledSummonsRef.current[animal]) {
@@ -220,6 +235,19 @@ export function PicnicScene({
       }
     },
     [summonAnimal],
+  );
+
+  const scheduleAutoArrival = useCallback(
+    (delayMs = 3500) => {
+      if (autoArrivalTimerRef.current) {
+        window.clearTimeout(autoArrivalTimerRef.current);
+      }
+      autoArrivalTimerRef.current = window.setTimeout(() => {
+        autoArrivalTimerRef.current = 0;
+        summonAllPeeking(650);
+      }, delayMs);
+    },
+    [summonAllPeeking],
   );
 
   const handleFlybyStart = useCallback(
@@ -263,12 +291,9 @@ export function PicnicScene({
     }
 
     setArrivals({ rabbit: 'peeking', bear: 'peeking', squirrel: 'peeking' });
-    const autoTimer = window.setTimeout(() => {
-      summonAllPeeking(650);
-    }, 3500);
-    arrivalTimersRef.current.push(autoTimer);
+    scheduleAutoArrival(3500);
     return clearArrivalTimers;
-  }, [state.phase, reduced, puppets, clearArrivalTimers, summonAllPeeking]);
+  }, [state.phase, reduced, puppets, clearArrivalTimers, scheduleAutoArrival]);
 
   useEffect(() => clearArrivalTimers, [clearArrivalTimers]);
 
@@ -543,6 +568,7 @@ export function PicnicScene({
               if (state.phase === 2 && arrivalsRef.current[animal] === 'peeking') {
                 if (!state.selected) {
                   summonAnimal(animal, 0, true);
+                  scheduleAutoArrival(3500);
                   onAnimal(animal, 'wave');
                   return;
                 }
@@ -764,9 +790,12 @@ export function PicnicScene({
             <span className="vf-corner vf-br" />
             <span className="vf-focus-ring" />
           </div>
-          {captureStage.startsWith('countdown-') && (
-            <div key={captureStage} className="camera-countdown-badge">
-              {captureStage.split('-')[1]}
+          {(captureStage.startsWith('countdown-') || captureStage === 'cheese') && (
+            <div
+              key={captureStage}
+              className={`camera-countdown-badge ${captureStage === 'cheese' ? 'camera-countdown-cheese' : ''}`}
+            >
+              {captureStage === 'cheese' ? '茄子!' : captureStage.split('-')[1]}
             </div>
           )}
           {captureStage === 'flash' && <div className="camera-flash" aria-hidden="true" />}

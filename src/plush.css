@@ -1531,76 +1531,356 @@ body {
   opacity: 0;
 }
 
-/* Plan A: Mobile Portrait — full-bleed stage, compact chrome, single-row food bar */
+/* ==========================================================================
+   Unified Full-Bleed Immersive Storybook Mode (All Devices)
+   ========================================================================== */
+.app-shell {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.site-header {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: calc(18px + env(safe-area-inset-left));
+  right: calc(18px + env(safe-area-inset-right));
+  height: 46px;
+  padding: 0;
+  border: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+.site-header .brand {
+  pointer-events: auto;
+  height: 46px;
+  gap: 9px;
+  background: #f5f4edd9;
+  backdrop-filter: blur(10px);
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  border: 1px dashed #9cb4a0;
+  box-shadow: 0 4px 14px #2f4a3614;
+}
+.site-header .header-actions {
+  pointer-events: auto;
+  height: 46px;
+  min-width: 46px;
+  gap: 6px;
+  padding: 4px 5px;
+  justify-content: center;
+  background: #f5f4edd9;
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  border: 1px dashed #9cb4a0;
+  box-shadow: 0 4px 14px #2f4a3614;
+}
+.brand-name {
+  font-size: 15px;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+}
+.brand-mark svg {
+  width: 21px;
+}
+.sound-toggle {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  flex-shrink: 0;
+  padding: 0;
+}
+.sound-toggle .icon {
+  width: 20px;
+  height: 20px;
+}
+main {
+  display: block;
+  height: 100dvh;
+  padding: 0;
+}
+.play-stage {
+  position: relative;
+  display: block;
+  height: 100dvh;
+  padding: 0;
+}
+.play-stage .picnic-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  --stage-lift: clamp(54px, 9cqh, 114px);
+  --stage-h: min(calc(100cqh - var(--stage-lift)), 54cqw);
+  /* Exact rendered height of the 1200x520 Rive artboard under Fit.Cover (520/1200 = 0.43333) */
+  --art-h: max(var(--stage-h), 43.333cqw);
+}
+.play-stage .picnic-scene .stage-canvas,
+.play-stage .picnic-scene .stage-canopy {
+  top: auto;
+  bottom: var(--stage-lift);
+  height: var(--stage-h);
+}
+.play-stage .picnic-scene .stage-canvas {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 11%,
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 94%, transparent 100%);
+}
+.play-stage .picnic-scene:has(.stage-canvas[data-ready='true']) > .rain-overlay {
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 58%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 32%, transparent 58%);
+}
+/* Anchor every prop, character, cloud, and companion to --art-h so proportions stay identical
+   across PC, iPad, and phone screens without oversized puppets or tiny baskets/clouds. */
+.picnic-scene .scene-blanket,
+.picnic-scene.phase-2 .scene-blanket {
+  width: min(92%, calc(var(--art-h) * 1.25));
+  height: calc(var(--art-h) * 0.365);
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.06);
+  left: 50%;
+}
+.picnic-scene .animal,
+.picnic-scene.phase-2 .animal {
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.195);
+  width: calc(var(--art-h) * 0.295);
+}
+.picnic-scene .animal-rabbit,
+.picnic-scene.phase-2 .animal-rabbit {
+  left: calc(50% - var(--art-h) * 0.315);
+  width: calc(var(--art-h) * 0.295);
+}
+.picnic-scene .animal-bear,
+.picnic-scene.phase-2 .animal-bear {
+  left: 50%;
+  width: calc(var(--art-h) * 0.312);
+}
+.picnic-scene .animal-squirrel,
+.picnic-scene.phase-2 .animal-squirrel {
+  left: calc(50% + var(--art-h) * 0.315);
+  width: calc(var(--art-h) * 0.282);
+}
+.picnic-scene .serving-plate {
+  bottom: -21%;
+  width: 96%;
+  max-width: none;
+}
+.picnic-scene.phase-2 .scene-basket-anchor {
+  left: max(10.5%, calc(50% - var(--art-h) * 0.79));
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.145);
+  width: calc(var(--art-h) * 0.295);
+}
+.picnic-scene.phase-0 .scene-basket-anchor {
+  left: max(24%, calc(50% - var(--art-h) * 0.26));
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.14);
+  width: clamp(112px, calc(var(--art-h) * 0.41), 340px);
+}
+.picnic-scene.phase-0 .indoor-postcard {
+  left: calc(50% - var(--art-h) * 0.09);
+  top: auto;
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.56);
+  width: clamp(88px, calc(var(--art-h) * 0.25), 210px);
+}
+.picnic-scene.phase-0 .indoor-blankets {
+  left: min(76%, calc(50% + var(--art-h) * 0.36));
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.11);
+  gap: clamp(6px, calc(var(--art-h) * 0.018), 14px);
+}
+.picnic-scene.phase-0 .folded-blanket {
+  width: clamp(50px, calc(var(--art-h) * 0.175), 148px);
+}
+.picnic-scene .weather-button {
+  top: max(
+    calc(16px + env(safe-area-inset-top)),
+    calc(100cqh - var(--stage-lift) - var(--art-h) * 0.96)
+  );
+  left: min(74%, calc(50% + var(--art-h) * 0.52));
+  width: clamp(88px, calc(var(--art-h) * 0.225), 205px);
+  height: clamp(88px, calc(var(--art-h) * 0.225), 205px);
+}
+.picnic-scene.phase-0 .weather-button {
+  top: auto;
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.61);
+  left: min(74%, calc(50% + var(--art-h) * 0.34));
+  width: clamp(88px, calc(var(--art-h) * 0.21), 175px);
+  height: clamp(88px, calc(var(--art-h) * 0.21), 175px);
+}
+.picnic-scene.phase-1 .weather-button {
+  left: min(72%, calc(50% + var(--art-h) * 0.42));
+}
+.picnic-scene .discovery-butterfly {
+  left: max(18%, calc(50% - var(--art-h) * 0.56));
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.08);
+  width: clamp(128px, calc(var(--art-h) * 0.42), 340px);
+}
+.picnic-scene .discovery-frog {
+  left: 52%;
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.16);
+  width: clamp(136px, calc(var(--art-h) * 0.44), 360px);
+}
+.picnic-scene .discovery-owl {
+  left: min(82%, calc(50% + var(--art-h) * 0.6));
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.15);
+  width: clamp(126px, calc(var(--art-h) * 0.44), 350px);
+}
+.picnic-scene .companion {
+  width: clamp(46px, calc(var(--art-h) * 0.132), 124px);
+  height: clamp(46px, calc(var(--art-h) * 0.132), 124px);
+}
+.picnic-scene .companion-owl {
+  width: clamp(50px, calc(var(--art-h) * 0.145), 134px);
+  height: clamp(50px, calc(var(--art-h) * 0.145), 134px);
+  left: max(19%, calc(50% - var(--art-h) * 0.56));
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.08);
+}
+.picnic-scene .companion-frog {
+  right: auto;
+  left: min(91%, calc(50% + var(--art-h) * 0.8));
+  transform: translateX(-50%);
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.15);
+}
+.picnic-scene .companion-butterfly {
+  left: max(10%, calc(50% - var(--art-h) * 0.76));
+  top: auto;
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.56);
+}
+.picnic-scene .blanket-call-cue {
+  bottom: calc(var(--stage-lift) + var(--art-h) * 0.18);
+}
+/* Floating frosted food dock at bottom center in Phase 0 */
+.play-stage .food-tray {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: fit-content;
+  max-width: calc(100vw - 348px);
+  margin: 0;
+  padding: 10px 14px;
+  z-index: 24;
+  background: #f7f5ece8;
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  border: 1.5px dashed #9cb4a0;
+  box-shadow: 0 8px 24px #253d2b22;
+}
+.food-options {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.food-option {
+  flex: 0 1 78px;
+  min-width: 56px;
+  padding: 6px 8px;
+}
+.food-option > svg {
+  width: clamp(44px, 5.2vw, 56px);
+  height: clamp(44px, 5.2vw, 56px);
+}
+/* Floating corner picture navigation buttons over the live scene */
+.journey-actions {
+  position: fixed;
+  left: calc(20px + env(safe-area-inset-left));
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  translate: none;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  grid-template-rows: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  background-image: none;
+  pointer-events: none;
+  z-index: 25;
+}
+.journey-actions .picture-button {
+  pointer-events: auto;
+  width: 138px;
+  height: 84px;
+  gap: 10px;
+  padding: 6px 8px;
+  box-shadow:
+    inset 0 3px 6px #bce3c45e,
+    inset 0 -4px 5px #235b4a50,
+    0 5px 0 #2c6659,
+    0 10px 22px #1f3b2e28;
+}
+.journey-actions .picture-button .icon {
+  width: 34px;
+  height: 34px;
+}
+.journey-actions .picture-button .journey-art {
+  transform: scale(0.9);
+}
+/* Full-bleed Phase 3 Memory Studio */
+.play-stage .memory-section {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+  padding: calc(74px + env(safe-area-inset-top)) clamp(28px, 5vw, 72px)
+    calc(114px + env(safe-area-inset-bottom));
+  gap: clamp(22px, 4vw, 54px);
+}
+
+/* Plan A: Mobile Portrait — full-bleed stage, compact floating pills, floating food bar above nav */
 @media (max-width: 760px) and (orientation: portrait) {
-  .app-shell {
-    height: 100dvh;
-    padding: env(safe-area-inset-top) calc(10px + env(safe-area-inset-right)) 0
-      calc(10px + env(safe-area-inset-left));
-    overflow-x: clip;
-  }
   .site-header {
-    height: 52px;
+    top: calc(10px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+    right: calc(10px + env(safe-area-inset-right));
+    height: 40px;
+  }
+  .site-header .brand,
+  .site-header .header-actions {
+    height: 40px;
+    padding: 3px 10px 3px 5px;
+  }
+  .site-header .header-actions {
+    padding: 3px 4px;
+    gap: 4px;
+  }
+  .brand-name {
+    font-size: 13px;
   }
   .brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
   .brand-mark svg {
-    width: 20px;
+    width: 18px;
   }
   .sound-toggle {
-    width: 40px;
-    height: 40px;
-    min-height: 0;
+    width: 32px;
+    height: 32px;
   }
   .sound-toggle .icon {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
   }
-  .progress {
-    padding: 6px 0;
-    margin: 0;
-    gap: 10px;
-  }
-  .progress li {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-  }
-  .progress .journey-art {
-    flex: 0 0 auto;
-    transform: scale(0.58);
-    transform-origin: center;
-  }
-  .journey-check {
-    width: 17px;
-    height: 17px;
-  }
-  .journey-check .icon {
-    width: 11px;
-    height: 11px;
-  }
-  main {
-    padding-top: 0;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
-  .play-stage {
-    padding-bottom: 6px;
-  }
-  /* Full-bleed stage canvas across mobile screen width */
   .play-stage .picnic-scene {
-    margin-inline: -10px;
-    width: calc(100% + 20px);
-    height: 100%;
-    min-height: 240px;
-    border-radius: 0;
-    --stage-lift: clamp(14px, 6cqh, 34px);
+    --stage-lift: calc(104px + env(safe-area-inset-bottom));
+    --stage-h: clamp(208px, 64cqw, 350px);
     background: linear-gradient(180deg, #d9eef5 0%, #e4f2f1 52%, #c2dca4 84%, #c2dca4 100%);
   }
   .play-stage .picnic-scene.phase-0 {
+    --stage-lift: calc(174px + env(safe-area-inset-bottom));
     background: linear-gradient(180deg, #faf4e4 0%, #f4ebd5 56%, #dfb57e 84%, #c28c57 100%);
   }
   .play-stage .picnic-scene.weather-rain {
@@ -1609,14 +1889,11 @@ body {
   .play-stage .picnic-scene.phase-0.weather-rain {
     background: linear-gradient(180deg, #f3ede0 0%, #ebe3d1 56%, #d4aa75 84%, #b88452 100%);
   }
-  /* Size the 1200x520 Rive stage from container width (~64cqw) so ~800px of artboard
-     width stays visible — showing the full picnic blanket, all tassels, and rain canopy
-     without horizontal cropping, while feathering seamlessly into sky and meadow. */
   .play-stage .picnic-scene .stage-canvas,
   .play-stage .picnic-scene .stage-canopy {
     top: auto;
     bottom: var(--stage-lift);
-    height: clamp(208px, 64cqw, 350px);
+    height: var(--stage-h);
   }
   .play-stage .picnic-scene .stage-canvas {
     -webkit-mask-image: linear-gradient(
@@ -1628,45 +1905,42 @@ body {
     );
     mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 94%, transparent 100%);
   }
-  /* Keep subtle rain streaks in the upper sky above the Rive canvas on tall portrait phones */
-  .play-stage .picnic-scene:has(.stage-canvas[data-ready='true']) > .rain-overlay {
-    opacity: 0.45;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 62%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 62%);
-  }
   .picnic-scene .weather-button {
-    top: clamp(10px, 5cqh, 34px);
-    left: 76%;
+    top: calc(64px + env(safe-area-inset-top));
+    left: 74%;
     width: 88px;
     height: 88px;
   }
   .picnic-scene.phase-0 .weather-button {
-    top: clamp(32px, 12cqh, 66px);
-    left: 75%;
+    top: calc(68px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 74%;
     width: 88px;
     height: 88px;
   }
-  .picnic-scene .speech-bubble {
-    top: 12px;
-    left: 12px;
-    width: 44px;
-    height: 44px;
-    padding: 0;
+  .picnic-scene .scene-blanket,
+  .picnic-scene.phase-2 .scene-blanket {
+    width: 90%;
+    height: calc(var(--stage-h) * 0.42);
+    bottom: calc(var(--stage-lift) + 10px);
   }
-  /* Keep animals generously sized for little fingers and centered on the full-width blanket */
-  .picnic-scene .animal {
+  .picnic-scene .animal,
+  .picnic-scene.phase-2 .animal {
     bottom: calc(var(--stage-lift) + clamp(50px, 16cqw, 88px));
     width: clamp(78px, 23cqw, 114px);
   }
-  .picnic-scene .animal-rabbit {
+  .picnic-scene .animal-rabbit,
+  .picnic-scene.phase-2 .animal-rabbit {
     left: 26%;
     width: clamp(78px, 23cqw, 114px);
   }
-  .picnic-scene .animal-bear {
+  .picnic-scene .animal-bear,
+  .picnic-scene.phase-2 .animal-bear {
     left: 50%;
     width: clamp(84px, 25cqw, 122px);
   }
-  .picnic-scene .animal-squirrel {
+  .picnic-scene .animal-squirrel,
+  .picnic-scene.phase-2 .animal-squirrel {
     left: 74%;
     width: clamp(74px, 22cqw, 108px);
   }
@@ -1676,16 +1950,23 @@ body {
   }
   .picnic-scene.phase-2 .scene-basket-anchor {
     left: 13%;
-    bottom: calc(var(--stage-lift) + 2px);
+    bottom: calc(var(--stage-lift) + 6px);
     width: clamp(74px, 21cqw, 92px);
   }
   .picnic-scene .companion-frog {
     right: 5%;
-    bottom: 20px;
+    left: auto;
+    transform: none;
+    bottom: calc(var(--stage-lift) + 12px);
   }
   .picnic-scene .companion-owl {
     left: 29%;
-    bottom: 14px;
+    bottom: calc(var(--stage-lift) + 6px);
+  }
+  .picnic-scene .companion-butterfly {
+    left: 12%;
+    top: 38%;
+    bottom: auto;
   }
   .picnic-scene.phase-0 .scene-basket-anchor {
     left: 27%;
@@ -1694,7 +1975,8 @@ body {
   }
   .picnic-scene.phase-0 .indoor-postcard {
     left: 34%;
-    top: clamp(16px, 7cqh, 54px);
+    top: calc(74px + env(safe-area-inset-top));
+    bottom: auto;
     width: clamp(86px, 24cqw, 120px);
   }
   .picnic-scene.phase-0 .indoor-blankets {
@@ -1735,17 +2017,18 @@ body {
   .picnic-scene .discovery-art > svg {
     height: auto;
   }
-  /* Compact single-row food bar frees ~85px for the stage and centers packed items */
+  /* Narrow portrait phones float the food tray just above the floating corner nav buttons */
   .play-stage .food-tray {
-    margin-top: 8px;
+    bottom: calc(98px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    max-width: 420px;
     padding: 8px 6px;
-    border-radius: 12px;
-    gap: 0;
+    border-radius: 14px;
   }
   .food-options {
     display: flex;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
   }
   .food-option {
     flex: 1 1 0;
@@ -1770,30 +2053,29 @@ body {
     width: 10px;
     height: 10px;
   }
-  /* Compact bottom navigation while preserving child-sized >=96x80 touch targets */
   .journey-actions {
-    width: 100%;
-    height: calc(92px + env(safe-area-inset-bottom));
-    grid-template-rows: 80px;
-    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
   }
-  .picture-button {
+  .journey-actions .picture-button {
     width: 112px;
     height: 80px;
     gap: 6px;
     padding: 4px 6px;
   }
-  .picture-button .icon {
+  .journey-actions .picture-button .icon {
     width: 28px;
     height: 28px;
   }
-  .picture-button .journey-art {
+  .journey-actions .picture-button .journey-art {
     transform: scale(0.84);
   }
   .play-stage .memory-section {
-    padding: 12px 12px 10px;
+    padding: calc(58px + env(safe-area-inset-top)) 12px calc(100px + env(safe-area-inset-bottom));
     gap: 10px;
     justify-content: center;
+    flex-direction: column;
   }
   .play-stage .memory-picture {
     flex: 0 1 auto;
@@ -1804,7 +2086,7 @@ body {
   .play-stage .memory-picture > svg {
     width: 100%;
     height: auto;
-    max-height: 45svh;
+    max-height: 44svh;
   }
   .play-stage .memory-copy {
     display: flex;
@@ -1815,142 +2097,108 @@ body {
   }
 }
 
-/* Tablet Portrait (iPad mini / Air / Pro): compact top chrome and uncropped Rive meadow stage */
+/* Tablet Portrait (iPad mini / Air / Pro): full-bleed stage with generous vertical breathing room */
 @media (min-width: 761px) and (max-width: 1050px) and (orientation: portrait) {
-  .site-header {
-    height: 62px;
+  .play-stage .picnic-scene {
+    --stage-lift: calc(124px + env(safe-area-inset-bottom));
+    --stage-h: 58cqw;
   }
-  .brand-mark {
-    width: 36px;
-    height: 38px;
+  .play-stage .picnic-scene.phase-0 {
+    --stage-lift: calc(132px + env(safe-area-inset-bottom));
   }
-  .brand-mark svg {
-    width: 23px;
+  .picnic-scene .weather-button {
+    top: calc(74px + env(safe-area-inset-top));
+    left: 74%;
+    width: 104px;
+    height: 104px;
   }
-  main {
-    padding-top: 4px;
-    padding-bottom: calc(110px + env(safe-area-inset-bottom));
-  }
-  .journey-actions {
-    height: calc(104px + env(safe-area-inset-bottom));
-    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
-  }
-  .play-stage .picnic-scene.phase-2 {
-    --stage-lift: clamp(24px, 5cqh, 48px);
-  }
-  .play-stage .picnic-scene.phase-2 .stage-canvas,
-  .play-stage .picnic-scene.phase-2 .stage-canopy {
+  .picnic-scene.phase-0 .weather-button {
     top: auto;
-    bottom: var(--stage-lift);
-    height: 58cqw;
-  }
-  .play-stage .picnic-scene.phase-2 .stage-canvas {
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 16%,
-      #000 94%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 94%, transparent 100%);
-  }
-  .play-stage .picnic-scene.phase-2:has(.stage-canvas[data-ready='true']) > .rain-overlay {
-    opacity: 0.45;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 62%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 36%, transparent 62%);
+    bottom: calc(var(--stage-lift) + var(--stage-h) * 0.6);
+    left: 68%;
   }
   .picnic-scene.phase-2 .scene-blanket {
     width: 74%;
     height: 28cqw;
     bottom: calc(var(--stage-lift) + 3.5cqw);
   }
-  .picnic-scene.phase-2 .weather-button {
-    top: clamp(14px, 4cqh, 30px);
-    left: 72%;
-    width: 108px;
-    height: 108px;
-  }
   .picnic-scene.phase-2 .animal {
-    bottom: calc(var(--stage-lift) + 8.7cqw);
-    width: 20cqw;
+    bottom: calc(var(--stage-lift) + var(--art-h) * 0.195);
+    width: calc(var(--art-h) * 0.295);
   }
   .picnic-scene.phase-2 .animal-rabbit {
-    left: 32.5%;
-    width: 20cqw;
+    left: calc(50% - var(--art-h) * 0.315);
+    width: calc(var(--art-h) * 0.295);
   }
   .picnic-scene.phase-2 .animal-bear {
     left: 50%;
-    width: 21.5cqw;
+    width: calc(var(--art-h) * 0.312);
   }
   .picnic-scene.phase-2 .animal-squirrel {
-    left: 67.5%;
-    width: 18.8cqw;
+    left: calc(50% + var(--art-h) * 0.315);
+    width: calc(var(--art-h) * 0.282);
   }
   .picnic-scene.phase-2 .serving-plate {
-    bottom: -22%;
+    bottom: -21%;
     width: 96%;
     max-width: none;
   }
   .picnic-scene.phase-2 .scene-basket-anchor {
-    left: 10.5%;
+    left: 11.5%;
     bottom: calc(var(--stage-lift) + 5.8cqw);
-    width: 17.5cqw;
+    width: calc(var(--art-h) * 0.295);
   }
   .picnic-scene.phase-2 .companion-owl {
-    left: 18%;
+    left: 19%;
     bottom: calc(var(--stage-lift) + 4.2cqw);
   }
   .picnic-scene.phase-2 .companion-frog {
     right: 5.5%;
-    bottom: calc(var(--stage-lift) + 4.2cqw);
+    left: auto;
+    transform: none;
+    bottom: calc(var(--stage-lift) + 5.8cqw);
   }
   .picnic-scene.phase-2 .companion-butterfly {
     left: 14.5%;
     top: auto;
-    bottom: calc(var(--stage-lift) + 35cqw);
+    bottom: calc(var(--stage-lift) + 48cqw);
+  }
+  .play-stage .food-tray {
+    max-width: calc(100vw - 328px);
+    padding: 8px 10px;
+  }
+  .food-options {
+    gap: 6px;
+  }
+  .food-option {
+    flex: 0 1 60px;
+    min-width: 48px;
+    padding: 5px 4px;
+  }
+  .food-option > svg {
+    width: 42px;
+    height: 42px;
   }
 }
 
-/* Plan B: Mobile Landscape — immersive full-screen storybook mode with floating controls */
+/* Plan B: Mobile Landscape — compact floating chrome over full-height 2.16:1 stage */
 @media (orientation: landscape) and (max-height: 520px) {
-  .app-shell {
-    height: 100dvh;
-    padding: 0;
-    position: relative;
-    overflow: hidden;
-  }
   .site-header {
-    position: fixed;
     top: calc(8px + env(safe-area-inset-top));
     left: calc(10px + env(safe-area-inset-left));
     right: calc(10px + env(safe-area-inset-right));
     height: 38px;
-    padding: 0;
-    border: 0;
-    z-index: 25;
-    pointer-events: none;
   }
   .site-header .brand {
-    pointer-events: auto;
     height: 38px;
     gap: 8px;
-    background: #f5f4edd9;
-    backdrop-filter: blur(8px);
     padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px dashed #9cb4a0;
   }
   .site-header .header-actions {
-    pointer-events: auto;
     height: 38px;
     min-width: 38px;
     gap: 4px;
     padding: 3px 4px;
-    justify-content: center;
-    background: #f5f4edd9;
-    backdrop-filter: blur(8px);
-    border-radius: 999px;
-    border: 1px dashed #9cb4a0;
   }
   .brand-name {
     font-size: 12px;
@@ -1965,110 +2213,78 @@ body {
   .sound-toggle {
     width: 30px;
     height: 30px;
-    min-height: 0;
-    flex-shrink: 0;
-    padding: 0;
   }
   .sound-toggle .icon {
     width: 17px;
     height: 17px;
   }
-  .progress {
-    position: fixed;
-    top: 8px;
-    left: 50%;
-    translate: -50% 0;
-    margin: 0;
-    padding: 2px 8px;
-    height: 38px;
-    gap: 6px;
-    z-index: 25;
-    background: #f5f4edd9;
-    backdrop-filter: blur(8px);
-    border-radius: 999px;
-    border: 1px dashed #9cb4a0;
-  }
-  .progress li {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-  }
-  .progress .journey-art {
-    flex: 0 0 auto;
-    transform: scale(0.42);
-    transform-origin: center;
-  }
-  .journey-check {
-    width: 13px;
-    height: 13px;
-  }
-  .journey-check .icon {
-    width: 9px;
-    height: 9px;
-  }
-  main {
-    display: block;
-    height: 100dvh;
-    padding: 0;
-  }
-  .play-stage {
-    position: relative;
-    display: block;
-    height: 100dvh;
-    padding: 0;
-  }
   .play-stage .picnic-scene {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
+    --stage-lift: 0px;
+    --stage-h: 100cqh;
+    --art-h: max(var(--stage-h), 43.333cqw);
+  }
+  .play-stage .picnic-scene .stage-canvas {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .picnic-scene .weather-button {
     top: 52px;
-    left: 84%;
+    left: 82%;
     width: 88px;
     height: 88px;
   }
-  .picnic-scene .speech-bubble {
-    top: 54px;
-    left: 12px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
+  .picnic-scene.phase-0 .weather-button {
+    top: 48px;
+    bottom: auto;
+    left: 70%;
+    width: 88px;
+    height: 88px;
   }
-  /* Lift generously sized animals slightly above the floating bottom food bar */
+  .picnic-scene .scene-blanket,
+  .picnic-scene.phase-2 .scene-blanket {
+    width: 66%;
+    height: 36%;
+    bottom: 6%;
+  }
   .picnic-scene .animal {
     bottom: 22%;
-    width: min(136px, 34cqh);
+    width: calc(var(--art-h) * 0.295);
   }
   .picnic-scene.phase-2 .animal {
-    bottom: 27%;
+    bottom: 24%;
   }
-  .picnic-scene .animal-rabbit {
-    left: 32%;
-    width: min(136px, 34cqh);
+  .picnic-scene .animal-rabbit,
+  .picnic-scene.phase-2 .animal-rabbit {
+    left: calc(50% - var(--art-h) * 0.315);
+    width: calc(var(--art-h) * 0.295);
   }
-  .picnic-scene .animal-bear {
+  .picnic-scene .animal-bear,
+  .picnic-scene.phase-2 .animal-bear {
     left: 50%;
-    width: min(148px, 37cqh);
+    width: calc(var(--art-h) * 0.312);
   }
-  .picnic-scene .animal-squirrel {
-    left: 68%;
-    width: min(128px, 32cqh);
+  .picnic-scene .animal-squirrel,
+  .picnic-scene.phase-2 .animal-squirrel {
+    left: calc(50% + var(--art-h) * 0.315);
+    width: calc(var(--art-h) * 0.282);
   }
   .picnic-scene .serving-plate {
-    bottom: -16px;
+    bottom: -18%;
+    width: 96%;
   }
   .picnic-scene.phase-2 .scene-basket-anchor {
     left: 16.5%;
     bottom: 27%;
-    width: min(100px, 26cqh);
+    width: calc(var(--art-h) * 0.28);
+  }
+  .picnic-scene .companion {
+    width: clamp(46px, calc(var(--art-h) * 0.132), 62px);
+    height: clamp(46px, calc(var(--art-h) * 0.132), 62px);
   }
   .picnic-scene .companion-frog {
     right: 5%;
+    left: auto;
+    transform: none;
     bottom: 28%;
   }
   .picnic-scene .companion-owl {
@@ -2078,6 +2294,7 @@ body {
   .picnic-scene .companion-butterfly {
     left: 16%;
     top: 30%;
+    bottom: auto;
   }
   .picnic-scene.phase-0 .scene-basket-anchor {
     left: 36%;
@@ -2087,6 +2304,7 @@ body {
   .picnic-scene.phase-0 .indoor-postcard {
     left: 43%;
     top: 16%;
+    bottom: auto;
     width: min(102px, 26cqh);
   }
   .picnic-scene.phase-0 .indoor-blankets {
@@ -2097,12 +2315,6 @@ body {
   .picnic-scene.phase-0 .folded-blanket {
     width: min(70px, 18cqh);
     padding: 5px 3px 3px;
-  }
-  .picnic-scene.phase-0 .weather-button {
-    top: 48px;
-    left: 70%;
-    width: 88px;
-    height: 88px;
   }
   .picnic-scene .discovery-butterfly {
     bottom: 18%;
@@ -2116,26 +2328,13 @@ body {
     bottom: 21%;
     width: min(168px, 46cqh);
   }
-  /* Floating centered food dock at bottom — shrinks neatly to fit packed foods */
   .play-stage .food-tray {
-    position: fixed;
-    left: 50%;
     bottom: calc(8px + env(safe-area-inset-bottom));
-    translate: -50% 0;
-    width: fit-content;
     max-width: calc(100vw - 248px);
-    margin: 0;
     padding: 6px 8px;
-    z-index: 24;
-    background: #f5f4ede6;
-    backdrop-filter: blur(8px);
     border-radius: 14px;
-    border: 1px dashed #9cb4a0;
-    box-shadow: 0 6px 20px #253d2b24;
   }
   .food-options {
-    display: flex;
-    justify-content: center;
     gap: 5px;
   }
   .food-option {
@@ -2154,35 +2353,22 @@ body {
     right: 2px;
     top: 2px;
   }
-  /* Floating side navigation buttons at bottom corners */
   .journey-actions {
-    position: fixed;
     left: calc(10px + env(safe-area-inset-left));
     right: calc(10px + env(safe-area-inset-right));
     bottom: calc(8px + env(safe-area-inset-bottom));
-    translate: none;
-    width: auto;
-    height: auto;
-    grid-template-rows: auto;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    background-image: none;
-    pointer-events: none;
-    z-index: 25;
   }
   .journey-actions .picture-button {
-    pointer-events: auto;
     width: 102px;
     height: 60px;
     gap: 4px;
     padding: 4px 6px;
   }
-  .picture-button .icon {
+  .journey-actions .picture-button .icon {
     width: 24px;
     height: 24px;
   }
-  .picture-button .journey-art {
+  .journey-actions .picture-button .journey-art {
     transform: scale(0.68);
   }
   .play-stage .memory-section {
@@ -3067,9 +3253,10 @@ dialog.basket-dialog[open][data-closing] {
   border: 2px dashed #fffdf5b8;
 }
 .camera-countdown-badge {
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
+  min-width: 82px;
+  height: 82px;
+  padding: 0 18px;
+  border-radius: 999px;
   background: #fffdf4ed;
   border: 3px solid #e0b75b;
   color: #4f6f57;
@@ -3079,7 +3266,14 @@ dialog.basket-dialog[open][data-closing] {
   display: grid;
   place-items: center;
   box-shadow: 0 10px 24px #2f453633;
-  animation: countdown-pop 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+  animation: countdown-pop 0.48s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.camera-countdown-cheese {
+  font-size: 32px;
+  padding: 0 26px;
+  border-color: #e48e7b;
+  color: #5b493c;
+  background: #fff9ebfa;
 }
 @keyframes countdown-pop {
   0% {

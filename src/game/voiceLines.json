@@ -712,5 +712,29 @@
     "role": "squirrel",
     "message": "小松鼠转着大尾巴嘻嘻笑：挠挠大尾巴，好像小棉花糖一样软！",
     "text": "嘻嘻！挠挠大尾巴，是不是像棉花糖一样软！"
+  },
+  {
+    "id": "photo-count-3",
+    "role": "narrator",
+    "message": "拍照倒数：三！",
+    "text": "三！"
+  },
+  {
+    "id": "photo-count-2",
+    "role": "narrator",
+    "message": "拍照倒数：二！",
+    "text": "二！"
+  },
+  {
+    "id": "photo-count-1",
+    "role": "narrator",
+    "message": "拍照倒数：一！",
+    "text": "一！"
+  },
+  {
+    "id": "photo-cheese",
+    "role": "narrator",
+    "message": "茄子！笑一笑，拍好咯！",
+    "text": "茄子！"
   }
 ]

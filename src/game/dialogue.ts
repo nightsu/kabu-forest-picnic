@@ -193,7 +193,7 @@ export const PHASE_PRELOAD_IDS: Record<number, string[]> = {
   1: lines.filter((l) => /^(chapter-1|discover-|weather-)/.test(l.id)).map((l) => l.id),
   2: lines
     .filter((l) =>
-      /^(chapter-2|chapter-3|invite-|pat-|belly-|tickle-|special-|favorite-|share-|after-eat-|all-served-|rain-|umbrella-|picnic-|basket-|select-|choose-|weather-)/.test(
+      /^(chapter-2|chapter-3|invite-|pat-|belly-|tickle-|special-|favorite-|share-|after-eat-|all-served-|rain-|umbrella-|picnic-|basket-|select-|choose-|weather-|photo-count-|photo-cheese)/.test(
         l.id,
       ),
     )
