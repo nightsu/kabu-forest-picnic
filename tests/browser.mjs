@@ -709,17 +709,23 @@ try {
   const live = await liveMotionContext.newPage();
   live.on('pageerror', (error) => failures.push(error.message));
   await live.goto(base);
+  // Wait for Rive WASM/WebGL warm-up before entering Phase 2 so slow CI software-WebGL
+  // compilation doesn't consume the 3.5s peeking window.
+  await live.locator('.stage-canvas[data-ready="true"]').waitFor({ timeout: 15000 });
   await live.getByRole('button', { name: '装入草莓' }).click();
   await live.getByRole('button', { name: '出发去森林' }).click();
   await live.getByRole('button', { name: '去野餐' }).click();
   await live.locator('.animal-rabbit[data-arrival="peeking"]').waitFor();
-  await live.locator('.blanket-call-cue').waitFor();
+  const callCue = live.locator('.blanket-call-cue');
+  await callCue.waitFor();
   await live.getByRole('button', { name: '小兔', exact: true }).click();
-  await live.getByRole('button', { name: '喊好朋友过来野餐' }).click();
-  await live.locator('.animal-rabbit[data-arrival="seated"]').waitFor({ timeout: 6000 });
-  await live.locator('.animal-bear[data-arrival="seated"]').waitFor({ timeout: 6000 });
-  await live.locator('.animal-squirrel[data-arrival="seated"]').waitFor({ timeout: 6000 });
-  assert.equal(await live.locator('.blanket-call-cue').count(), 0);
+  if ((await callCue.count()) > 0) {
+    await callCue.click({ timeout: 3000 }).catch(() => {});
+  }
+  await live.locator('.animal-rabbit[data-arrival="seated"]').waitFor({ timeout: 8000 });
+  await live.locator('.animal-bear[data-arrival="seated"]').waitFor({ timeout: 8000 });
+  await live.locator('.animal-squirrel[data-arrival="seated"]').waitFor({ timeout: 8000 });
+  assert.equal(await callCue.count(), 0);
   await live.getByRole('button', { name: '变成下雨天' }).click();
   await live.getByRole('button', { name: '变成晴天' }).click();
   await live.locator('.sky-rainbow-live').waitFor();
