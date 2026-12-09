@@ -15,8 +15,16 @@ export type SfxKind =
   | 'countdown1'
   | 'countdown2'
   | 'countdown3'
-  | 'stamp';
-export type AmbientMode = 'none' | 'sun' | 'rain';
+  | 'stamp'
+  | 'radarBeep'
+  | 'robotBrake'
+  | 'turnSignal'
+  | 'elevatorDing'
+  | 'doorSlide'
+  | 'waterFill'
+  | 'waterDrain'
+  | 'chargeReady';
+export type AmbientMode = 'none' | 'sun' | 'rain' | 'robotHum';
 export type AircraftKind = 'airliner' | 'helicopter' | 'blimp';
 export type FlybyDirection = 'ltr' | 'rtl';
 
@@ -142,6 +150,40 @@ export class SoundEffects {
             this.playWoodTap(audio, now, 440, 0.03);
             this.playBubble(audio, now + 0.04, 620, 920, 0.022);
             break;
+          case 'radarBeep':
+            this.playBubble(audio, now, 880, 920, 0.024);
+            this.playBubble(audio, now + 0.11, 880, 940, 0.022);
+            break;
+          case 'robotBrake':
+            this.playBubble(audio, now, 740, 520, 0.028);
+            this.playBubble(audio, now + 0.1, 660, 480, 0.022);
+            break;
+          case 'turnSignal':
+            this.playWoodTap(audio, now, 620, 0.022);
+            this.playWoodTap(audio, now + 0.18, 620, 0.018);
+            break;
+          case 'elevatorDing':
+            this.playBubble(audio, now, 784, 790, 0.03);
+            this.playBubble(audio, now + 0.14, 1046.5, 1052, 0.032);
+            break;
+          case 'doorSlide':
+            this.playCloudPuff(audio, now);
+            this.playBubble(audio, now + 0.08, 480, 740, 0.018);
+            break;
+          case 'waterFill':
+            this.playBubble(audio, now, 340, 520, 0.026);
+            this.playBubble(audio, now + 0.09, 440, 680, 0.026);
+            this.playBubble(audio, now + 0.18, 560, 860, 0.024);
+            break;
+          case 'waterDrain':
+            this.playBubble(audio, now, 620, 380, 0.024);
+            this.playBubble(audio, now + 0.1, 460, 290, 0.022);
+            break;
+          case 'chargeReady':
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              this.playBubble(audio, now + idx * 0.08, freq * 0.98, freq, 0.024);
+            });
+            break;
         }
       })
       .catch(() => {});
@@ -200,6 +242,14 @@ export class SoundEffects {
         .then(() => {
           if (this.ambientMode !== 'rain') return;
           this.startRain(audio);
+        })
+        .catch(() => {});
+    } else if (mode === 'robotHum') {
+      void audio
+        .resume()
+        .then(() => {
+          if (this.ambientMode !== 'robotHum') return;
+          this.startRobotHum(audio);
         })
         .catch(() => {});
     } else if (mode === 'sun') {
@@ -448,6 +498,26 @@ export class SoundEffects {
       if (stopTimer) window.clearTimeout(stopTimer);
       stopTimer = window.setTimeout(cleanupNow, fadeSec * 1000 + 40);
     };
+  }
+
+  private startRobotHum(audio: AudioContext) {
+    this.stopRain();
+    const source = audio.createBufferSource();
+    source.buffer = this.getNoiseBuffer(audio);
+    source.loop = true;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 240;
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.linearRampToValueAtTime(0.014, now + 0.3);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+    source.start(now);
+    this.rainSource = source;
+    this.rainGain = gain;
   }
 
   private startRain(audio: AudioContext) {

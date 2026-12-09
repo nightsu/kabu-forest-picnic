@@ -17,6 +17,16 @@ import {
 } from '../src/components/SvgArtwork';
 import { ServingArt } from '../src/components/ServingArt';
 import { JourneyArt } from '../src/components/JourneyArt';
+import {
+  KidCharacterArt,
+  MallBackdropSvg,
+  ObstacleArt,
+  PuduRobotArt,
+  RobotJourneyArt,
+  WorkstationArt,
+} from '../src/worlds/robot/RobotArtwork';
+import { RobotMemoryCard } from '../src/worlds/robot/RobotMemoryCard';
+import { initialRobotState } from '../src/worlds/robot/model';
 
 test('all six foods and basket render pure inline SVG without external bitmap images', () => {
   for (const food of FOODS) {
@@ -91,4 +101,54 @@ test('serving plate, owl, weather, journey icons, and animal fallbacks contain z
     createElement(DiscoveryArt, { item: 'owl', found: false }),
   );
   assert.ok(unseenOwl.includes('cue-owl-eyes'));
+});
+
+test('robot world artwork and memory card render pure inline SVG without raster images', () => {
+  for (const model of ['cc1', 'mt1']) {
+    const html = renderToStaticMarkup(
+      createElement(PuduRobotArt, { model, lightColor: 'mint', showRadar: true }),
+    );
+    assert.ok(html.startsWith('<svg'));
+    assert.equal(html.includes('<image'), false);
+  }
+  for (const pose of ['happy', 'walk', 'wave', 'peek']) {
+    const html = renderToStaticMarkup(createElement(KidCharacterArt, { pose }));
+    assert.ok(html.startsWith('<svg'));
+    assert.equal(html.includes('<image'), false);
+  }
+  assert.equal(
+    renderToStaticMarkup(createElement(MallBackdropSvg, { floorLabel: '2F' })).includes('<image'),
+    false,
+  );
+  assert.equal(
+    renderToStaticMarkup(
+      createElement(WorkstationArt, { lightColor: 'sunny', charging: true }),
+    ).includes('<image'),
+    false,
+  );
+  for (const kind of ['kid', 'cart', 'sign']) {
+    assert.equal(
+      renderToStaticMarkup(createElement(ObstacleArt, { kind })).includes('<image'),
+      false,
+    );
+  }
+  for (const phase of [0, 1, 2, 3]) {
+    assert.equal(
+      renderToStaticMarkup(createElement(RobotJourneyArt, { phase })).includes('<image'),
+      false,
+    );
+  }
+  const card = renderToStaticMarkup(
+    createElement(RobotMemoryCard, {
+      state: {
+        ...initialRobotState(),
+        awake: true,
+        kidFollowing: true,
+        yieldCount: 2,
+      },
+      date: '2026.12.09',
+    }),
+  );
+  assert.ok(card.startsWith('<svg'));
+  assert.equal(card.includes('<image'), false);
 });

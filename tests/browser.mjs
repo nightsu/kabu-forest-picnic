@@ -7,6 +7,7 @@ const browser = await chromium.launch({
   ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}),
 });
 const base = process.env.BASE_URL || 'http://127.0.0.1:5173';
+const picnicUrl = `${base.replace(/\/$/, '')}/#/picnic`;
 const output = process.env.ARTIFACT_DIR || 'test-results';
 await mkdir(output, { recursive: true });
 const failures = [];
@@ -77,6 +78,8 @@ try {
     });
     page.on('pageerror', (error) => failures.push(error.message));
     await page.goto(base);
+    await page.getByRole('heading', { name: /扫地机器人.*野餐/ }).waitFor();
+    await page.getByRole('button', { name: '去森林野餐' }).click();
     await page.getByRole('heading', { name: '装好篮子' }).waitFor();
     await assertOneScreen(page);
     const weather = await page.locator('.weather-button').boundingBox();
@@ -141,6 +144,7 @@ try {
     assert.match(await page.locator('[data-stage-status]').textContent(), /装得满满的/);
     await page.getByRole('button', { name: '装入面包' }).click();
     await page.reload();
+    await page.getByRole('button', { name: '取出苹果' }).waitFor();
     assert.equal(await page.getByRole('button', { name: '取出苹果' }).count(), 1);
     await page.waitForFunction(() => {
       const scene = document.querySelector('.picnic-scene');
@@ -490,7 +494,7 @@ try {
       throw new Error('Storage unavailable');
     };
   });
-  await page.goto(base);
+  await page.goto(picnicUrl);
   await page.getByRole('button', { name: '装入苹果' }).click();
   await page.getByRole('button', { name: '出发去森林' }).click();
   await page.getByRole('heading', { name: '走进森林' }).waitFor();
@@ -504,7 +508,7 @@ try {
   });
   const touch = await touchContext.newPage();
   touch.on('pageerror', (error) => failures.push(error.message));
-  await touch.goto(base);
+  await touch.goto(picnicUrl);
   for (const name of [
     '装入水壶',
     '出发去森林',
@@ -573,7 +577,7 @@ try {
   });
   const meal = await sharing.newPage();
   meal.on('pageerror', (error) => failures.push(error.message));
-  await meal.goto(base);
+  await meal.goto(picnicUrl);
   for (const food of ['苹果', '香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
     await meal.getByRole('button', { name: `装入${food}`, exact: true }).click();
   }
@@ -597,6 +601,7 @@ try {
   }
   await meal.reload();
   const plate = meal.locator('[data-animal-plate="squirrel"]');
+  await plate.waitFor();
   assert.equal(
     await plate.locator('[data-plate-food]').count(),
     6,
@@ -634,7 +639,7 @@ try {
   });
   const landscape = await landscapeContext.newPage();
   landscape.on('pageerror', (error) => failures.push(error.message));
-  await landscape.goto(base);
+  await landscape.goto(picnicUrl);
   await landscape.getByRole('heading', { name: '装好篮子' }).waitFor();
   const landscapeScene = await landscape.locator('.picnic-scene').boundingBox();
   assert.ok(
@@ -708,7 +713,7 @@ try {
   });
   const live = await liveMotionContext.newPage();
   live.on('pageerror', (error) => failures.push(error.message));
-  await live.goto(base);
+  await live.goto(picnicUrl);
   // Wait for Rive WASM/WebGL warm-up before entering Phase 2 so slow CI software-WebGL
   // compilation doesn't consume the 3.5s peeking window.
   await live.locator('.stage-canvas[data-ready="true"]').waitFor({ timeout: 15000 });

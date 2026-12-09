@@ -1,0 +1,1086 @@
+import { lightColorInfo } from './content';
+import type { LightColor, ObstacleKind, RobotModel, RobotPhase } from './model';
+import type { RobotCruiseMode } from './cruiseEngine';
+
+export type RobotExpression = 'sleep' | 'happy' | 'alert' | 'wink' | 'working';
+export type RobotStickerKind = 'brush' | 'yield' | 'sparkle' | 'battery' | 'heart';
+export type KidPose = 'happy' | 'walk' | 'wave' | 'peek';
+
+function RobotFace({
+  expression,
+  cx,
+  cy,
+  scale = 1,
+}: {
+  expression: RobotExpression;
+  cx: number;
+  cy: number;
+  scale?: number;
+}) {
+  return (
+    <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
+      {expression === 'sleep' && (
+        <g stroke="#8ce7d9" strokeWidth="3.2" strokeLinecap="round" fill="none">
+          <path d="M-20 0 Q-13 6 -6 0" />
+          <path d="M6 0 Q13 6 20 0" />
+          <text
+            x="23"
+            y="-10"
+            fill="#a3ede1"
+            stroke="none"
+            fontSize="12"
+            fontWeight="700"
+            fontFamily="system-ui, sans-serif"
+          >
+            zZ
+          </text>
+        </g>
+      )}
+      {expression === 'happy' && (
+        <g stroke="#8ce7d9" strokeWidth="3.5" strokeLinecap="round" fill="none">
+          <path d="M-20 2 Q-13 -8 -6 2" />
+          <path d="M6 2 Q13 -8 20 2" />
+          <path d="M-7 11 Q0 17 7 11" strokeWidth="2.8" />
+          <circle cx="-23" cy="9" r="3.4" fill="#ff9ca6" stroke="none" opacity="0.85" />
+          <circle cx="23" cy="9" r="3.4" fill="#ff9ca6" stroke="none" opacity="0.85" />
+        </g>
+      )}
+      {expression === 'working' && (
+        <g fill="#8ce7d9">
+          <circle cx="-13" cy="-1" r="4.6" />
+          <circle cx="13" cy="-1" r="4.6" />
+          <circle cx="-11.5" cy="-2.5" r="1.6" fill="#ffffff" />
+          <circle cx="14.5" cy="-2.5" r="1.6" fill="#ffffff" />
+          <path
+            d="M-6 10 Q0 14 6 10"
+            fill="none"
+            stroke="#8ce7d9"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+      {expression === 'alert' && (
+        <g>
+          <circle cx="-13" cy="0" r="6.2" fill="#ffe27a" />
+          <circle cx="13" cy="0" r="6.2" fill="#ffe27a" />
+          <circle cx="-13" cy="0" r="2.6" fill="#2b3d39" />
+          <circle cx="13" cy="0" r="2.6" fill="#2b3d39" />
+          <ellipse cx="0" cy="12" rx="4.2" ry="3.2" fill="#ffe27a" />
+        </g>
+      )}
+      {expression === 'wink' && (
+        <g stroke="#8ce7d9" strokeWidth="3.5" strokeLinecap="round" fill="none">
+          <path d="M-20 2 Q-13 -8 -6 2" />
+          <circle cx="13" cy="0" r="4.6" fill="#8ce7d9" stroke="none" />
+          <circle cx="14.5" cy="-1.5" r="1.6" fill="#ffffff" stroke="none" />
+          <path d="M-6 11 Q0 17 7 11" strokeWidth="2.8" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function SpinningBrush({
+  cx,
+  cy,
+  angle = 0,
+  radius = 16,
+}: {
+  cx: number;
+  cy: number;
+  angle?: number;
+  radius?: number;
+}) {
+  return (
+    <g transform={`translate(${cx} ${cy}) rotate(${angle})`}>
+      <circle cx="0" cy="0" r={radius * 0.32} fill="#667b72" stroke="#394c43" strokeWidth="2" />
+      {[0, 120, 240].map((deg) => (
+        <g key={deg} transform={`rotate(${deg})`}>
+          <path
+            d={`M0 0 L${radius} -2.5 L${radius * 0.92} 2.5 Z`}
+            fill="#88c2b7"
+            stroke="#446860"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/**
+ * Plush-storybook 3/4 side-profile toddler ("小朋友"):
+ * Styled after the soft plush rabbit aesthetic — warm radial gradients, soft low-contrast edges,
+ * blurred rosy cheeks, big glossy eyes, stitched yellow coat, and natural side-walking stride.
+ */
+export function KidCharacterArt({
+  pose = 'happy',
+  facing = 1,
+  className = '',
+}: {
+  pose?: KidPose;
+  facing?: 1 | -1;
+  className?: string;
+}) {
+  const isPeeking = pose === 'peek';
+  const isWalking = pose === 'walk';
+  const isWaving = pose === 'wave';
+
+  return (
+    <svg className={className} viewBox="0 0 156 196" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="kid-skin-grad" cx="58%" cy="42%" r="58%">
+          <stop offset="0%" stopColor="#fff3e6" />
+          <stop offset="72%" stopColor="#fbe0c9" />
+          <stop offset="100%" stopColor="#eec5a6" />
+        </radialGradient>
+        <radialGradient id="kid-hair-grad" cx="42%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#85685a" />
+          <stop offset="68%" stopColor="#664c40" />
+          <stop offset="100%" stopColor="#4f3930" />
+        </radialGradient>
+        <linearGradient id="kid-coat-grad" x1="30%" y1="10%" x2="75%" y2="95%">
+          <stop offset="0%" stopColor="#fceaa7" />
+          <stop offset="60%" stopColor="#f5d57a" />
+          <stop offset="100%" stopColor="#e4bc5d" />
+        </linearGradient>
+        <radialGradient id="kid-pack-grad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#a4d7ca" />
+          <stop offset="100%" stopColor="#6ea89b" />
+        </radialGradient>
+        <radialGradient id="kid-blush-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#f38e88" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#f38e88" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <g transform={facing === -1 ? 'translate(156 0) scale(-1 1)' : undefined}>
+        {/* Soft plush ground shadow */}
+        <ellipse cx="78" cy="182" rx="34" ry="8.5" fill="#2c443722" />
+
+        {/* Back leg (alternating stride animated via CSS when walking) */}
+        <g className={isWalking ? 'kid-leg-back' : undefined}>
+          <rect x="57" y="146" width="16" height="24" rx="8" fill="#6b8479" />
+          <path
+            d="M55 166 C55 161 78 161 79 168 C80 174 75 177 65 177 C58 177 55 173 55 166 Z"
+            fill="#d98e68"
+          />
+        </g>
+
+        {/* Little sage plush backpack clearly visible on the back in side-3/4 view */}
+        <g transform={isPeeking ? 'translate(2 2) rotate(5 48 118)' : undefined}>
+          <rect x="33" y="96" width="32" height="44" rx="14" fill="url(#kid-pack-grad)" />
+          <path
+            d="M38 112 Q49 116 60 112"
+            stroke="#eaf7f3"
+            strokeWidth="2.2"
+            strokeDasharray="4 4"
+            strokeLinecap="round"
+          />
+          <circle cx="46" cy="126" r="4" fill="#e6f5f0" opacity="0.8" />
+        </g>
+
+        {/* Far arm (slightly ahead of torso when walking or waving) */}
+        {isWaving ? (
+          <g>
+            <path
+              d="M96 105 C112 94 123 79 120 62"
+              stroke="#f5d57a"
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+            <circle cx="120" cy="60" r="7.5" fill="url(#kid-skin-grad)" />
+          </g>
+        ) : (
+          <g className={isWalking ? 'kid-arm-far' : undefined}>
+            <path
+              d="M95 106 C106 114 112 125 109 134"
+              stroke="#ecc96b"
+              strokeWidth="13"
+              strokeLinecap="round"
+            />
+            <circle cx="109" cy="135" r="6.8" fill="url(#kid-skin-grad)" />
+          </g>
+        )}
+
+        {/* Front leg (alternating opposite stride when walking) */}
+        <g className={isWalking ? 'kid-leg-front' : undefined}>
+          <rect x="77" y="146" width="16" height="24" rx="8" fill="#5e796e" />
+          <path
+            d="M75 166 C75 161 101 161 102 168 C103 174 97 177 86 177 C78 177 75 173 75 166 Z"
+            fill="#e49a74"
+          />
+          <ellipse cx="93" cy="166" rx="4.5" ry="2.2" fill="#f7c4a5" opacity="0.7" />
+        </g>
+
+        {/* Plush A-line yellow coat (3/4 side silhouette with soft stitched seam like plush rabbit) */}
+        <g transform={isPeeking ? 'rotate(6 78 124)' : undefined}>
+          <path
+            d="M55 94 C55 85 97 85 100 95 L108 148 C108 156 96 160 77 160 C58 160 47 155 48 147 Z"
+            fill="url(#kid-coat-grad)"
+          />
+          {/* Subtle plush vertical stitch line */}
+          <path
+            d="M84 100 L86 153"
+            stroke="#fff7dc"
+            strokeWidth="2.2"
+            strokeDasharray="4 5"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          {/* Soft cream collar */}
+          <path
+            d="M62 92 Q74 103 86 96 Q94 101 99 93"
+            fill="#fffaf0"
+            stroke="#e4cfa5"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* Soft rounded coat pocket */}
+          <path d="M65 129 H81 V139 C81 144 65 144 65 139 Z" fill="#e8be5f" opacity="0.8" />
+          {/* Near arm swinging naturally */}
+          <g className={isWalking ? 'kid-arm-near' : undefined}>
+            <path
+              d={isPeeking ? 'M67 105 C76 114 86 121 94 123' : 'M65 106 C58 117 59 128 65 136'}
+              stroke="#fae196"
+              strokeWidth="13.5"
+              strokeLinecap="round"
+            />
+            <circle
+              cx={isPeeking ? 95 : 66}
+              cy={isPeeking ? 123 : 137}
+              r="7"
+              fill="url(#kid-skin-grad)"
+            />
+          </g>
+        </g>
+
+        {/* 3/4 Side-Profile Plush Head (hair cleanly wraps crown — zero forehead gap!) */}
+        <g transform={isPeeking ? 'translate(6 2) rotate(7 80 56)' : undefined}>
+          {/* Back full hair volume */}
+          <path
+            d="M39 58 C37 22 110 18 115 54 C117 75 106 88 92 91 L58 91 C44 89 39 76 39 58 Z"
+            fill="url(#kid-hair-grad)"
+          />
+          {/* Soft plump toddler face shifted slightly forward for 3/4 profile */}
+          <ellipse cx="83" cy="62" rx="30" ry="29" fill="url(#kid-skin-grad)" />
+          {/* Little ear on the back-left side of 3/4 head */}
+          <circle cx="53" cy="64" r="7.5" fill="#f7d6bc" />
+          <circle cx="53.5" cy="64.5" r="3.6" fill="#eab89a" opacity="0.55" />
+
+          {/* Sweeping bangs & crown cap fully covering top of head */}
+          <path
+            d="M44 54 C44 18 112 18 114 52 C106 43 97 46 89 41 C80 47 70 43 60 50 C54 54 48 56 44 54 Z"
+            fill="url(#kid-hair-grad)"
+          />
+          {/* Hair shine arc */}
+          <path
+            d="M62 32 Q78 26 94 32"
+            stroke="#a58677"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+          {/* Pastel coral hairclip */}
+          <rect
+            x="55"
+            y="43"
+            width="14"
+            height="6.5"
+            rx="3.2"
+            transform="rotate(-14 62 46)"
+            fill="#f49994"
+          />
+
+          {/* Soft blurred blush cheeks (plush rabbit style!) */}
+          <ellipse cx="70" cy="70" rx="9" ry="5.5" fill="url(#kid-blush-grad)" />
+          <ellipse cx="104" cy="69" rx="7.5" ry="4.8" fill="url(#kid-blush-grad)" />
+
+          {/* Big glossy plush eyes looking forward (right) toward Xiaopu */}
+          <g>
+            <circle cx="77" cy="61" r={isPeeking ? 5.2 : 4.6} fill="#3c2b24" />
+            <circle cx="99" cy="61" r={isPeeking ? 5.2 : 4.6} fill="#3c2b24" />
+            {/* Dual specular sparkles like the Rive plush rabbit */}
+            <circle cx="79" cy="59.2" r="1.8" fill="#ffffff" />
+            <circle cx="75.8" cy="62.8" r="0.9" fill="#ffffff" opacity="0.85" />
+            <circle cx="101" cy="59.2" r="1.8" fill="#ffffff" />
+            <circle cx="97.8" cy="62.8" r="0.9" fill="#ffffff" opacity="0.85" />
+          </g>
+
+          {/* Gentle toddler smile or curious 'o' mouth when peeking */}
+          {isPeeking ? (
+            <ellipse cx="90" cy="73" rx="3.4" ry="2.8" fill="#d97f78" />
+          ) : (
+            <path
+              d="M84 72 Q90 77 96 72"
+              stroke="#6b4b3e"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          )}
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Shared sunlit storybook shopping mall atrium backdrop (1200x520).
+ * Left: Conveyor-belt sushi restaurant (red-white noren awning & sushi plates).
+ * Center: 2F glass sightseeing elevator.
+ * Right: Colorful interlocking brick toy shop (colorful studded brick facade & display).
+ */
+export function MallBackdropSvg({
+  floorLabel = '2F',
+  className = '',
+}: {
+  floorLabel?: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 1200 520"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="mall-sky-dome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d7edf5" />
+          <stop offset="68%" stopColor="#f4f8f4" />
+          <stop offset="100%" stopColor="#edf3ee" />
+        </linearGradient>
+        <linearGradient id="mall-gloss-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e6efe9" />
+          <stop offset="52%" stopColor="#dae8e0" />
+          <stop offset="100%" stopColor="#cbded4" />
+        </linearGradient>
+      </defs>
+
+      {/* Upper Atrium Wall & Curved Glass Skylight */}
+      <rect width="1200" height="248" fill="url(#mall-sky-dome)" />
+      <path d="M-20 0 Q600 94 1220 0" fill="none" stroke="#c0dce5" strokeWidth="5" />
+      <path d="M160 0 Q600 58 1040 0" fill="none" stroke="#d1e6ec" strokeWidth="3" />
+      {[290, 445, 755, 910].map((x) => (
+        <g key={x}>
+          <line x1={x} y1="0" x2={x} y2="50" stroke="#9db6b0" strokeWidth="2.2" />
+          <circle cx={x} cy="58" r="10.5" fill="#fff4c4" stroke="#d9b664" strokeWidth="2.2" />
+          <circle cx={x} cy="58" r="20" fill="#fff4c4" opacity="0.22" />
+        </g>
+      ))}
+
+      {/* LEFT STOREFRONT: Conveyor-Belt Sushi Restaurant (回转寿司屋) */}
+      <g>
+        {/* Warm Japanese wood storefront frame */}
+        <rect
+          x="34"
+          y="78"
+          width="342"
+          height="168"
+          rx="14"
+          fill="#fbf5e8"
+          stroke="#9d7b5c"
+          strokeWidth="3"
+        />
+        {/* Red-and-cream Japanese signboard header */}
+        <rect x="34" y="78" width="342" height="32" rx="10" fill="#d9534f" />
+        {/* Cute sushi & fish icon plaque in center of signboard */}
+        <rect x="148" y="83" width="114" height="22" rx="8" fill="#fff9ee" />
+        <ellipse
+          cx="182"
+          cy="95"
+          rx="12"
+          ry="5.5"
+          fill="#ffffff"
+          stroke="#d1c2ac"
+          strokeWidth="1.2"
+        />
+        <path d="M172 93 Q182 86 192 93 Z" fill="#f3865c" />
+        <ellipse
+          cx="222"
+          cy="95"
+          rx="11"
+          ry="5.5"
+          fill="#ffffff"
+          stroke="#d1c2ac"
+          strokeWidth="1.2"
+        />
+        <rect x="214" y="88" width="16" height="6" rx="2" fill="#f6d15b" />
+        <rect x="220" y="88" width="4" height="7" fill="#3a4c44" />
+
+        {/* Classic Japanese noren curtain flaps */}
+        {[52, 102, 152, 202, 252, 302].map((x, idx) => (
+          <path
+            key={x}
+            d={`M${x} 110 H${x + 42} V130 Q${x + 21} 135 ${x} 130 Z`}
+            fill={idx % 2 === 0 ? '#e3645b' : '#fff7ea'}
+            stroke="#b5594f"
+            strokeWidth="1.5"
+          />
+        ))}
+
+        {/* Large glass dining window showing conveyor belt + colorful sushi plates */}
+        <rect
+          x="56"
+          y="138"
+          width="298"
+          height="92"
+          rx="8"
+          fill="#eef6f4"
+          stroke="#b39a7d"
+          strokeWidth="2.4"
+        />
+        {/* Warm wooden counter & conveyor track */}
+        <rect
+          x="64"
+          y="196"
+          width="282"
+          height="14"
+          rx="5"
+          fill="#d8b58a"
+          stroke="#9e7b54"
+          strokeWidth="1.8"
+        />
+        <line
+          x1="72"
+          y1="203"
+          x2="338"
+          y2="203"
+          stroke="#fff2db"
+          strokeWidth="2.2"
+          strokeDasharray="10 8"
+        />
+        {/* Plate 1: Salmon nigiri on red plate */}
+        <g transform="translate(108 192)">
+          <ellipse cx="0" cy="3" rx="20" ry="5" fill="#e66b63" />
+          <rect x="-12" y="-7" width="24" height="9" rx="4.5" fill="#ffffff" />
+          <path d="M-13 -4 Q0 -13 13 -4 Z" fill="#f5895e" />
+        </g>
+        {/* Plate 2: Tamago sushi on yellow plate */}
+        <g transform="translate(178 192)">
+          <ellipse cx="0" cy="3" rx="20" ry="5" fill="#f5c953" />
+          <rect x="-11" y="-8" width="22" height="10" rx="3" fill="#ffe173" />
+          <rect x="-3" y="-8" width="6" height="11" fill="#3b4d44" />
+        </g>
+        {/* Plate 3: Shrimp / tuna sushi on sky-blue plate */}
+        <g transform="translate(248 192)">
+          <ellipse cx="0" cy="3" rx="20" ry="5" fill="#70bcd1" />
+          <rect x="-11" y="-7" width="22" height="9" rx="4" fill="#ffffff" />
+          <path d="M-12 -3 Q0 -12 12 -3 Z" fill="#eb6e76" />
+        </g>
+        {/* Green matcha tea cup */}
+        <g transform="translate(310 189)">
+          <rect
+            x="-9"
+            y="-9"
+            width="18"
+            height="17"
+            rx="4"
+            fill="#9bc797"
+            stroke="#597d56"
+            strokeWidth="1.6"
+          />
+          <ellipse cx="0" cy="-9" rx="9" ry="3" fill="#7cad78" />
+        </g>
+      </g>
+
+      {/* CENTER: 2F Sightseeing Elevator Doors */}
+      <g>
+        <rect
+          x="488"
+          y="70"
+          width="224"
+          height="178"
+          rx="16"
+          fill="#dcebf0"
+          stroke="#6f919c"
+          strokeWidth="3.5"
+        />
+        <rect x="556" y="82" width="88" height="28" rx="8" fill="#273a36" />
+        <text
+          x="600"
+          y="101"
+          textAnchor="middle"
+          fill="#85f0db"
+          fontSize="16"
+          fontWeight="700"
+          fontFamily="system-ui, sans-serif"
+        >
+          ▲ {floorLabel}
+        </text>
+        <rect
+          x="506"
+          y="118"
+          width="91"
+          height="128"
+          rx="4"
+          fill="#eef7f9"
+          stroke="#85a6b0"
+          strokeWidth="2.4"
+        />
+        <rect
+          x="603"
+          y="118"
+          width="91"
+          height="128"
+          rx="4"
+          fill="#eef7f9"
+          stroke="#85a6b0"
+          strokeWidth="2.4"
+        />
+        <path
+          d="M522 134 L574 186"
+          stroke="#ffffff"
+          strokeWidth="6"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+        <path
+          d="M620 134 L672 186"
+          stroke="#ffffff"
+          strokeWidth="6"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+        <rect
+          x="722"
+          y="168"
+          width="18"
+          height="36"
+          rx="6"
+          fill="#f4f3ea"
+          stroke="#7d958e"
+          strokeWidth="2"
+        />
+        <circle cx="731" cy="180" r="3.2" fill="#63cbb3" />
+        <circle cx="731" cy="193" r="3.2" fill="#c3d2cb" />
+      </g>
+
+      {/* RIGHT STOREFRONT: Colorful Brick Toy Shop (积木玩具屋) */}
+      <g>
+        <rect
+          x="824"
+          y="78"
+          width="342"
+          height="168"
+          rx="14"
+          fill="#fffdf4"
+          stroke="#d6a738"
+          strokeWidth="3"
+        />
+        {/* Cheerful yellow-and-red brick storefront header */}
+        <rect x="824" y="78" width="342" height="36" rx="10" fill="#f7cf48" />
+        {/* Colorful studded brick blocks along header */}
+        {[
+          { x: 844, fill: '#e65b53' },
+          { x: 904, fill: '#4e9be0' },
+          { x: 964, fill: '#57b875' },
+          { x: 1024, fill: '#e65b53' },
+          { x: 1084, fill: '#4e9be0' },
+        ].map((b) => (
+          <g key={b.x}>
+            <rect x={b.x + 8} y="82" width="10" height="5" rx="2" fill={b.fill} />
+            <rect x={b.x + 28} y="82" width="10" height="5" rx="2" fill={b.fill} />
+            <rect
+              x={b.x}
+              y="86"
+              width="46"
+              height="22"
+              rx="4"
+              fill={b.fill}
+              stroke="#ffffff99"
+              strokeWidth="1.4"
+            />
+          </g>
+        ))}
+
+        {/* Bright toy display window */}
+        <rect
+          x="846"
+          y="126"
+          width="298"
+          height="104"
+          rx="8"
+          fill="#eef7f9"
+          stroke="#8fb2bd"
+          strokeWidth="2.4"
+        />
+        {/* Left display: colorful brick castle tower */}
+        <g transform="translate(874 152)">
+          <rect x="6" y="42" width="54" height="26" rx="3" fill="#4e9be0" />
+          <rect x="14" y="20" width="38" height="22" rx="3" fill="#f7cf48" />
+          <rect x="22" y="4" width="22" height="16" rx="3" fill="#e65b53" />
+          <rect x="26" y="0" width="6" height="4" rx="1.5" fill="#e65b53" />
+          <rect x="35" y="0" width="6" height="4" rx="1.5" fill="#e65b53" />
+        </g>
+        {/* Center display: brick toy car */}
+        <g transform="translate(972 184)">
+          <rect x="0" y="14" width="56" height="18" rx="4" fill="#e65b53" />
+          <rect x="12" y="2" width="30" height="14" rx="3" fill="#f7cf48" />
+          <circle cx="14" cy="34" r="6" fill="#3a4c45" />
+          <circle cx="42" cy="34" r="6" fill="#3a4c45" />
+        </g>
+        {/* Right display: brick wall shelves */}
+        <g transform="translate(1056 144)">
+          <rect x="0" y="0" width="64" height="18" rx="3" fill="#57b875" />
+          <rect x="8" y="22" width="52" height="18" rx="3" fill="#f59a47" />
+          <rect x="2" y="44" width="60" height="18" rx="3" fill="#4e9be0" />
+          <rect x="12" y="66" width="44" height="12" rx="3" fill="#e65b53" />
+        </g>
+      </g>
+
+      {/* Indoor Potted Ficus Trees */}
+      {[426, 774].map((cx) => (
+        <g key={cx}>
+          <path
+            d={`M${cx - 18} 214 H${cx + 18} L${cx + 13} 246 H${cx - 13} Z`}
+            fill="#e3be9c"
+            stroke="#85654c"
+            strokeWidth="2.4"
+          />
+          <circle cx={cx} cy="186" r="24" fill="#9ec595" stroke="#557750" strokeWidth="2.6" />
+          <circle cx={cx - 14} cy="198" r="15" fill="#b2d4a7" stroke="#557750" strokeWidth="2.4" />
+          <circle cx={cx + 15} cy="196" r="16" fill="#8eb986" stroke="#557750" strokeWidth="2.4" />
+        </g>
+      ))}
+
+      {/* Polished 2.5D Perspective Mall Floor */}
+      <rect y="246" width="1200" height="274" fill="url(#mall-gloss-floor)" />
+      <line x1="0" y1="247" x2="1200" y2="247" stroke="#a6bfb3" strokeWidth="3.5" />
+
+      {[296, 356, 428].map((y) => (
+        <line key={y} x1="0" y1={y} x2="1200" y2={y} stroke="#c1d5ca" strokeWidth="1.6" />
+      ))}
+      {[-120, 120, 360, 600, 840, 1080, 1320].map((bx, i) => {
+        const tx = 140 + i * 153;
+        return (
+          <line key={bx} x1={tx} y1="247" x2={bx} y2="520" stroke="#c3d7cc" strokeWidth="1.5" />
+        );
+      })}
+
+      <ellipse cx="600" cy="378" rx="440" ry="52" fill="#ffffff" opacity="0.28" />
+    </svg>
+  );
+}
+
+export function PuduRobotArt({
+  model,
+  lightColor,
+  expression = 'happy',
+  brushAngle = 0,
+  mode = 'cruising',
+  waterLevel = 0.85,
+  showRadar = false,
+  facing = 1,
+  className = '',
+}: {
+  model: RobotModel;
+  lightColor: LightColor;
+  expression?: RobotExpression;
+  brushAngle?: number;
+  mode?: RobotCruiseMode;
+  waterLevel?: number;
+  showRadar?: boolean;
+  facing?: 1 | -1;
+  className?: string;
+}) {
+  const palette = lightColorInfo[lightColor];
+  const isYielding = mode === 'braking' || mode === 'warning';
+  const stripColor = isYielding ? '#f9bc3d' : palette.hex;
+  const stripGlow = isYielding ? '#ffe68a' : palette.glow;
+  const clampedWater = Math.max(0.05, Math.min(1, waterLevel));
+
+  return (
+    <svg className={className} viewBox="0 0 220 220" fill="none" aria-hidden="true">
+      <g transform={facing === -1 ? 'translate(220 0) scale(-1 1)' : undefined}>
+        {showRadar && (
+          <path
+            d="M158 184 L218 164 L218 206 Z"
+            fill={isYielding ? '#ffbd45' : '#6de0ce'}
+            opacity={isYielding ? 0.42 : 0.24}
+          />
+        )}
+
+        <ellipse cx="110" cy="196" rx={model === 'mt1' ? 76 : 64} ry="15" fill="#2e453724" />
+
+        {model === 'mt1' ? (
+          <>
+            <SpinningBrush cx={52} cy={178} angle={brushAngle} radius={20} />
+            <SpinningBrush cx={168} cy={178} angle={-brushAngle} radius={20} />
+          </>
+        ) : (
+          <SpinningBrush cx={154} cy={180} angle={brushAngle} radius={18} />
+        )}
+
+        <rect
+          x={model === 'mt1' ? 46 : 58}
+          y="162"
+          width={model === 'mt1' ? 128 : 104}
+          height="24"
+          rx="10"
+          fill="#41524a"
+          stroke="#2d3b34"
+          strokeWidth="2.8"
+        />
+        {model === 'cc1' && <rect x="74" y="176" width="72" height="9" rx="4.5" fill="#70a398" />}
+
+        {model === 'mt1' ? (
+          <>
+            <rect
+              x="40"
+              y="48"
+              width="140"
+              height="122"
+              rx="28"
+              fill="#f3f5ef"
+              stroke="#43574d"
+              strokeWidth="3.5"
+            />
+            <path
+              d="M54 56 Q110 42 166 56 L160 74 Q110 66 60 74 Z"
+              fill="#dfe7e1"
+              stroke="#576d62"
+              strokeWidth="2.2"
+            />
+            <rect x="49" y="128" width="122" height="16" rx="8" fill="#e2e8e2" />
+          </>
+        ) : (
+          <>
+            <path
+              d="M58 54 C58 38 162 38 162 54 L168 158 C168 168 156 172 110 172 C64 172 52 168 52 158 Z"
+              fill="#f7f9f5"
+              stroke="#43574d"
+              strokeWidth="3.5"
+            />
+            <rect
+              x="139"
+              y="108"
+              width="18"
+              height="44"
+              rx="7"
+              fill="#e4f3f2"
+              stroke="#6a8d86"
+              strokeWidth="2.2"
+            />
+            <rect
+              x="141"
+              y={150 - 38 * clampedWater}
+              width="14"
+              height={38 * clampedWater}
+              rx="5"
+              fill="#72d3cb"
+            />
+          </>
+        )}
+
+        <rect
+          x={model === 'mt1' ? 42 : 54}
+          y="112"
+          width={model === 'mt1' ? 136 : 112}
+          height="10"
+          rx="5"
+          fill={stripGlow}
+          stroke={stripColor}
+          strokeWidth="2"
+        />
+
+        <rect
+          x={model === 'mt1' ? 62 : 69}
+          y="62"
+          width={model === 'mt1' ? 96 : 82}
+          height="44"
+          rx="14"
+          fill="#263834"
+          stroke="#40554c"
+          strokeWidth="3"
+        />
+        <RobotFace expression={expression} cx={110} cy={83} scale={0.95} />
+
+        <rect
+          x="90"
+          y="29"
+          width="40"
+          height="16"
+          rx="7"
+          fill="#354842"
+          stroke="#25342f"
+          strokeWidth="2.6"
+        />
+        <rect x="96" y="34" width="28" height="5" rx="2.5" fill={stripGlow} />
+
+        <circle cx="110" cy="144" r="9" fill="#e6eee8" stroke="#859f93" strokeWidth="1.8" />
+        <path d="M106 144 Q110 139 114 144 Q110 149 106 144 Z" fill={stripColor} />
+      </g>
+    </svg>
+  );
+}
+
+export function WorkstationArt({
+  lightColor,
+  charging = false,
+  className = '',
+}: {
+  lightColor: LightColor;
+  charging?: boolean;
+  className?: string;
+}) {
+  const palette = lightColorInfo[lightColor];
+  return (
+    <svg className={className} viewBox="0 0 200 220" fill="none" aria-hidden="true">
+      <ellipse cx="100" cy="198" rx="76" ry="14" fill="#2e45371c" />
+      <path
+        d="M30 184 L170 184 L182 198 L18 198 Z"
+        fill="#d8e2dc"
+        stroke="#51685d"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="48"
+        y="36"
+        width="104"
+        height="150"
+        rx="20"
+        fill="#eef3ee"
+        stroke="#4b6156"
+        strokeWidth="3.2"
+      />
+      <rect
+        x="62"
+        y="52"
+        width="76"
+        height="48"
+        rx="12"
+        fill="#2c3e39"
+        stroke="#475c53"
+        strokeWidth="2.4"
+      />
+      <path
+        d="M104 62 L92 78 H101 L97 92 L110 75 H101 Z"
+        fill={charging ? '#80f2b0' : palette.glow}
+      />
+      <rect
+        x="64"
+        y="114"
+        width="32"
+        height="52"
+        rx="8"
+        fill="#d9f0ee"
+        stroke="#5f8b83"
+        strokeWidth="2.2"
+      />
+      <rect x="67" y="128" width="26" height="35" rx="6" fill="#77d6ce" />
+      <rect
+        x="104"
+        y="114"
+        width="32"
+        height="52"
+        rx="8"
+        fill="#e5e8e3"
+        stroke="#76847b"
+        strokeWidth="2.2"
+      />
+      <circle cx="120" cy="140" r="8" fill={palette.hex} opacity="0.7" />
+    </svg>
+  );
+}
+
+export function ObstacleArt({
+  kind,
+  facing = -1,
+  className = '',
+}: {
+  kind: ObstacleKind;
+  facing?: 1 | -1;
+  className?: string;
+}) {
+  switch (kind) {
+    case 'kid':
+      return <KidCharacterArt pose="wave" facing={facing} className={className} />;
+    case 'cart':
+      return (
+        <svg className={className} viewBox="0 0 110 110" fill="none" aria-hidden="true">
+          <ellipse cx="55" cy="96" rx="34" ry="8" fill="#32463a22" />
+          <circle cx="46" cy="44" r="11" fill="#f2847d" stroke="#75413e" strokeWidth="2.2" />
+          <rect
+            x="57"
+            y="34"
+            width="16"
+            height="22"
+            rx="4"
+            fill="#f6d170"
+            stroke="#7c6334"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M22 30 H33 L42 74 H86 L94 42 H35"
+            stroke="#506b65"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="#d9ece899"
+          />
+          <line x1="48" y1="42" x2="50" y2="74" stroke="#506b65" strokeWidth="2.2" />
+          <line x1="65" y1="42" x2="65" y2="74" stroke="#506b65" strokeWidth="2.2" />
+          <circle cx="46" cy="87" r="7" fill="#3f524a" />
+          <circle cx="80" cy="87" r="7" fill="#3f524a" />
+        </svg>
+      );
+    case 'sign':
+      return (
+        <svg className={className} viewBox="0 0 110 110" fill="none" aria-hidden="true">
+          <ellipse cx="55" cy="98" rx="30" ry="7" fill="#32463a22" />
+          <path
+            d="M32 92 L46 24 H64 L78 92 Z"
+            fill="#fbd151"
+            stroke="#826324"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M78 92 L87 86 L68 24 L64 24"
+            fill="#e0b238"
+            stroke="#826324"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <circle cx="55" cy="54" r="13" fill="#fff8de" stroke="#826324" strokeWidth="2.2" />
+          <path d="M55 46 V55" stroke="#826324" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="55" cy="61" r="2" fill="#826324" />
+        </svg>
+      );
+  }
+}
+
+export function RobotJourneyArt({ phase }: { phase: RobotPhase }) {
+  if (phase === 0) {
+    return (
+      <span className="journey-art" aria-hidden="true">
+        <WorkstationArt lightColor="mint" charging />
+      </span>
+    );
+  }
+  if (phase === 1) {
+    return (
+      <span className="journey-art" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <rect
+            x="12"
+            y="8"
+            width="40"
+            height="48"
+            rx="8"
+            fill="#dceef2"
+            stroke="#4f6c73"
+            strokeWidth="2.8"
+          />
+          <line x1="32" y1="12" x2="32" y2="54" stroke="#7aa4ad" strokeWidth="2" />
+          <path
+            d="M23 22 L28 16 L33 22"
+            stroke="#4f6c73"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="32" cy="40" r="9" fill="#f7f9f5" stroke="#43574d" strokeWidth="2.4" />
+          <rect x="26" y="36" width="12" height="5" rx="2" fill="#263834" />
+        </svg>
+      </span>
+    );
+  }
+  if (phase === 2) {
+    return (
+      <span className="journey-art" aria-hidden="true">
+        <PuduRobotArt model="cc1" lightColor="mint" expression="happy" />
+      </span>
+    );
+  }
+  return (
+    <span className="journey-art" aria-hidden="true">
+      <span className="journey-photo">
+        <PuduRobotArt model="cc1" lightColor="sunny" expression="wink" />
+      </span>
+    </span>
+  );
+}
+
+export function RobotStickerGraphic({ kind }: { kind: RobotStickerKind }) {
+  switch (kind) {
+    case 'brush':
+      return (
+        <g>
+          <circle cx="0" cy="0" r="22" fill="#e2f7f3" stroke="#448276" strokeWidth="2.6" />
+          <SpinningBrush cx={0} cy={0} angle={18} radius={16} />
+        </g>
+      );
+    case 'yield':
+      return (
+        <g>
+          <path
+            d="M0 -22 L22 18 L-22 18 Z"
+            fill="#ffd95e"
+            stroke="#8a6320"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="0"
+            y1="-8"
+            x2="0"
+            y2="5"
+            stroke="#704e15"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <circle cx="0" cy="11.5" r="2.4" fill="#704e15" />
+        </g>
+      );
+    case 'sparkle':
+      return (
+        <g>
+          <path
+            d="M0 -23 L6 -6 L23 0 L6 6 L0 23 L-6 6 L-23 0 L-6 -6 Z"
+            fill="#ffe072"
+            stroke="#8f6722"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          <circle cx="-13" cy="-14" r="3" fill="#fff6cc" />
+        </g>
+      );
+    case 'battery':
+      return (
+        <g>
+          <rect
+            x="-18"
+            y="-12"
+            width="32"
+            height="24"
+            rx="5"
+            fill="#e7f7ea"
+            stroke="#427252"
+            strokeWidth="2.6"
+          />
+          <rect x="14" y="-6" width="5" height="12" rx="2" fill="#427252" />
+          <rect x="-13" y="-7" width="7" height="14" rx="2" fill="#6fd492" />
+          <rect x="-3" y="-7" width="7" height="14" rx="2" fill="#6fd492" />
+          <rect x="7" y="-7" width="5" height="14" rx="2" fill="#6fd492" />
+        </g>
+      );
+    case 'heart':
+      return (
+        <g>
+          <path
+            d="M0 20 C-15 9 -24 -1 -24 -10 C-24 -18 -17 -23 -10 -23 C-5 -23 -2 -20 0 -16 C2 -20 5 -23 10 -23 C17 -23 24 -18 24 -10 C24 -1 15 9 0 20 Z"
+            fill="#f2858b"
+            stroke="#813c43"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+        </g>
+      );
+  }
+}

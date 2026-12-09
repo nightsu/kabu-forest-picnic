@@ -44,9 +44,29 @@
       "speed": 1.02,
       "pitch": -1,
       "emotion": "happy"
+    },
+    "robot": {
+      "voice_id": "Chinese (Mandarin)_News_Anchor",
+      "speed": 0.96,
+      "pitch": 0,
+      "emotion": "neutral",
+      "speakerFilter": true
+    },
+    "elevator": {
+      "voice_id": "Chinese (Mandarin)_Male_Announcer",
+      "speed": 0.94,
+      "pitch": 0,
+      "emotion": "neutral",
+      "speakerFilter": true
+    },
+    "kid": {
+      "voice_id": "lovely_girl",
+      "speed": 1,
+      "pitch": 1,
+      "emotion": "happy"
     }
   },
   "format": "MP3 mono 44100 Hz 128 kbps, normalized to -19 LUFS",
-  "generatedAt": "2026-12-08T16:02:52.894Z",
+  "generatedAt": "2026-12-09T14:37:14.165Z",
   "documentation": "https://platform.minimax.cn/docs/api-reference/speech-t2a-http"
 }

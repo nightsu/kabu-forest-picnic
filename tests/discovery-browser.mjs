@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:5173';
+const picnicUrl = `${base.replace(/\/$/, '')}/#/picnic`;
 const output = process.env.ARTIFACT_DIR || 'test-results';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
@@ -97,7 +98,7 @@ try {
         motionRequests.push(request.url());
     });
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(base);
+    await page.goto(picnicUrl);
     assert.deepEqual(
       motionRequests,
       [],
@@ -224,7 +225,7 @@ try {
   }
   const reduced = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await reduced.newPage();
-  await page.goto(base);
+  await page.goto(picnicUrl);
   await page.getByRole('button', { name: '装入苹果', exact: true }).click();
   await page.getByRole('button', { name: '出发去森林', exact: true }).click();
   await page.getByRole('button', { name: '找找花丛里的朋友', exact: true }).click();
@@ -252,7 +253,7 @@ try {
   const fallbackErrors = [];
   offlineArt.on('pageerror', (error) => fallbackErrors.push(error.message));
   await offlineArt.route(/\.webp(?:\?.*)?$/, (route) => route.abort());
-  await offlineArt.goto(base);
+  await offlineArt.goto(picnicUrl);
   await offlineArt.getByRole('button', { name: '装入苹果', exact: true }).click();
   await offlineArt.getByRole('button', { name: '出发去森林', exact: true }).click();
   await offlineArt.getByRole('button', { name: '找找花丛里的朋友', exact: true }).click();

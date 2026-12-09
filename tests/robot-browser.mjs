@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}),
+});
+const base = process.env.BASE_URL || 'http://127.0.0.1:5173';
+const output = process.env.ARTIFACT_DIR || 'test-results';
+await mkdir(output, { recursive: true });
+const failures = [];
+
+function boxesOverlap(a, b) {
+  return !(
+    a.x + a.width <= b.x + 1 ||
+    b.x + b.width <= a.x + 1 ||
+    a.y + a.height <= b.y + 1 ||
+    b.y + b.height <= a.y + 1
+  );
+}
+
+async function assertSingleScreen(page, dockSelector) {
+  assert.equal(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth + 1 &&
+        document.documentElement.scrollHeight <= innerHeight + 1,
+    ),
+    true,
+    'Fits single screen without horizontal or vertical overflow',
+  );
+  if (dockSelector) {
+    const dockBox = await page.locator(dockSelector).boundingBox();
+    assert.ok(dockBox, `Expected dock ${dockSelector}`);
+    for (const btn of await page.locator('.journey-actions .picture-button:visible').all()) {
+      const navBox = await btn.boundingBox();
+      if (navBox) {
+        assert.equal(
+          boxesOverlap(dockBox, navBox),
+          false,
+          `${dockSelector} stays clear of corner navigation buttons`,
+        );
+      }
+    }
+  }
+}
+
+try {
+  for (const viewport of [
+    { width: 1440, height: 1100 },
+    { width: 1280, height: 720 },
+    { width: 390, height: 844 },
+    { width: 320, height: 740 },
+    { width: 768, height: 1024 },
+  ]) {
+    const context = await browser.newContext({
+      viewport,
+      acceptDownloads: true,
+    });
+    const page = await context.newPage();
+    const webpRequests = [];
+    page.on('request', (request) => {
+      if (/\.webp(?:\?.*)?$/.test(request.url())) webpRequests.push(request.url());
+    });
+    page.on('pageerror', (error) => failures.push(error.message));
+
+    await page.goto(base);
+    await page.getByRole('heading', { name: /扫地机器人.*野餐/ }).waitFor();
+    await assertSingleScreen(page);
+
+    if (viewport.width === 1280 || viewport.width === 390) {
+      await page.screenshot({ path: join(output, `home-${viewport.width}.png`), fullPage: true });
+    }
+
+    await page.getByRole('button', { name: '去看扫地机器人' }).click();
+    await page.getByRole('heading', { name: '工作站出发' }).waitFor();
+    await assertSingleScreen(page, '.robot-setup-dock');
+
+    // Phase 0: Model, light, wake
+    const nextBtn = page.getByRole('button', { name: '去坐观光电梯' });
+    assert.equal(await nextBtn.isDisabled(), true);
+    await page.getByRole('button', { name: '选择宽宽小普' }).click();
+    await page.getByRole('button', { name: '换上暖阳黄光' }).click();
+    await page.getByRole('button', { name: '加满水唤醒小普' }).click();
+    assert.equal(await nextBtn.isDisabled(), false);
+
+    // Phase 1: Vertical 1F -> 2F Sightseeing Elevator (always starts at 1F)
+    await nextBtn.click();
+    await page.getByRole('heading', { name: '坐电梯上二楼' }).waitFor();
+    await assertSingleScreen(page);
+    await page.locator('.elevator-cab[data-cab-floor="1"]').waitFor();
+    await page.getByRole('button', { name: '呼叫一楼电梯进梯' }).click();
+    await page.getByRole('button', { name: '呼叫电梯上二楼' }).click();
+    await page.locator('.elevator-cab[data-cab-floor="2"]').waitFor({ timeout: 5000 });
+    if (viewport.width === 1280 || viewport.width === 390) {
+      await page.screenshot({
+        path: join(output, `robot-elevator-${viewport.width}.png`),
+        fullPage: true,
+      });
+    }
+
+    // Phase 2: Eye-level 2.5D Mall Atrium (single kid button + front/back tap switch)
+    await page.getByRole('button', { name: '去二楼大厅' }).click();
+    await page.getByRole('heading', { name: '二楼大厅巡航' }).waitFor();
+    await assertSingleScreen(page, '.atrium-dock');
+
+    await page.getByRole('button', { name: '让小朋友一起玩' }).click();
+    await page.locator('[data-kid-follower="true"]').waitFor();
+
+    await page.getByRole('button', { name: '放小心地滑牌让机器人避让' }).click();
+    await page.locator('.arena-robot-btn[data-robot-mode="braking"]').waitFor({ timeout: 8000 });
+    assert.equal(
+      await page.locator('[data-kid-follower="true"]').getAttribute('data-peeking'),
+      'true',
+      'Kid follower stops and peeks when robot brakes',
+    );
+    await page.getByRole('button', { name: '播报请注意避让' }).click();
+
+    if (viewport.width === 1280 || viewport.width === 390) {
+      await page.screenshot({
+        path: join(output, `robot-atrium-${viewport.width}.png`),
+        fullPage: true,
+      });
+    }
+
+    // Phase 3: Maintenance + Photo Export
+    await page.getByRole('button', { name: '返回工作站' }).click();
+    await page.getByRole('heading', { name: '回站充电合影' }).waitFor();
+    await assertSingleScreen(page, '.maintenance-dock');
+
+    await page.getByRole('button', { name: '排污水倒垃圾' }).click();
+    await page.getByRole('button', { name: '加满清水' }).click();
+    await page.getByRole('button', { name: '充电待机' }).click();
+    await page.locator('.workstation-robot-parked[data-docked="true"]').waitFor();
+    await page.getByRole('img', { name: '扫地机器人小普纪念照' }).waitFor({ timeout: 5000 });
+    await assertSingleScreen(page);
+
+    if (viewport.width === 1280) {
+      await page.getByRole('button', { name: '旋转边刷贴纸' }).click();
+      await page.getByRole('button', { name: '奶油星空相纸' }).click();
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: '保存纪念照' }).click(),
+      ]);
+      const exportPath = join(output, `robot-memory-${viewport.width}.png`);
+      await download.saveAs(exportPath);
+      const pngBytes = await readFile(exportPath);
+      assert.equal(pngBytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+      assert.ok(pngBytes.length > 10_000, 'Exported robot PNG is rich and non-empty');
+      await page.screenshot({
+        path: join(output, `robot-photo-${viewport.width}.png`),
+        fullPage: true,
+      });
+    }
+
+    assert.deepEqual(webpRequests, [], 'Robot world uses pure inline SVG without .webp');
+
+    await page.getByRole('button', { name: '回到卡布的小世界' }).click();
+    await page.getByRole('heading', { name: /扫地机器人.*野餐/ }).waitFor();
+
+    await context.close();
+    console.log(`PASS robot world at ${viewport.width}x${viewport.height}`);
+  }
+
+  // Mobile landscape check (844x390)
+  const landscapeCtx = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const landscape = await landscapeCtx.newPage();
+  landscape.on('pageerror', (error) => failures.push(error.message));
+  await landscape.goto(base);
+  await landscape.getByRole('heading', { name: /扫地机器人.*野餐/ }).waitFor();
+  await assertSingleScreen(landscape);
+  await landscape.getByRole('button', { name: '去看扫地机器人' }).tap();
+  await landscape.getByRole('heading', { name: '工作站出发' }).waitFor();
+  await assertSingleScreen(landscape, '.robot-setup-dock');
+  await landscape.getByRole('button', { name: '加满水唤醒小普' }).tap();
+  await landscape.getByRole('button', { name: '去坐观光电梯' }).tap();
+  await landscape.getByRole('heading', { name: '坐电梯上二楼' }).waitFor();
+  await assertSingleScreen(landscape);
+  await landscape.getByRole('button', { name: '去二楼大厅' }).tap();
+  await landscape.getByRole('heading', { name: '二楼大厅巡航' }).waitFor();
+  await assertSingleScreen(landscape, '.atrium-dock');
+  await landscape.screenshot({
+    path: join(output, 'robot-atrium-landscape-844.png'),
+    fullPage: true,
+  });
+  await landscapeCtx.close();
+  console.log('PASS robot world mobile landscape at 844x390');
+
+  assert.deepEqual(failures, []);
+} finally {
+  await browser.close();
+}

@@ -13,7 +13,7 @@ for (const task of ['check', 'test', 'audio:check', 'build'])
 const remote = git(['remote', 'get-url', 'origin']);
 const sourceCommit = git(['rev-parse', '--short', 'HEAD']);
 const branchExists = git(['ls-remote', '--heads', remote, 'gh-pages']).length > 0;
-const temp = await mkdtemp(join(tmpdir(), 'kabu-picnic-deploy-'));
+const temp = await mkdtemp(join(tmpdir(), 'kabu-world-deploy-'));
 
 try {
   const checkout = join(temp, 'site');
@@ -43,7 +43,7 @@ try {
   if (!git(['status', '--porcelain'], checkout)) {
     console.log('The published website already matches this build.');
   } else {
-    run('git', ['commit', '-m', `deploy: forest picnic from ${sourceCommit}`], checkout);
+    run('git', ['commit', '-m', `deploy: kabu world from ${sourceCommit}`], checkout);
     run('git', ['push', 'origin', 'HEAD:gh-pages'], checkout);
   }
 } finally {

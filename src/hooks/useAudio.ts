@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VoicePlayer, type SpeakingState } from '../lib/VoicePlayer';
 import {
   SoundEffects,
@@ -147,7 +147,7 @@ export function useAudio() {
     [],
   );
 
-  function toggle() {
+  const toggle = useCallback(() => {
     hasInteracted.current = true;
     player.current?.stop();
     sfxEngine.current?.setAmbient('none');
@@ -155,24 +155,45 @@ export function useAudio() {
     chimeVersion.current += 1;
     for (const note of notes.current) note.stop();
     notes.current.clear();
-    setEnabled(!enabled);
-    try {
-      localStorage.setItem('kabu-picnic:sound', enabled ? 'off' : 'on');
-    } catch {
-      /* optional */
-    }
-  }
-  return {
-    enabled,
-    speaking,
-    toggle,
-    preload,
-    speak,
-    speakById,
-    playSfx,
-    setAmbient,
-    playFlyby,
-    stopFlyby,
-    chime,
-  };
+    setEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('kabu-picnic:sound', next ? 'on' : 'off');
+      } catch {
+        /* optional */
+      }
+      return next;
+    });
+  }, []);
+
+  return useMemo(
+    () => ({
+      enabled,
+      speaking,
+      toggle,
+      preload,
+      speak,
+      speakById,
+      playSfx,
+      setAmbient,
+      playFlyby,
+      stopFlyby,
+      chime,
+    }),
+    [
+      chime,
+      enabled,
+      playFlyby,
+      playSfx,
+      preload,
+      setAmbient,
+      speak,
+      speakById,
+      speaking,
+      stopFlyby,
+      toggle,
+    ],
+  );
 }
+
+export type AudioController = ReturnType<typeof useAudio>;

@@ -82,6 +82,26 @@ const ROLE_PROFILES = {
     pitch: -1,
     emotion: 'happy',
   },
+  robot: {
+    voice_id: process.env.MINIMAX_VOICE_ROBOT || 'Chinese (Mandarin)_News_Anchor',
+    speed: 0.96,
+    pitch: 0,
+    emotion: 'neutral',
+    speakerFilter: true,
+  },
+  elevator: {
+    voice_id: process.env.MINIMAX_VOICE_ELEVATOR || 'Chinese (Mandarin)_Male_Announcer',
+    speed: 0.94,
+    pitch: 0,
+    emotion: 'neutral',
+    speakerFilter: true,
+  },
+  kid: {
+    voice_id: process.env.MINIMAX_VOICE_KID || 'lovely_girl',
+    speed: 1.0,
+    pitch: 1,
+    emotion: 'happy',
+  },
 };
 
 function parseCsvArg(prefix) {
@@ -121,6 +141,8 @@ const delayMs = Number(process.env.MINIMAX_DELAY_MS ?? 3500);
 
 const AUDIO_FILTER =
   'silenceremove=start_periods=1:start_silence=0.02:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,loudnorm=I=-19:TP=-2:LRA=7';
+const SPEAKER_AUDIO_FILTER =
+  'highpass=f=260,lowpass=f=3800,silenceremove=start_periods=1:start_silence=0.02:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,loudnorm=I=-19:TP=-2:LRA=7';
 
 if (trimExisting) {
   const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
@@ -324,7 +346,7 @@ try {
           '-i',
           srcMp3,
           '-af',
-          AUDIO_FILTER,
+          profile.speakerFilter ? SPEAKER_AUDIO_FILTER : AUDIO_FILTER,
           '-ar',
           '44100',
           '-ac',

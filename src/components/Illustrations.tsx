@@ -42,7 +42,9 @@ export function Icon({
     | 'rain'
     | 'expand'
     | 'compress'
-    | 'close';
+    | 'close'
+    | 'home'
+    | 'speaker';
   className?: string;
 }) {
   const paths = {
@@ -92,6 +94,19 @@ export function Icon({
     expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
     compress: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,
     close: <path d="M6 6 18 18M18 6 6 18" />,
+    home: (
+      <>
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M6 9.5V20h12V9.5" />
+        <path d="M10 20v-5.5h4V20" />
+      </>
+    ),
+    speaker: (
+      <>
+        <path d="M5 10v4h3l4.5 3.5v-11L8 10H5Z" />
+        <path d="M16 9.2a4.2 4.2 0 0 1 0 5.6M18.6 6.8a7.4 7.4 0 0 1 0 10.4" />
+      </>
+    ),
   };
   return (
     <svg

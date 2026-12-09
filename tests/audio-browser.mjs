@@ -33,7 +33,7 @@ try {
         throw new Error('System TTS must not be used');
       };
     });
-    await page.goto(base);
+    await page.goto(`${base.replace(/\/$/, '')}/#/picnic`);
     assert.deepEqual(audioRequests, [], 'Narration is not downloaded before interaction');
     const click = async (name) => {
       const button = page.getByRole('button', { name, exact: true });

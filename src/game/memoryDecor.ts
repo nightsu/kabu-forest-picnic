@@ -4,14 +4,16 @@ import type { PuppetAction } from '../components/AnimalPuppet';
 export type PhotoFrameId = 'classic' | 'blossom' | 'meadow' | 'starry';
 export type StickerKind = 'star' | 'heart' | 'flower' | 'rainbow' | 'crown';
 
-export interface PlacedSticker {
+export interface GenericPlacedSticker<T extends string = StickerKind> {
   id: number;
-  kind: StickerKind;
+  kind: T;
   x: number;
   y: number;
   rotate: number;
   scale: number;
 }
+
+export type PlacedSticker = GenericPlacedSticker<StickerKind>;
 
 export interface PhotoFrameStyle {
   id: PhotoFrameId;
@@ -119,12 +121,12 @@ export function getPhotoFrameStyle(id: PhotoFrameId): PhotoFrameStyle {
   return PHOTO_FRAMES.find((item) => item.id === id) ?? PHOTO_FRAMES[0]!;
 }
 
-export function appendSticker(
-  current: readonly PlacedSticker[],
-  next: Omit<PlacedSticker, 'id'>,
+export function appendSticker<T extends string = StickerKind>(
+  current: readonly GenericPlacedSticker<T>[],
+  next: Omit<GenericPlacedSticker<T>, 'id'>,
   id: number,
-): PlacedSticker[] {
-  const placed: PlacedSticker = { ...next, id };
+): GenericPlacedSticker<T>[] {
+  const placed: GenericPlacedSticker<T> = { ...next, id };
   if (current.length < MAX_STICKERS) return [...current, placed];
   return [...current.slice(1), placed];
 }

@@ -1,7 +1,7 @@
 {
-  "name": "卡布的森林野餐",
-  "short_name": "卡布野餐",
-  "description": "和卡布一起，装好小篮子、探索森林、分享美味，留下一张温柔的野餐纪念照。",
+  "name": "卡布的小世界",
+  "short_name": "卡布世界",
+  "description": "卡布的小世界：看扫地机器人小普自主巡航避让，或者去森林野餐拍照。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

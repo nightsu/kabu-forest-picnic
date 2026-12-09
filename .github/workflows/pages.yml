@@ -1,4 +1,4 @@
-name: Verify and publish picnic
+name: Verify and publish kabu-world
 
 on:
   push:
@@ -40,6 +40,7 @@ jobs:
           done
           BASE_URL=http://127.0.0.1:4174 npm run test:e2e
           BASE_URL=http://127.0.0.1:4174 npm run test:discovery
+          BASE_URL=http://127.0.0.1:4174 npm run test:robot
           BROWSER_CHANNEL=chromium BASE_URL=http://127.0.0.1:4174 npm run test:audio
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

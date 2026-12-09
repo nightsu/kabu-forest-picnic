@@ -1,0 +1,475 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { AppHeader } from '../../components/AppHeader';
+import { Icon } from '../../components/Illustrations';
+import { appendSticker, pickAutoStickerSlot, type PhotoFrameId } from '../../game/memoryDecor';
+import lines from '../../game/voiceLines.json';
+import type { AudioController } from '../../hooks/useAudio';
+import { AtriumStage } from './AtriumStage';
+import { CorridorStage } from './CorridorStage';
+import type { ArenaEvent } from './cruiseEngine';
+import { robotChapters, YIELD_VOICE_IDS } from './content';
+import { MaintenanceStage } from './MaintenanceStage';
+import {
+  canAdvanceRobotPhase,
+  type ElevatorEvent,
+  type LightColor,
+  type MaintenanceTask,
+  type ObstacleKind,
+  type RobotAction,
+  type RobotModel,
+} from './model';
+import { RobotJourneyArt, type RobotStickerKind } from './RobotArtwork';
+import { ROBOT_POSE_PRESETS, type RobotPlacedSticker } from './RobotMemoryCard';
+import { RobotMemoryStudio } from './RobotMemoryStudio';
+import { useRobot } from './useRobot';
+import { WorkstationStage } from './WorkstationStage';
+
+const voiceTextMap = new Map(lines.map((item) => [item.id, item.message]));
+
+function voiceMessage(id: string, fallback: string): string {
+  return voiceTextMap.get(id) ?? fallback;
+}
+
+const ROBOT_PRELOAD_IDS = lines
+  .filter((item) => item.id.startsWith('robot-'))
+  .map((item) => item.id);
+
+const KID_CHATTER_IDS = [
+  'robot-kid-chatter-1',
+  'robot-kid-chatter-2',
+  'robot-kid-chatter-3',
+  'robot-kid-chatter-4',
+  'robot-kid-chatter-5',
+] as const;
+
+interface RobotWorldProps {
+  audio: AudioController;
+  canFullscreen: boolean;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
+  onGoHome: () => void;
+}
+
+export default function RobotWorld({
+  audio,
+  canFullscreen,
+  fullscreen,
+  onToggleFullscreen,
+  onGoHome,
+}: RobotWorldProps) {
+  const { state, dispatch } = useRobot();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const yieldIndexRef = useRef(0);
+  const chatterIndexRef = useRef(0);
+  const stickerIdRef = useRef(0);
+  const photoAutoTimerRef = useRef(0);
+  const isSpeakingRef = useRef(false);
+  isSpeakingRef.current = Boolean(audio.speaking);
+
+  const [feedback, setFeedback] = useState('');
+  const [photoMode, setPhotoMode] = useState(false);
+  const [photoFrame, setPhotoFrame] = useState<PhotoFrameId>('classic');
+  const [stickers, setStickers] = useState<RobotPlacedSticker[]>([]);
+  const [selectedSticker, setSelectedSticker] = useState<RobotStickerKind | null>(null);
+  const [posePreset, setPosePreset] = useState(0);
+  const [photoNonce, setPhotoNonce] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [isBrakingNow, setIsBrakingNow] = useState(false);
+
+  const chapter = robotChapters[state.phase];
+  const message = feedback || chapter.prompt;
+  const date = new Intl.DateTimeFormat('sv-SE').format(new Date()).replaceAll('-', '.');
+
+  const speakLine = useCallback(
+    (id: string, fallback = '') => {
+      const msg = voiceMessage(id, fallback);
+      if (msg) setFeedback(msg);
+      audio.speakById(id, { restart: true });
+    },
+    [audio],
+  );
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [state.phase]);
+
+  useEffect(() => {
+    if (state.phase === 2 && !isBrakingNow) {
+      audio.setAmbient('robotHum');
+    } else {
+      audio.setAmbient('none');
+    }
+  }, [audio, isBrakingNow, state.phase]);
+
+  useEffect(
+    () => () => {
+      audio.setAmbient('none');
+    },
+    [audio],
+  );
+
+  useEffect(
+    () => () => {
+      if (photoAutoTimerRef.current) window.clearTimeout(photoAutoTimerRef.current);
+    },
+    [],
+  );
+
+  // Spontaneous toddler chatter while walking behind Xiaopu (never interrupts robot broadcasts).
+  useEffect(() => {
+    if (state.phase !== 2 || !state.kidFollowing || isBrakingNow || !audio.enabled) return;
+    let timer = 0;
+    const scheduleNext = () => {
+      const delay = 8200 + Math.round(Math.random() * 4200);
+      timer = window.setTimeout(() => {
+        if (!isSpeakingRef.current && !document.hidden) {
+          const id = KID_CHATTER_IDS[chatterIndexRef.current % KID_CHATTER_IDS.length]!;
+          chatterIndexRef.current += 1;
+          audio.speakById(id);
+        }
+        scheduleNext();
+      }, delay);
+    };
+    scheduleNext();
+    return () => window.clearTimeout(timer);
+  }, [audio, isBrakingNow, state.kidFollowing, state.phase]);
+
+  function nextYieldVoiceId(): string {
+    const id = YIELD_VOICE_IDS[yieldIndexRef.current % YIELD_VOICE_IDS.length]!;
+    yieldIndexRef.current += 1;
+    return id;
+  }
+
+  function handleSelectModel(model: RobotModel) {
+    audio.chime();
+    audio.preload(ROBOT_PRELOAD_IDS);
+    dispatch({ type: 'SET_MODEL', model });
+    speakLine(model === 'cc1' ? 'robot-select-cc1' : 'robot-select-mt1');
+  }
+
+  function handleSelectLight(color: LightColor) {
+    audio.chime();
+    audio.preload(ROBOT_PRELOAD_IDS);
+    dispatch({ type: 'SET_LIGHT', color });
+    speakLine(`robot-light-${color}`);
+  }
+
+  function handleWake() {
+    audio.preload(ROBOT_PRELOAD_IDS);
+    audio.playSfx('waterFill');
+    dispatch({ type: 'WAKE' });
+    speakLine('robot-wake');
+  }
+
+  function handleElevatorEvent(event: ElevatorEvent) {
+    audio.preload(ROBOT_PRELOAD_IDS);
+    dispatch({ type: 'ELEVATOR_EVENT', event });
+    audio.playSfx('elevatorDing');
+    if (event === 'board1f') {
+      speakLine('robot-elevator-1f');
+    } else {
+      speakLine('robot-elevator-2f');
+    }
+  }
+
+  function handleToggleKidFollow() {
+    audio.chime();
+    const nextFollowing = !state.kidFollowing;
+    dispatch({ type: 'TOGGLE_KID_FOLLOWING' });
+    if (nextFollowing) {
+      speakLine('robot-kid-follow');
+    }
+  }
+
+  function handleSetKidFollow(following: boolean) {
+    dispatch({ type: 'SET_KID_FOLLOWING', following });
+  }
+
+  const handleArenaEvents = useCallback(
+    (events: readonly ArenaEvent[]) => {
+      for (const evt of events) {
+        if (evt.type === 'warning') {
+          audio.playSfx('radarBeep');
+        } else if (evt.type === 'brake') {
+          setIsBrakingNow(true);
+          audio.playSfx('robotBrake');
+          dispatch({ type: 'RECORD_YIELD' });
+          if (evt.kind === 'kid') {
+            speakLine('robot-yield-kid');
+          } else {
+            speakLine(nextYieldVoiceId());
+          }
+        } else if (evt.type === 'detour') {
+          setIsBrakingNow(false);
+          audio.playSfx('turnSignal');
+          speakLine('robot-detour');
+        }
+      }
+    },
+    [audio, dispatch, speakLine],
+  );
+
+  function handleObstacleCleared(_kind: ObstacleKind) {
+    setIsBrakingNow(false);
+    audio.chime();
+    speakLine('robot-yield-cleared');
+  }
+
+  function handleTapRobotBody() {
+    audio.playSfx('radarBeep');
+    speakLine('robot-tap-body');
+  }
+
+  function handleSpeakYieldNow() {
+    audio.playSfx('robotBrake');
+    dispatch({ type: 'RECORD_YIELD' });
+    speakLine(nextYieldVoiceId());
+  }
+
+  function handleSummon() {
+    audio.playSfx('radarBeep');
+  }
+
+  function handleDoMaintenance(task: MaintenanceTask) {
+    dispatch({ type: 'DO_MAINTENANCE', task });
+    if (task === 'drain') {
+      audio.playSfx('waterDrain');
+      speakLine('robot-maint-drain');
+    } else if (task === 'refill') {
+      audio.playSfx('waterFill');
+      speakLine('robot-maint-refill');
+    } else {
+      audio.playSfx('chargeReady');
+      speakLine('robot-maint-charge');
+      if (photoAutoTimerRef.current) window.clearTimeout(photoAutoTimerRef.current);
+      photoAutoTimerRef.current = window.setTimeout(() => {
+        photoAutoTimerRef.current = 0;
+        openPhotoStudio();
+      }, 1550);
+    }
+  }
+
+  function openPhotoStudio() {
+    audio.playSfx('shutter');
+    setPhotoMode(true);
+    setPhotoNonce((n) => n + 1);
+    speakLine('robot-photo-ready');
+  }
+
+  function move(type: Extract<RobotAction, { type: 'NEXT' | 'BACK' | 'RESET' }>['type']) {
+    if (photoAutoTimerRef.current) {
+      window.clearTimeout(photoAutoTimerRef.current);
+      photoAutoTimerRef.current = 0;
+    }
+    setIsBrakingNow(false);
+    if (type === 'BACK' && state.phase === 3 && photoMode) {
+      setPhotoMode(false);
+      setFeedback('');
+      audio.chime();
+      return;
+    }
+    if (type === 'RESET') {
+      setPhotoMode(false);
+      setStickers([]);
+      setSelectedSticker(null);
+      setPhotoFrame('classic');
+      setPosePreset(0);
+      setPhotoNonce(0);
+    }
+    if (type === 'NEXT' && state.phase === 2) {
+      audio.playSfx('elevatorDing');
+    } else {
+      audio.chime();
+    }
+    dispatch({ type });
+    setFeedback('');
+    setPhotoMode(false);
+    const nextPhase =
+      type === 'RESET'
+        ? 0
+        : type === 'NEXT'
+          ? Math.min(3, state.phase + 1)
+          : Math.max(0, state.phase - 1);
+    audio.preload(ROBOT_PRELOAD_IDS);
+    speakLine(`robot-chapter-${nextPhase}`, robotChapters[nextPhase]!.prompt);
+  }
+
+  function handleStickerButton(kind: RobotStickerKind) {
+    audio.playSfx('stamp');
+    if (selectedSticker === kind) {
+      setSelectedSticker(null);
+      return;
+    }
+    setSelectedSticker(kind);
+    stickerIdRef.current += 1;
+    const id = stickerIdRef.current;
+    const slot = pickAutoStickerSlot(id - 1);
+    setStickers((prev) => appendSticker(prev, { kind, ...slot }, id));
+  }
+
+  function handleStampAt(x: number, y: number) {
+    if (!selectedSticker) return;
+    audio.playSfx('stamp');
+    stickerIdRef.current += 1;
+    const id = stickerIdRef.current;
+    const rotate = ((id * 11) % 24) - 12;
+    setStickers((prev) =>
+      appendSticker(prev, { kind: selectedSticker, x, y, rotate, scale: 1 }, id),
+    );
+  }
+
+  function handleRetake() {
+    const nextPreset = (posePreset + 1) % ROBOT_POSE_PRESETS.length;
+    setPosePreset(nextPreset);
+    setPhotoNonce((n) => n + 1);
+    audio.playSfx('shutter');
+    setFeedback(`咔嚓！换成“${ROBOT_POSE_PRESETS[nextPreset]!.label}”再拍一张！`);
+  }
+
+  async function handleSavePhoto() {
+    setSaving(true);
+    try {
+      const { exportRobotMemory } = await import('./exportRobotMemory');
+      await exportRobotMemory(state, date, {
+        frame: photoFrame,
+        stickers,
+        posePreset,
+      });
+      setFeedback('纪念照准备好啦！可以在下载的图片里找到它。');
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : '纪念照暂时没有保存成功，请再试一次。');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const canContinue = canAdvanceRobotPhase(state);
+  const nextEncouraged =
+    (state.phase === 0 && state.awake) ||
+    (state.phase === 1 && state.elevatorEvents.includes('arrive2f')) ||
+    (state.phase === 2 && canContinue);
+
+  return (
+    <div className="app-shell robot-world-shell">
+      <AppHeader
+        world="robot"
+        soundEnabled={audio.enabled}
+        canFullscreen={canFullscreen}
+        fullscreen={fullscreen}
+        onToggleSound={audio.toggle}
+        onToggleFullscreen={onToggleFullscreen}
+        onGoHome={onGoHome}
+      />
+      <main>
+        <section className="sr-only">
+          <div className="intro-copy">
+            <h1 ref={heading} tabIndex={-1}>
+              {chapter.label}
+            </h1>
+          </div>
+        </section>
+        <div className="play-stage">
+          {state.phase === 0 && (
+            <WorkstationStage
+              state={state}
+              message={message}
+              onSelectModel={handleSelectModel}
+              onSelectLight={handleSelectLight}
+              onWake={handleWake}
+            />
+          )}
+          {state.phase === 1 && (
+            <CorridorStage
+              state={state}
+              message={message}
+              onTriggerElevator={handleElevatorEvent}
+            />
+          )}
+          {state.phase === 2 && (
+            <AtriumStage
+              state={state}
+              message={message}
+              onToggleKidFollow={handleToggleKidFollow}
+              onSetKidFollow={handleSetKidFollow}
+              onArenaEvents={handleArenaEvents}
+              onTapRobotBody={handleTapRobotBody}
+              onSpeakYieldNow={handleSpeakYieldNow}
+              onObstacleCleared={handleObstacleCleared}
+              onSummon={handleSummon}
+            />
+          )}
+          {state.phase === 3 && !photoMode && (
+            <MaintenanceStage
+              state={state}
+              message={message}
+              onDoTask={handleDoMaintenance}
+              onOpenPhoto={openPhotoStudio}
+            />
+          )}
+          {state.phase === 3 && photoMode && (
+            <RobotMemoryStudio
+              state={state}
+              date={date}
+              frame={photoFrame}
+              stickers={stickers}
+              selectedSticker={selectedSticker}
+              posePreset={posePreset}
+              photoNonce={photoNonce}
+              saving={saving}
+              feedback={feedback}
+              onSelectFrame={(next) => {
+                audio.playSfx('stamp');
+                setPhotoFrame(next);
+              }}
+              onStickerButton={handleStickerButton}
+              onStampAt={handleStampAt}
+              onClearStickers={() => {
+                audio.chime();
+                setStickers([]);
+                setSelectedSticker(null);
+              }}
+              onRobotBye={() => {
+                audio.playSfx('radarBeep');
+                speakLine('robot-bye');
+              }}
+              onRetake={handleRetake}
+              onSave={() => void handleSavePhoto()}
+            />
+          )}
+        </div>
+
+        <div className="journey-actions">
+          <div className="journey-secondary">
+            {state.phase > 0 && (
+              <button
+                className="picture-button picture-back"
+                onClick={() => move('BACK')}
+                aria-label={state.phase === 3 && photoMode ? '回去护理机器人' : '回去看看'}
+                title={state.phase === 3 && photoMode ? '回去护理机器人' : '回去看看'}
+              >
+                <Icon name="back" />
+                <RobotJourneyArt
+                  phase={(state.phase === 3 && photoMode ? 3 : state.phase - 1) as 0 | 1 | 2 | 3}
+                />
+              </button>
+            )}
+          </div>
+          <div className="next-action">
+            <motion.button
+              className={`picture-button picture-next ${nextEncouraged ? 'camera-ready-glow' : ''}`}
+              disabled={!canContinue}
+              aria-label={chapter.next}
+              title={chapter.next}
+              onClick={() => move(state.phase === 3 ? 'RESET' : 'NEXT')}
+              whileTap={{ scale: 0.96 }}
+            >
+              <RobotJourneyArt phase={state.phase === 3 ? 0 : ((state.phase + 1) as 1 | 2 | 3)} />
+              <Icon name={state.phase === 3 ? 'refresh' : state.phase === 2 ? 'camera' : 'arrow'} />
+            </motion.button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
