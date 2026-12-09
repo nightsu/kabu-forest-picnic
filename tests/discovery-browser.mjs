@@ -99,6 +99,7 @@ try {
     });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(picnicUrl);
+    await page.getByRole('button', { name: '去森林野餐' }).click();
     assert.deepEqual(
       motionRequests,
       [],
@@ -226,6 +227,7 @@ try {
   const reduced = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await reduced.newPage();
   await page.goto(picnicUrl);
+  await page.getByRole('button', { name: '去森林野餐' }).click();
   await page.getByRole('button', { name: '装入苹果', exact: true }).click();
   await page.getByRole('button', { name: '出发去森林', exact: true }).click();
   await page.getByRole('button', { name: '找找花丛里的朋友', exact: true }).click();
@@ -254,6 +256,7 @@ try {
   offlineArt.on('pageerror', (error) => fallbackErrors.push(error.message));
   await offlineArt.route(/\.webp(?:\?.*)?$/, (route) => route.abort());
   await offlineArt.goto(picnicUrl);
+  await offlineArt.getByRole('button', { name: '去森林野餐' }).click();
   await offlineArt.getByRole('button', { name: '装入苹果', exact: true }).click();
   await offlineArt.getByRole('button', { name: '出发去森林', exact: true }).click();
   await offlineArt.getByRole('button', { name: '找找花丛里的朋友', exact: true }).click();

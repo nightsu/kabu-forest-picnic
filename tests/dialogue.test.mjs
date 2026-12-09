@@ -123,6 +123,21 @@ describe('dialogue state linkage and variety', () => {
 });
 
 describe('VoicePlayer preload and speaking state callbacks', () => {
+  it('lets a yield warning finish before accepting another arena announcement', () => {
+    const clip = { pause: vi.fn(), play: vi.fn().mockResolvedValue(undefined) };
+    const player = new VoicePlayer(
+      (id) => id,
+      () => clip,
+    );
+    player.speakById('robot-yield-kid', { onlyIfIdle: true });
+    player.speakById('robot-detour', { onlyIfIdle: true });
+    expect(clip.pause).not.toHaveBeenCalled();
+    expect(clip.play).toHaveBeenCalledOnce();
+    clip.onended();
+    player.speakById('robot-yield-1', { onlyIfIdle: true });
+    expect(clip.play).toHaveBeenCalledTimes(2);
+  });
+
   it('preloads clips once, reuses them with currentTime=0, and notifies speaking role', () => {
     const created = [];
     const states = [];

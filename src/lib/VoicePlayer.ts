@@ -42,13 +42,14 @@ export class VoicePlayer {
     }
   }
 
-  speak(message: string, options?: { restart?: boolean }) {
+  speak(message: string, options?: { restart?: boolean; onlyIfIdle?: boolean }) {
     const id = recordings.get(message);
     if (!id) return;
     this.speakById(id, options);
   }
 
-  speakById(id: string, options?: { restart?: boolean }) {
+  speakById(id: string, options?: { restart?: boolean; onlyIfIdle?: boolean }) {
+    if (options?.onlyIfIdle && this.current) return;
     if (!options?.restart && this.current?.id === id) return;
     const url = this.resolveUrl(id);
     if (!url) return;

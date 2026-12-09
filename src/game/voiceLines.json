@@ -776,14 +776,14 @@
   {
     "id": "robot-select-cc1",
     "role": "robot",
-    "message": "圆圆小普已就绪，开始清洁准备。",
-    "text": "圆圆小普已就绪，开始清洁准备。"
+    "message": "我是圆圆小普，准备好了。",
+    "text": "我是圆圆小普，准备好了。"
   },
   {
     "id": "robot-select-mt1",
-    "role": "robot",
-    "message": "宽宽小普已就绪，开始清洁准备。",
-    "text": "宽宽小普已就绪，开始清洁准备。"
+    "role": "robotWide",
+    "message": "我是宽宽小普，我们出发吧。",
+    "text": "我是宽宽小普，我们出发吧。"
   },
   {
     "id": "robot-light-mint",
@@ -806,8 +806,8 @@
   {
     "id": "robot-wake",
     "role": "robot",
-    "message": "嘀嘟，开机完成，正在出发前往作业区域。",
-    "text": "嘀嘟，开机完成，正在出发前往作业区域。"
+    "message": "我醒啦，现在去打扫地板。",
+    "text": "我醒啦，现在去打扫地板。"
   },
   {
     "id": "robot-elevator-1f",
@@ -842,8 +842,8 @@
   {
     "id": "robot-yield-kid",
     "role": "robot",
-    "message": "前方有小朋友，正在停车避让，请安全通行。",
-    "text": "前方有小朋友，正在停车避让，请安全通行。"
+    "message": "我看见你了。小朋友，你先走。",
+    "text": "我看见你了。小朋友，你先走。"
   },
   {
     "id": "robot-yield-cleared",
@@ -866,8 +866,8 @@
   {
     "id": "robot-tap-body",
     "role": "robot",
-    "message": "清洁机器人小普，正在为您服务，请注意避让。",
-    "text": "清洁机器人小普，正在为您服务，请注意避让。"
+    "message": "我是圆圆小普，我在慢慢扫地。",
+    "text": "我是圆圆小普，我在慢慢扫地。"
   },
   {
     "id": "robot-maint-drain",
@@ -884,8 +884,8 @@
   {
     "id": "robot-maint-charge",
     "role": "robot",
-    "message": "已对接工作站，开始充电。",
-    "text": "已对接工作站，开始充电。"
+    "message": "我回到充电座了，开始充电。",
+    "text": "我回到充电座了，开始充电。"
   },
   {
     "id": "robot-bye",
@@ -922,5 +922,65 @@
     "role": "kid",
     "message": "它会停下来吗？",
     "text": "它会停下来吗？"
+  },
+  {
+    "id": "robot-wake-wide",
+    "role": "robotWide",
+    "message": "我醒了，准备出发。",
+    "text": "我醒了，准备出发。"
+  },
+  {
+    "id": "robot-yield-1-wide",
+    "role": "robotWide",
+    "message": "小普正在打扫，请注意避让。",
+    "text": "小普正在打扫，请注意避让。"
+  },
+  {
+    "id": "robot-yield-2-wide",
+    "role": "robotWide",
+    "message": "前面有东西，我慢一点。请注意避让。",
+    "text": "前面有东西，我慢一点。请注意避让。"
+  },
+  {
+    "id": "robot-yield-3-wide",
+    "role": "robotWide",
+    "message": "我要转弯了，小心脚下。",
+    "text": "我要转弯了，小心脚下。"
+  },
+  {
+    "id": "robot-yield-kid-wide",
+    "role": "robotWide",
+    "message": "小朋友，我停好了，你先走。",
+    "text": "小朋友，我停好了，你先走。"
+  },
+  {
+    "id": "robot-yield-cleared-wide",
+    "role": "robotWide",
+    "message": "前面空出来了，我继续打扫。",
+    "text": "前面空出来了，我继续打扫。"
+  },
+  {
+    "id": "robot-detour-wide",
+    "role": "robotWide",
+    "message": "我从旁边慢慢绕过去。",
+    "text": "我从旁边慢慢绕过去。"
+  },
+  {
+    "id": "robot-tap-body-wide",
+    "role": "robotWide",
+    "message": "我是宽宽小普，正在打扫这里。",
+    "text": "我是宽宽小普，正在打扫这里。"
+  },
+  {
+    "id": "robot-maint-charge-wide",
+    "role": "robotWide",
+    "message": "我停好了，现在开始充电。",
+    "text": "我停好了，现在开始充电。"
+  },
+  {
+    "id": "robot-bye-wide",
+    "role": "robotWide",
+    "message": "今天打扫好了，下次见。",
+    "text": "今天打扫好了，下次见。"
   }
 ]

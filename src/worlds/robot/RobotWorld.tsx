@@ -31,8 +31,13 @@ function voiceMessage(id: string, fallback: string): string {
   return voiceTextMap.get(id) ?? fallback;
 }
 
+function modelVoice(id: string, model: RobotModel) {
+  const wide = id + '-wide';
+  return model === 'mt1' && voiceTextMap.has(wide) ? wide : id;
+}
+
 const ROBOT_PRELOAD_IDS = lines
-  .filter((item) => item.id.startsWith('robot-'))
+  .filter((item) => item.id.startsWith('robot-') && !item.id.endsWith('-wide'))
   .map((item) => item.id);
 
 const KID_CHATTER_IDS = [
@@ -63,11 +68,12 @@ export default function RobotWorld({
   const yieldIndexRef = useRef(0);
   const chatterIndexRef = useRef(0);
   const stickerIdRef = useRef(0);
-  const photoAutoTimerRef = useRef(0);
+  const captureTimer = useRef(0);
   const isSpeakingRef = useRef(false);
   isSpeakingRef.current = Boolean(audio.speaking);
 
   const [feedback, setFeedback] = useState('');
+  const [count, setCount] = useState<number | null>(null);
   const [photoMode, setPhotoMode] = useState(false);
   const [photoFrame, setPhotoFrame] = useState<PhotoFrameId>('classic');
   const [stickers, setStickers] = useState<RobotPlacedSticker[]>([]);
@@ -81,37 +87,34 @@ export default function RobotWorld({
   const message = feedback || chapter.prompt;
   const date = new Intl.DateTimeFormat('sv-SE').format(new Date()).replaceAll('-', '.');
 
+  const announce = useCallback(
+    (id: string) => audio.speakById(modelVoice(id, state.model), { onlyIfIdle: true }),
+    [audio, state.model],
+  );
+
   const speakLine = useCallback(
     (id: string, fallback = '') => {
-      const msg = voiceMessage(id, fallback);
+      const recording = modelVoice(id, state.model);
+      const msg = voiceMessage(recording, fallback);
       if (msg) setFeedback(msg);
-      audio.speakById(id, { restart: true });
+      audio.speakById(recording, { restart: true });
     },
-    [audio],
+    [audio, state.model],
   );
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [state.phase]);
 
+  const { setAmbient } = audio;
   useEffect(() => {
-    if (state.phase === 2 && !isBrakingNow) {
-      audio.setAmbient('robotHum');
-    } else {
-      audio.setAmbient('none');
-    }
-  }, [audio, isBrakingNow, state.phase]);
+    setAmbient(state.phase === 2 && !isBrakingNow ? 'robotHum' : 'none');
+    return () => setAmbient('none');
+  }, [setAmbient, isBrakingNow, state.phase]);
 
   useEffect(
     () => () => {
-      audio.setAmbient('none');
-    },
-    [audio],
-  );
-
-  useEffect(
-    () => () => {
-      if (photoAutoTimerRef.current) window.clearTimeout(photoAutoTimerRef.current);
+      if (captureTimer.current) window.clearTimeout(captureTimer.current);
     },
     [],
   );
@@ -126,7 +129,7 @@ export default function RobotWorld({
         if (!isSpeakingRef.current && !document.hidden) {
           const id = KID_CHATTER_IDS[chatterIndexRef.current % KID_CHATTER_IDS.length]!;
           chatterIndexRef.current += 1;
-          audio.speakById(id);
+          audio.speakById(id, { onlyIfIdle: true });
         }
         scheduleNext();
       }, delay);
@@ -143,27 +146,27 @@ export default function RobotWorld({
 
   function handleSelectModel(model: RobotModel) {
     audio.chime();
-    audio.preload(ROBOT_PRELOAD_IDS);
+    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, model)));
     dispatch({ type: 'SET_MODEL', model });
     speakLine(model === 'cc1' ? 'robot-select-cc1' : 'robot-select-mt1');
   }
 
   function handleSelectLight(color: LightColor) {
     audio.chime();
-    audio.preload(ROBOT_PRELOAD_IDS);
+    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
     dispatch({ type: 'SET_LIGHT', color });
     speakLine(`robot-light-${color}`);
   }
 
   function handleWake() {
-    audio.preload(ROBOT_PRELOAD_IDS);
+    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
     audio.playSfx('waterFill');
     dispatch({ type: 'WAKE' });
     speakLine('robot-wake');
   }
 
   function handleElevatorEvent(event: ElevatorEvent) {
-    audio.preload(ROBOT_PRELOAD_IDS);
+    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
     dispatch({ type: 'ELEVATOR_EVENT', event });
     audio.playSfx('elevatorDing');
     if (event === 'board1f') {
@@ -178,7 +181,7 @@ export default function RobotWorld({
     const nextFollowing = !state.kidFollowing;
     dispatch({ type: 'TOGGLE_KID_FOLLOWING' });
     if (nextFollowing) {
-      speakLine('robot-kid-follow');
+      announce('robot-kid-follow');
     }
   }
 
@@ -196,35 +199,35 @@ export default function RobotWorld({
           audio.playSfx('robotBrake');
           dispatch({ type: 'RECORD_YIELD' });
           if (evt.kind === 'kid') {
-            speakLine('robot-yield-kid');
+            announce('robot-yield-kid');
           } else {
-            speakLine(nextYieldVoiceId());
+            announce(nextYieldVoiceId());
           }
         } else if (evt.type === 'detour') {
           setIsBrakingNow(false);
           audio.playSfx('turnSignal');
-          speakLine('robot-detour');
+          announce('robot-detour');
         }
       }
     },
-    [audio, dispatch, speakLine],
+    [audio, dispatch, announce],
   );
 
   function handleObstacleCleared(_kind: ObstacleKind) {
     setIsBrakingNow(false);
     audio.chime();
-    speakLine('robot-yield-cleared');
+    announce('robot-yield-cleared');
   }
 
   function handleTapRobotBody() {
     audio.playSfx('radarBeep');
-    speakLine('robot-tap-body');
+    announce('robot-tap-body');
   }
 
   function handleSpeakYieldNow() {
     audio.playSfx('robotBrake');
     dispatch({ type: 'RECORD_YIELD' });
-    speakLine(nextYieldVoiceId());
+    announce(nextYieldVoiceId());
   }
 
   function handleSummon() {
@@ -242,25 +245,39 @@ export default function RobotWorld({
     } else {
       audio.playSfx('chargeReady');
       speakLine('robot-maint-charge');
-      if (photoAutoTimerRef.current) window.clearTimeout(photoAutoTimerRef.current);
-      photoAutoTimerRef.current = window.setTimeout(() => {
-        photoAutoTimerRef.current = 0;
-        openPhotoStudio();
-      }, 1550);
     }
   }
 
-  function openPhotoStudio() {
-    audio.playSfx('shutter');
-    setPhotoMode(true);
-    setPhotoNonce((n) => n + 1);
-    speakLine('robot-photo-ready');
+  function startPhotoCountdown() {
+    if (captureTimer.current) return;
+    function tick(value: 3 | 2 | 1) {
+      setCount(value);
+      audio.playSfx(`countdown${value}`);
+      audio.speakById(`photo-count-${value}`, { restart: true });
+      captureTimer.current = window.setTimeout(() => {
+        if (value === 3) tick(2);
+        else if (value === 2) tick(1);
+        else {
+          captureTimer.current = 0;
+          setCount(null);
+          if (photoMode) handleRetake();
+          else {
+            audio.playSfx('shutter');
+            setPhotoMode(true);
+            setPhotoNonce((n) => n + 1);
+            speakLine('robot-photo-ready');
+          }
+        }
+      }, 900);
+    }
+    tick(3);
   }
 
   function move(type: Extract<RobotAction, { type: 'NEXT' | 'BACK' | 'RESET' }>['type']) {
-    if (photoAutoTimerRef.current) {
-      window.clearTimeout(photoAutoTimerRef.current);
-      photoAutoTimerRef.current = 0;
+    if (captureTimer.current) {
+      window.clearTimeout(captureTimer.current);
+      setCount(null);
+      captureTimer.current = 0;
     }
     setIsBrakingNow(false);
     if (type === 'BACK' && state.phase === 3 && photoMode) {
@@ -291,7 +308,7 @@ export default function RobotWorld({
         : type === 'NEXT'
           ? Math.min(3, state.phase + 1)
           : Math.max(0, state.phase - 1);
-    audio.preload(ROBOT_PRELOAD_IDS);
+    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
     speakLine(`robot-chapter-${nextPhase}`, robotChapters[nextPhase]!.prompt);
   }
 
@@ -370,6 +387,13 @@ export default function RobotWorld({
           </div>
         </section>
         <div className="play-stage">
+          {count !== null && (
+            <div className="robot-count-overlay">
+              <span key={count} className="camera-countdown-badge">
+                {count}
+              </span>
+            </div>
+          )}
           {state.phase === 0 && (
             <WorkstationStage
               state={state}
@@ -404,7 +428,7 @@ export default function RobotWorld({
               state={state}
               message={message}
               onDoTask={handleDoMaintenance}
-              onOpenPhoto={openPhotoStudio}
+              onOpenPhoto={startPhotoCountdown}
             />
           )}
           {state.phase === 3 && photoMode && (
@@ -433,7 +457,7 @@ export default function RobotWorld({
                 audio.playSfx('radarBeep');
                 speakLine('robot-bye');
               }}
-              onRetake={handleRetake}
+              onRetake={startPhotoCountdown}
               onSave={() => void handleSavePhoto()}
             />
           )}

@@ -20,6 +20,37 @@ export const PATROL_WAYPOINTS: readonly { x: number; y: number }[] = [
   { x: 240, y: BACK_LANE_Y },
 ];
 
+export type PatrolRoute = 'lanes' | 'circle' | 'wave';
+
+const circle = Array.from({ length: 60 }, (_, index) => {
+  const angle = (2 * Math.PI * index) / 60;
+  return { x: 600 + 300 * Math.cos(angle), y: 388 + 54 * Math.sin(angle) };
+});
+const wave = Array.from({ length: 41 }, (_, index) => {
+  const t = index / 40;
+  return { x: 240 + 720 * t, y: 388 + 54 * Math.sin(2 * Math.PI * t) };
+});
+const patrolPaths: Record<PatrolRoute, typeof PATROL_WAYPOINTS> = {
+  lanes: PATROL_WAYPOINTS,
+  circle,
+  wave: [...wave, ...wave.slice(1, -1).reverse()],
+};
+
+export function selectPatrolRoute(arena: ArenaState, route: PatrolRoute): ArenaState {
+  if (arena.route === route) return arena;
+  const points = patrolPaths[route];
+  const { x, y } = arena.robot;
+  const waypointIndex = points.reduce((nearest, point, index) => {
+    const best = points[nearest]!;
+    return dist(x, y, point.x, point.y) < dist(x, y, best.x, best.y) ? index : nearest;
+  }, 0);
+  return {
+    ...arena,
+    route,
+    robot: { ...arena.robot, waypointIndex, targetPoint: null },
+  };
+}
+
 export type RobotCruiseMode = 'cruising' | 'warning' | 'braking' | 'detouring';
 
 export interface TrailPoint {
@@ -63,6 +94,7 @@ export interface ArenaObstacle {
 }
 
 export interface ArenaState {
+  route: PatrolRoute;
   robot: RobotActorState;
   obstacles: ArenaObstacle[];
   nextEntityId: number;
@@ -86,6 +118,7 @@ export interface KidFollowerPose {
 export const SHEEN_MAX_AGE = 5.2;
 
 const BASE_SPEED = 58;
+const LANE_CHANGE_SPEED = 25;
 const WARNING_DX = 190;
 const BRAKE_DX = 118;
 const LANE_BAND_Y = 44;
@@ -126,6 +159,7 @@ export function createInitialArena(): ArenaState {
     });
   }
   return {
+    route: 'lanes',
     robot: {
       x: start.x,
       y: start.y,
@@ -154,7 +188,6 @@ export function spawnObstacleAhead(arena: ArenaState, kind: ObstacleKind): Arena
   const finalSpot = tooClose
     ? clampFloorPoint(arena.robot.x - arena.robot.facing * 185, arena.robot.y)
     : spot;
-  const nextFacing: 1 | -1 = finalSpot.x >= arena.robot.x ? 1 : -1;
 
   const kept = arena.obstacles.filter((o) => (kind === 'kid' ? o.kind !== 'kid' : true)).slice(-3);
 
@@ -171,7 +204,6 @@ export function spawnObstacleAhead(arena: ArenaState, kind: ObstacleKind): Arena
     ...arena,
     robot: {
       ...arena.robot,
-      facing: nextFacing,
       targetPoint: { x: finalSpot.x, y: finalSpot.y },
     },
     obstacles: [...kept, obstacle],
@@ -200,7 +232,6 @@ export function summonRobotTo(arena: ArenaState, x: number, y: number): ArenaSta
     robot: {
       ...arena.robot,
       targetPoint: spot,
-      facing: spot.x >= arena.robot.x ? 1 : -1,
     },
   };
 }
@@ -252,6 +283,23 @@ function findForwardObstacle(
     }
   }
   return nearest;
+}
+
+function steerToward(robot: RobotActorState, goal: { x: number; y: number }, dt: number) {
+  const desired = Math.atan2(goal.y - robot.y, goal.x - robot.x);
+  const delta = desired - robot.heading;
+  const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+  const limit = (Math.PI / 2) * dt;
+  robot.heading += Math.max(-limit, Math.min(limit, turn));
+  robot.speed *= Math.max(0, Math.cos(turn));
+  const dx = Math.cos(robot.heading);
+  if (Math.abs(dx) > 0.12) robot.facing = dx >= 0 ? 1 : -1;
+  const next = clampFloorPoint(
+    robot.x + dx * robot.speed * dt,
+    robot.y + Math.sin(robot.heading) * robot.speed * dt,
+  );
+  robot.x = next.x;
+  robot.y = next.y;
 }
 
 export function stepArena(
@@ -308,18 +356,8 @@ export function stepArena(
   } else if (robot.mode === 'detouring') {
     robot.modeTimer += dt;
     const target = robot.detourTarget ?? clampFloorPoint(robot.x + robot.facing * 180, BACK_LANE_Y);
-    const angle = Math.atan2(target.y - robot.y, target.x - robot.x);
-    robot.heading = angle;
     robot.speed = BASE_SPEED * 0.92;
-    const next = clampFloorPoint(
-      robot.x + Math.cos(angle) * robot.speed * dt,
-      robot.y + Math.sin(angle) * robot.speed * dt,
-    );
-    robot.x = next.x;
-    robot.y = next.y;
-    if (Math.abs(Math.cos(angle)) > 0.15) {
-      robot.facing = Math.cos(angle) >= 0 ? 1 : -1;
-    }
+    steerToward(robot, target, dt);
     if (dist(robot.x, robot.y, target.x, target.y) < 22 || robot.modeTimer >= DETOUR_MAX_SEC) {
       robot.mode = 'cruising';
       robot.modeTimer = 0;
@@ -360,26 +398,26 @@ export function stepArena(
     if (robot.speed > 0) {
       let goal = robot.targetPoint;
       if (!goal) {
-        const wp = PATROL_WAYPOINTS[robot.waypointIndex % PATROL_WAYPOINTS.length]!;
-        if (dist(robot.x, robot.y, wp.x, wp.y) < 28) {
-          robot.waypointIndex = (robot.waypointIndex + 1) % PATROL_WAYPOINTS.length;
+        const points = patrolPaths[arena.route];
+        const wp = points[robot.waypointIndex]!;
+        const arrivalRadius = arena.route === 'lanes' ? 28 : 12;
+        if (dist(robot.x, robot.y, wp.x, wp.y) < arrivalRadius) {
+          robot.waypointIndex = (robot.waypointIndex + 1) % points.length;
         }
-        goal = PATROL_WAYPOINTS[robot.waypointIndex % PATROL_WAYPOINTS.length]!;
+        goal = points[robot.waypointIndex]!;
+        if (Math.abs(goal.y - robot.y) > Math.abs(goal.x - robot.x)) {
+          robot.speed = Math.min(robot.speed, LANE_CHANGE_SPEED);
+        } else if (arena.route !== 'lanes') {
+          robot.speed = Math.min(
+            robot.speed,
+            LANE_CHANGE_SPEED / Math.max(0.01, Math.abs(Math.sin(robot.heading))),
+          );
+        }
       } else if (dist(robot.x, robot.y, goal.x, goal.y) < 24) {
         robot.targetPoint = null;
       }
 
-      const angle = Math.atan2(goal.y - robot.y, goal.x - robot.x);
-      robot.heading = angle;
-      if (Math.abs(Math.cos(angle)) > 0.12) {
-        robot.facing = Math.cos(angle) >= 0 ? 1 : -1;
-      }
-      const next = clampFloorPoint(
-        robot.x + Math.cos(angle) * robot.speed * dt,
-        robot.y + Math.sin(angle) * robot.speed * dt,
-      );
-      robot.x = next.x;
-      robot.y = next.y;
+      steerToward(robot, goal, dt);
     }
   }
 

@@ -40,6 +40,7 @@ try {
       if (mobile) await button.tap();
       else await button.click();
     };
+    await click('去森林野餐');
     await click('装入苹果');
     await page.waitForFunction(() =>
       window.__voiceClips.some((clip) => clip.currentTime > 0 && clip.duration > 0 && !clip.paused),
@@ -62,7 +63,8 @@ try {
     assert.equal(await page.evaluate(() => window.__voiceClips.length), count);
     await page.reload();
     await page.getByRole('button', { name: '开启声音', exact: true }).waitFor();
-    await click('取出香蕉');
+    await click('去森林野餐');
+    await click('装入苹果');
     assert.equal(await page.evaluate(() => window.__voiceClips.length), 0);
     await click('开启声音');
     await click('取出苹果');

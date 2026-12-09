@@ -66,7 +66,16 @@ try {
     });
     page.on('pageerror', (error) => failures.push(error.message));
 
-    await page.goto(base);
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      window.playedAudio = [];
+      HTMLMediaElement.prototype.play = function () {
+        window.playedAudio.push(this.src);
+        return play.call(this);
+      };
+    });
+
+    await page.goto(base + '/#/robot');
     await page.getByRole('heading', { name: /扫地机器人.*野餐/ }).waitFor();
     await assertSingleScreen(page);
 
@@ -81,9 +90,16 @@ try {
     // Phase 0: Model, light, wake
     const nextBtn = page.getByRole('button', { name: '去坐观光电梯' });
     assert.equal(await nextBtn.isDisabled(), true);
+    await page.getByRole('button', { name: '加满水唤醒小普' }).click();
+    await page.waitForFunction(() =>
+      window.playedAudio.some((src) => src.includes('/robot-wake') && !src.includes('wide')),
+    );
     await page.getByRole('button', { name: '选择宽宽小普' }).click();
     await page.getByRole('button', { name: '换上暖阳黄光' }).click();
-    await page.getByRole('button', { name: '加满水唤醒小普' }).click();
+    await page.getByRole('button', { name: '再和机器人打个招呼' }).click();
+    await page.waitForFunction(() =>
+      window.playedAudio.some((src) => src.includes('robot-wake-wide')),
+    );
     assert.equal(await nextBtn.isDisabled(), false);
 
     // Phase 1: Vertical 1F -> 2F Sightseeing Elevator (always starts at 1F)
@@ -104,6 +120,19 @@ try {
     // Phase 2: Eye-level 2.5D Mall Atrium (single kid button + front/back tap switch)
     await page.getByRole('button', { name: '去二楼大厅' }).click();
     await page.getByRole('heading', { name: '二楼大厅巡航' }).waitFor();
+    for (const name of ['绕圈扫', 'S 形扫', '来回扫']) {
+      await page.locator('.atrium-dock').getByRole('button', { name: '选择巡航路线' }).click();
+      const cards = await page.locator('.patrol-cards').boundingBox();
+      const dock = await page.locator('.atrium-dock').boundingBox();
+      assert.ok(
+        cards.y >= 0 &&
+          cards.y + cards.height <= dock.y &&
+          cards.x >= 0 &&
+          cards.x + cards.width <= viewport.width,
+      );
+      await page.getByRole('button', { name, exact: true }).click();
+      await page.locator('.patrol-preview').waitFor();
+    }
     await assertSingleScreen(page, '.atrium-dock');
 
     await page.getByRole('button', { name: '让小朋友一起玩' }).click();
@@ -134,6 +163,12 @@ try {
     await page.getByRole('button', { name: '加满清水' }).click();
     await page.getByRole('button', { name: '充电待机' }).click();
     await page.locator('.workstation-robot-parked[data-docked="true"]').waitFor();
+    await page.waitForTimeout(1800);
+    assert.equal(await page.locator('.robot-count-overlay').count(), 0);
+    await page.getByRole('button', { name: '拍清洁纪念照' }).click();
+    for (const digit of ['3', '2', '1']) {
+      await page.locator('.robot-count-overlay').getByText(digit, { exact: true }).waitFor();
+    }
     await page.getByRole('img', { name: '扫地机器人小普纪念照' }).waitFor({ timeout: 5000 });
     await assertSingleScreen(page);
 
@@ -159,6 +194,17 @@ try {
 
     await page.getByRole('button', { name: '回到卡布的小世界' }).click();
     await page.getByRole('heading', { name: /扫地机器人.*野餐/ }).waitFor();
+
+    await page.getByRole('button', { name: '去森林野餐' }).click();
+    await page.getByRole('button', { name: '装入苹果' }).click();
+    await page.getByRole('button', { name: '出发去森林' }).click();
+    await page.getByRole('button', { name: '回到卡布的小世界' }).click();
+    await page.getByRole('button', { name: '去看扫地机器人' }).click();
+    await page.getByRole('heading', { name: '工作站出发' }).waitFor();
+    assert.equal(await nextBtn.isDisabled(), true);
+    await page.getByRole('button', { name: '回到卡布的小世界' }).click();
+    await page.getByRole('button', { name: '去森林野餐' }).click();
+    await page.getByRole('button', { name: '装入苹果' }).waitFor();
 
     await context.close();
     console.log(`PASS robot world at ${viewport.width}x${viewport.height}`);

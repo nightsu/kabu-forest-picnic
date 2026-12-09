@@ -684,7 +684,7 @@ export function PuduRobotArt({
   mode?: RobotCruiseMode;
   waterLevel?: number;
   showRadar?: boolean;
-  facing?: 1 | -1;
+  facing?: number;
   className?: string;
 }) {
   const palette = lightColorInfo[lightColor];
@@ -695,10 +695,10 @@ export function PuduRobotArt({
 
   return (
     <svg className={className} viewBox="0 0 220 220" fill="none" aria-hidden="true">
-      <g transform={facing === -1 ? 'translate(220 0) scale(-1 1)' : undefined}>
+      <g>
         {showRadar && (
           <path
-            d="M158 184 L218 164 L218 206 Z"
+            d={`M${110 + 48 * facing} 184 L${110 + 108 * facing} 164 L${110 + 108 * facing} 206 Z`}
             fill={isYielding ? '#ffbd45' : '#6de0ce'}
             opacity={isYielding ? 0.42 : 0.24}
           />
@@ -712,7 +712,7 @@ export function PuduRobotArt({
             <SpinningBrush cx={168} cy={178} angle={-brushAngle} radius={20} />
           </>
         ) : (
-          <SpinningBrush cx={154} cy={180} angle={brushAngle} radius={18} />
+          <SpinningBrush cx={110 + 44 * facing} cy={180} angle={brushAngle} radius={18} />
         )}
 
         <rect
@@ -756,7 +756,7 @@ export function PuduRobotArt({
               strokeWidth="3.5"
             />
             <rect
-              x="139"
+              x={101 + 38 * facing}
               y="108"
               width="18"
               height="44"
@@ -766,7 +766,7 @@ export function PuduRobotArt({
               strokeWidth="2.2"
             />
             <rect
-              x="141"
+              x={103 + 38 * facing}
               y={150 - 38 * clampedWater}
               width="14"
               height={38 * clampedWater}
@@ -797,7 +797,7 @@ export function PuduRobotArt({
           stroke="#40554c"
           strokeWidth="3"
         />
-        <RobotFace expression={expression} cx={110} cy={83} scale={0.95} />
+        <RobotFace expression={expression} cx={110 + 3 * facing} cy={83} scale={0.95} />
 
         <rect
           x="90"

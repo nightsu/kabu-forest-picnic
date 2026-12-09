@@ -11,6 +11,8 @@ import {
   getDepthScale,
   removeKidObstacles,
   spawnObstacleAhead,
+  selectPatrolRoute,
+  type PatrolRoute,
   stepArena,
   summonRobotTo,
   type ArenaEvent,
@@ -25,6 +27,26 @@ import {
   PuduRobotArt,
   type RobotExpression,
 } from './RobotArtwork';
+
+const routeCards = {
+  lanes: { label: '来回扫', path: 'M8 24 H48 Q56 24 56 16 T48 8 H8' },
+  circle: { label: '绕圈扫', path: 'M8 16 A24 11 0 1 0 56 16 A24 11 0 1 0 8 16' },
+  wave: { label: 'S 形扫', path: 'M5 16 C15 44 22 16 32 16 S47 -10 59 16' },
+} as const;
+
+function RouteDrawing({ route, animate }: { route: PatrolRoute; animate: boolean }) {
+  const path = routeCards[route].path;
+  return (
+    <svg viewBox="0 0 64 34" aria-hidden="true">
+      <path d={path} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      {animate && (
+        <circle r="4.5" fill="#ffd76b" stroke="#674f26">
+          <animateMotion path={path} dur="2.6s" repeatCount="indefinite" />
+        </circle>
+      )}
+    </svg>
+  );
+}
 
 interface AtriumStageProps {
   state: RobotState;
@@ -51,6 +73,25 @@ export function AtriumStage({
 }: AtriumStageProps) {
   const reduced = Boolean(useReducedMotion());
   const [arena, setArena] = useState<ArenaState>(() => createInitialArena());
+  const [boardOpen, setBoardOpen] = useState(false);
+  const [preview, setPreview] = useState('');
+  function chooseRoute(route: PatrolRoute) {
+    let sample = selectPatrolRoute(arena, route);
+    const points = [`${sample.robot.x},${sample.robot.y}`];
+    for (let frame = 0; frame < 60; frame++) {
+      sample = stepArena(sample, 0.05).arena;
+      points.push(`${sample.robot.x},${sample.robot.y}`);
+    }
+    setPreview(points.join(' '));
+    setArena((current) => selectPatrolRoute(current, route));
+    setBoardOpen(false);
+  }
+  useEffect(() => {
+    if (!preview) return;
+    const timer = window.setTimeout(() => setPreview(''), 2200);
+    return () => window.clearTimeout(timer);
+  }, [preview]);
+
   const [manualExpr, setManualExpr] = useState<RobotExpression | null>(null);
   const [alertSignal, setAlertSignal] = useState<'none' | 'yield' | 'sound'>('none');
   const signalTimer = useRef(0);
@@ -227,6 +268,25 @@ export function AtriumStage({
       >
         <MallBackdropSvg floorLabel="2F" className="atrium-arena-svg" />
 
+        {preview && (
+          <svg
+            key={preview}
+            className="atrium-trail-overlay patrol-preview"
+            viewBox="0 0 1200 520"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polyline
+              points={preview}
+              fill="none"
+              stroke="#fff8cb"
+              strokeWidth="5"
+              strokeDasharray="7 9"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+
         {/* Smoothly evaporating clean floor sheen (fades by age, never snaps shorter) */}
         {sheenPoints.length > 1 && (
           <svg
@@ -353,13 +413,12 @@ export function AtriumStage({
             expression={activeExpr}
             mode={arena.robot.mode}
             brushAngle={arena.robot.brushAngle}
-            facing={arena.robot.facing}
+            facing={Math.cos(arena.robot.heading)}
             showRadar
           />
         </button>
       </div>
 
-      {/* Focused 4-button Bottom Dock: Single Kid / Cart / Sign / Horn */}
       <div className="atrium-dock" role="region" aria-label="小朋友与避让工具栏">
         <div className="atrium-dock-group" role="group" aria-label="小朋友开关">
           <motion.button
@@ -395,6 +454,32 @@ export function AtriumStage({
 
         <div className="atrium-dock-divider" aria-hidden="true" />
 
+        <div className="patrol-board">
+          <button
+            type="button"
+            className="atrium-tool-btn"
+            aria-label="选择巡航路线"
+            aria-expanded={boardOpen}
+            onClick={() => setBoardOpen(!boardOpen)}
+          >
+            <RouteDrawing route={arena.route} animate={false} />
+          </button>
+          {boardOpen && (
+            <div className="patrol-cards" role="group" aria-label="巡航路线">
+              {(Object.keys(routeCards) as PatrolRoute[]).map((route) => (
+                <button
+                  key={route}
+                  type="button"
+                  aria-label={routeCards[route].label}
+                  aria-pressed={arena.route === route}
+                  onClick={() => chooseRoute(route)}
+                >
+                  <RouteDrawing route={route} animate={!reduced} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="atrium-dock-group" role="group" aria-label="播报避让语音">
           <motion.button
             type="button"

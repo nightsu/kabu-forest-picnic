@@ -32,11 +32,14 @@ function WorldLoadingCurtain() {
 
 export default function App() {
   const audio = useAudio();
-  const [world, setWorld] = useState<WorldId>(() => parseWorldHash(window.location.hash));
+  const [world, setWorld] = useState<WorldId>('home');
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
 
   useEffect(() => {
+    if (window.location.hash && window.location.hash !== '#/') {
+      window.history.replaceState(window.history.state, '', '#/');
+    }
     const syncHash = () => setWorld(parseWorldHash(window.location.hash));
     window.addEventListener('hashchange', syncHash);
     return () => window.removeEventListener('hashchange', syncHash);

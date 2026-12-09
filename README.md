@@ -92,7 +92,7 @@ src/
     content.ts          # 角色名、食物名、章节文案与主题色
     voiceLines.json     # 72 条配音清单（含 role 角色标注与第一人称台词）
   hooks/
-    usePicnic.ts        # 状态持久化（localStorage 不可用时平滑降级）
+    usePicnic.ts        # 本轮野餐状态，每次进入都从空篮子开始
     useAudio.ts         # 音频开关、单通道配音与 Web Audio 提示音
   components/
     PicnicStageRive.tsx # 统一 Rive 舞台、跨阶段保活与正视镜头快照合成

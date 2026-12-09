@@ -1191,3 +1191,57 @@
     animation: none !important;
   }
 }
+
+.robot-count-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+}
+
+.patrol-board {
+  color: #476d60;
+}
+.patrol-board > button {
+  color: inherit;
+}
+.patrol-cards button {
+  width: 54px;
+  height: 44px;
+  color: #476d60;
+  background: #fffae8;
+  border: 2px solid #c7ae80;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #846e5140;
+  cursor: pointer;
+}
+.patrol-board button[aria-pressed='true'] {
+  border-color: #437961;
+  background: #e2efd7;
+}
+.patrol-board svg {
+  width: 100%;
+}
+.patrol-cards {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #f7f6ee;
+  box-shadow: 0 3px 12px #253d2b22;
+  display: flex;
+  gap: 6px;
+}
+.patrol-preview {
+  animation: patrol-preview-fade 2.2s ease-in forwards;
+}
+@keyframes patrol-preview-fade {
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

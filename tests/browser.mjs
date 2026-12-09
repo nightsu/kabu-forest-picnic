@@ -144,8 +144,9 @@ try {
     assert.match(await page.locator('[data-stage-status]').textContent(), /装得满满的/);
     await page.getByRole('button', { name: '装入面包' }).click();
     await page.reload();
-    await page.getByRole('button', { name: '取出苹果' }).waitFor();
-    assert.equal(await page.getByRole('button', { name: '取出苹果' }).count(), 1);
+    await page.getByRole('button', { name: '去森林野餐' }).click();
+    await page.getByRole('button', { name: '装入苹果' }).click();
+    await page.getByRole('button', { name: '装入面包' }).click();
     await page.waitForFunction(() => {
       const scene = document.querySelector('.picnic-scene');
       return scene && getComputedStyle(scene.parentElement).opacity === '1';
@@ -286,7 +287,6 @@ try {
       'none',
       'Reduced-motion preference disables the new gestures',
     );
-    await page.reload();
     await page.locator('.companion-owl').waitFor();
     await page.getByRole('button', { name: '打开野餐篮' }).click();
     const basketDialog = page.locator('dialog.basket-dialog[open]');
@@ -495,6 +495,7 @@ try {
     };
   });
   await page.goto(picnicUrl);
+  await page.getByRole('button', { name: '去森林野餐' }).click();
   await page.getByRole('button', { name: '装入苹果' }).click();
   await page.getByRole('button', { name: '出发去森林' }).click();
   await page.getByRole('heading', { name: '走进森林' }).waitFor();
@@ -509,6 +510,7 @@ try {
   const touch = await touchContext.newPage();
   touch.on('pageerror', (error) => failures.push(error.message));
   await touch.goto(picnicUrl);
+  await touch.getByRole('button', { name: '去森林野餐' }).click();
   for (const name of [
     '装入水壶',
     '出发去森林',
@@ -578,6 +580,7 @@ try {
   const meal = await sharing.newPage();
   meal.on('pageerror', (error) => failures.push(error.message));
   await meal.goto(picnicUrl);
+  await meal.getByRole('button', { name: '去森林野餐' }).click();
   for (const food of ['苹果', '香蕉', '面包', '草莓', '胡萝卜', '水壶']) {
     await meal.getByRole('button', { name: `装入${food}`, exact: true }).click();
   }
@@ -599,7 +602,6 @@ try {
     await meal.getByRole('button', { name: `选择${food}`, exact: true }).click();
     await meal.getByRole('button', { name: '小松鼠', exact: true }).click();
   }
-  await meal.reload();
   const plate = meal.locator('[data-animal-plate="squirrel"]');
   await plate.waitFor();
   assert.equal(
@@ -640,6 +642,7 @@ try {
   const landscape = await landscapeContext.newPage();
   landscape.on('pageerror', (error) => failures.push(error.message));
   await landscape.goto(picnicUrl);
+  await landscape.getByRole('button', { name: '去森林野餐' }).click();
   await landscape.getByRole('heading', { name: '装好篮子' }).waitFor();
   const landscapeScene = await landscape.locator('.picnic-scene').boundingBox();
   assert.ok(
@@ -714,6 +717,7 @@ try {
   const live = await liveMotionContext.newPage();
   live.on('pageerror', (error) => failures.push(error.message));
   await live.goto(picnicUrl);
+  await live.getByRole('button', { name: '去森林野餐' }).click();
   // Wait for Rive WASM/WebGL warm-up before entering Phase 2 so slow CI software-WebGL
   // compilation doesn't consume the 3.5s peeking window.
   await live.locator('.stage-canvas[data-ready="true"]').waitFor({ timeout: 15000 });

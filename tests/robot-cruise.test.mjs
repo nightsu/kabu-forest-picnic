@@ -6,11 +6,50 @@ import {
   dismissObstacle,
   getDepthScale,
   spawnObstacleAhead,
+  selectPatrolRoute,
   stepArena,
   summonRobotTo,
 } from '../src/worlds/robot/cruiseEngine';
 
 describe('eye-level 2.5D robot cruise engine', () => {
+  it.each(['circle', 'wave'])('joins and resumes the %s route after yielding', (route) => {
+    const start = createInitialArena();
+    let arena = selectPatrolRoute(start, route);
+    expect(arena.robot.x).toBe(start.robot.x);
+    expect(arena.robot.y).toBe(start.robot.y);
+    arena = spawnObstacleAhead(arena, 'cart');
+    const events = new Set();
+    let completedLap = false;
+    for (let i = 0; i < 2000; i++) {
+      const previous = arena.robot.waypointIndex;
+      const step = stepArena(arena, 0.05);
+      arena = step.arena;
+      step.events.forEach((event) => events.add(event.type));
+      if (arena.robot.waypointIndex < previous) completedLap = true;
+    }
+    expect(events.has('brake')).toBe(true);
+    expect(events.has('detour')).toBe(true);
+    expect(arena.route).toBe(route);
+    expect(completedLap).toBe(true);
+  });
+
+  it('slows down and steers gradually when called from behind', () => {
+    let arena = createInitialArena();
+    const target = { x: FLOOR_BOUNDS.minX, y: arena.robot.y };
+    arena = summonRobotTo(arena, target.x, target.y);
+    expect(arena.robot.facing).toBe(1);
+    const startX = arena.robot.x;
+    for (let i = 0; i < 100; i++) {
+      const previous = arena.robot;
+      arena = stepArena(arena, 0.05).arena;
+      expect(Math.abs(arena.robot.heading - previous.heading)).toBeLessThanOrEqual(0.08);
+      if (i === 0) expect(arena.robot.speed).toBe(0);
+      if (arena.robot.targetPoint === null) break;
+    }
+    expect(arena.robot.x).toBeLessThan(startX);
+    expect(arena.robot.targetPoint).toBeNull();
+  });
+
   it('detects obstacle ahead, triggers warning then brake, then detours into opposite lane', () => {
     let arena = createInitialArena();
     const startY = arena.robot.y;

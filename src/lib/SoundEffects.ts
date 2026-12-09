@@ -24,6 +24,9 @@ export type SfxKind =
   | 'waterFill'
   | 'waterDrain'
   | 'chargeReady';
+const CLEANING_GAIN = 0.085;
+const CLEANING_GAIN_DURING_SPEECH = 0.022;
+
 export type AmbientMode = 'none' | 'sun' | 'rain' | 'robotHum';
 export type AircraftKind = 'airliner' | 'helicopter' | 'blimp';
 export type FlybyDirection = 'ltr' | 'rtl';
@@ -35,9 +38,10 @@ export type FlybyDirection = 'ltr' | 'rtl';
 export class SoundEffects {
   private context: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private cleaningBuffer: AudioBuffer | null = null;
   private ambientMode: AmbientMode = 'none';
-  private rainSource: AudioBufferSourceNode | null = null;
-  private rainGain: GainNode | null = null;
+  private ambientSource: AudioBufferSourceNode | null = null;
+  private ambientGain: GainNode | null = null;
   private birdTimer = 0;
   private flybySession = 0;
   private flybyDuckGain: GainNode | null = null;
@@ -193,6 +197,15 @@ export class SoundEffects {
     if (this.voiceDucked === ducked) return;
     this.voiceDucked = ducked;
     const audio = this.context;
+    if (audio && this.ambientMode === 'robotHum' && this.ambientGain) {
+      const volume = this.ambientGain.gain;
+      volume.cancelScheduledValues(audio.currentTime);
+      volume.setValueAtTime(volume.value, audio.currentTime);
+      volume.linearRampToValueAtTime(
+        ducked ? CLEANING_GAIN_DURING_SPEECH : CLEANING_GAIN,
+        audio.currentTime + 0.25,
+      );
+    }
     const gain = this.flybyDuckGain;
     if (!audio || !gain) return;
     const now = audio.currentTime;
@@ -231,7 +244,7 @@ export class SoundEffects {
     if (this.ambientMode === mode) return;
     this.ambientMode = mode;
     this.stopBirdLoop();
-    this.stopRain();
+    this.stopAmbientLoop();
     if (mode === 'none') return;
 
     const audio = this.ensureContext();
@@ -501,27 +514,42 @@ export class SoundEffects {
   }
 
   private startRobotHum(audio: AudioContext) {
-    this.stopRain();
+    if (this.ambientSource) return;
+    const noise = this.getNoiseBuffer(audio);
+    if (!this.cleaningBuffer || this.cleaningBuffer.sampleRate !== audio.sampleRate) {
+      const buffer = audio.createBuffer(1, noise.length, audio.sampleRate);
+      const brush = noise.getChannelData(0);
+      const mix = buffer.getChannelData(0);
+      for (let i = 0; i < mix.length; i++) {
+        const phase = (2 * Math.PI * i) / audio.sampleRate;
+        const motor = 0.18 * Math.sin(176 * phase) + 0.07 * Math.sin(352 * phase);
+        mix[i] = motor + brush[i]! * (0.83 + 0.18 * Math.cos(3 * phase));
+      }
+      this.cleaningBuffer = buffer;
+    }
     const source = audio.createBufferSource();
-    source.buffer = this.getNoiseBuffer(audio);
+    source.buffer = this.cleaningBuffer;
     source.loop = true;
     const filter = audio.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 240;
+    filter.frequency.value = 2200;
     const gain = audio.createGain();
     const now = audio.currentTime;
-    gain.gain.setValueAtTime(0.0005, now);
-    gain.gain.linearRampToValueAtTime(0.014, now + 0.3);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(
+      this.voiceDucked ? CLEANING_GAIN_DURING_SPEECH : CLEANING_GAIN,
+      now + 0.4,
+    );
     source.connect(filter);
     filter.connect(gain);
     gain.connect(audio.destination);
     source.start(now);
-    this.rainSource = source;
-    this.rainGain = gain;
+    this.ambientSource = source;
+    this.ambientGain = gain;
   }
 
   private startRain(audio: AudioContext) {
-    this.stopRain();
+    this.stopAmbientLoop();
     const source = audio.createBufferSource();
     source.buffer = this.getNoiseBuffer(audio);
     source.loop = true;
@@ -536,27 +564,27 @@ export class SoundEffects {
     filter.connect(gain);
     gain.connect(audio.destination);
     source.start(now);
-    this.rainSource = source;
-    this.rainGain = gain;
+    this.ambientSource = source;
+    this.ambientGain = gain;
   }
 
-  private stopRain() {
-    if (this.rainSource) {
+  private stopAmbientLoop() {
+    if (this.ambientSource) {
       try {
-        this.rainSource.stop();
-        this.rainSource.disconnect();
+        this.ambientSource.stop();
+        this.ambientSource.disconnect();
       } catch {
         /* ignore */
       }
-      this.rainSource = null;
+      this.ambientSource = null;
     }
-    if (this.rainGain) {
+    if (this.ambientGain) {
       try {
-        this.rainGain.disconnect();
+        this.ambientGain.disconnect();
       } catch {
         /* ignore */
       }
-      this.rainGain = null;
+      this.ambientGain = null;
     }
   }
 
@@ -590,7 +618,7 @@ export class SoundEffects {
     this.ambientMode = 'none';
     this.stopFlyby(0);
     this.stopBirdLoop();
-    this.stopRain();
+    this.stopAmbientLoop();
     if (this.context) {
       void this.context.close().catch(() => {});
       this.context = null;

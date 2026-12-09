@@ -57,7 +57,7 @@ export function useAudio() {
   );
 
   const speakById = useCallback(
-    (id: string, options?: { restart?: boolean }) => {
+    (id: string, options?: { restart?: boolean; onlyIfIdle?: boolean }) => {
       hasInteracted.current = true;
       if (!enabled) return;
       getPlayer().speakById(id, options);
