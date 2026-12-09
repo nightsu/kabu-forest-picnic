@@ -1847,9 +1847,27 @@ main {
   width: 100%;
   height: 100dvh;
   border-radius: 0;
-  padding: calc(74px + env(safe-area-inset-top)) clamp(28px, 5vw, 72px)
-    calc(114px + env(safe-area-inset-bottom));
-  gap: clamp(22px, 4vw, 54px);
+  padding: calc(68px + env(safe-area-inset-top)) clamp(28px, 4.5vw, 72px)
+    calc(108px + env(safe-area-inset-bottom));
+  gap: clamp(24px, 3.6vw, 64px);
+}
+.play-stage .memory-picture {
+  flex: 0 1 auto;
+  width: min(58vw, calc((100dvh - 188px) * 1.42), 1060px);
+  max-width: none;
+  max-height: calc(100dvh - 188px);
+}
+.play-stage .memory-picture .paper-tape {
+  width: clamp(96px, 9.5vw, 152px);
+  height: clamp(28px, 2.6vw, 42px);
+  top: clamp(-18px, -1.2vw, -12px);
+  left: 50%;
+  translate: -50% 0;
+}
+.play-stage .memory-picture .polaroid-develop > svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 188px);
 }
 
 /* Plan A: Mobile Portrait — full-bleed stage, compact floating pills, floating food bar above nav */
@@ -2191,6 +2209,21 @@ main {
   .food-option > svg {
     width: 42px;
     height: 42px;
+  }
+  .play-stage .memory-section {
+    flex-direction: column;
+    gap: 22px;
+    padding: calc(74px + env(safe-area-inset-top)) 28px calc(114px + env(safe-area-inset-bottom));
+  }
+  .play-stage .memory-picture {
+    width: min(84vw, 660px);
+    max-height: 52dvh;
+  }
+  .play-stage .memory-picture .polaroid-develop > svg {
+    max-height: 52dvh;
+  }
+  .play-stage .memory-copy {
+    width: min(78vw, 440px);
   }
 }
 
@@ -3404,17 +3437,17 @@ dialog.basket-dialog[open][data-closing] {
   }
 }
 .memory-copy {
-  width: 280px;
+  width: clamp(280px, 22vw, 396px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(12px, 1.4vw, 18px);
 }
 .memory-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 16px;
+  gap: clamp(10px, 1.15vw, 16px);
+  padding: clamp(12px, 1.35vw, 20px);
+  border-radius: clamp(16px, 1.5vw, 22px);
   background: #fffdf5de;
   border: 1.5px dashed #b9c5ad;
   box-shadow: 0 6px 16px #37553b16;
@@ -3423,14 +3456,14 @@ dialog.basket-dialog[open][data-closing] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: clamp(7px, 0.72vw, 11px);
 }
 .sticker-tool-btn,
 .sticker-clear-btn {
-  width: 38px;
-  height: 38px;
-  padding: 4px;
-  border-radius: 12px;
+  width: clamp(38px, 3.15vw, 52px);
+  height: clamp(38px, 3.15vw, 52px);
+  padding: clamp(4px, 0.4vw, 6px);
+  border-radius: clamp(12px, 0.95vw, 15px);
   background: #f5f3e6;
   border: 1.5px solid #d7d2bd;
   display: grid;
@@ -3452,12 +3485,12 @@ dialog.basket-dialog[open][data-closing] {
   opacity: 0.35;
 }
 .sticker-clear-btn .icon {
-  width: 17px;
-  height: 17px;
+  width: clamp(17px, 1.35vw, 22px);
+  height: clamp(17px, 1.35vw, 22px);
 }
 .frame-swatch-btn {
-  width: 34px;
-  height: 34px;
+  width: clamp(34px, 2.8vw, 46px);
+  height: clamp(34px, 2.8vw, 46px);
   border-radius: 50%;
   border: 2.5px solid;
   display: grid;
@@ -3469,17 +3502,17 @@ dialog.basket-dialog[open][data-closing] {
   transform: scale(1.06);
 }
 .frame-swatch-btn .icon {
-  width: 16px;
-  height: 16px;
+  width: clamp(16px, 1.3vw, 21px);
+  height: clamp(16px, 1.3vw, 21px);
   stroke-width: 2.8;
 }
 .memory-action-row {
-  gap: 10px;
+  gap: clamp(10px, 0.9vw, 14px);
 }
 .retake-photo-btn {
   flex: 1;
-  height: 46px;
-  border-radius: 12px;
+  height: clamp(46px, 3.7vw, 60px);
+  border-radius: clamp(12px, 1vw, 16px);
   background: #f4d475;
   border: 2px solid #c49f42;
   color: #435d46;
@@ -3490,17 +3523,17 @@ dialog.basket-dialog[open][data-closing] {
   gap: 8px;
 }
 .retake-photo-btn .icon {
-  width: 22px;
-  height: 22px;
+  width: clamp(22px, 1.75vw, 28px);
+  height: clamp(22px, 1.75vw, 28px);
 }
 .retake-photo-btn .retake-sync-icon {
-  width: 18px;
-  height: 18px;
+  width: clamp(18px, 1.45vw, 23px);
+  height: clamp(18px, 1.45vw, 23px);
 }
 .save-picture-subtle {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: clamp(46px, 3.7vw, 60px);
+  height: clamp(46px, 3.7vw, 60px);
+  border-radius: clamp(12px, 1vw, 16px);
   background: #edf1e4;
   border: 1.5px solid #c2cbb2;
   color: #5d745f;
@@ -3509,12 +3542,12 @@ dialog.basket-dialog[open][data-closing] {
   flex-shrink: 0;
 }
 .save-picture-subtle .icon {
-  width: 20px;
-  height: 20px;
+  width: clamp(20px, 1.6vw, 26px);
+  height: clamp(20px, 1.6vw, 26px);
 }
 .memory-copy .photo-feedback {
   text-align: center;
-  font-size: 11px;
+  font-size: clamp(11px, 0.95vw, 15px);
   min-height: 24px;
   margin: 0;
 }
@@ -3547,6 +3580,14 @@ dialog.basket-dialog[open][data-closing] {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
+  .play-stage .memory-picture {
+    width: min(52vw, 355px);
+    max-height: 100%;
+  }
+  .play-stage .memory-copy,
+  .memory-copy {
+    width: 215px;
+  }
   .memory-toolbar {
     padding: 8px;
     gap: 7px;
