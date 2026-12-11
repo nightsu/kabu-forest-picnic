@@ -13,7 +13,6 @@ import { MaintenanceStage } from './MaintenanceStage';
 import {
   canAdvanceRobotPhase,
   type ElevatorEvent,
-  type LightColor,
   type MaintenanceTask,
   type ObstacleKind,
   type RobotAction,
@@ -175,13 +174,6 @@ export default function RobotWorld({
     speakLine(model === 'cc1' ? 'robot-select-cc1' : 'robot-select-mt1');
   }
 
-  function handleSelectLight(color: LightColor) {
-    audio.chime();
-    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
-    dispatch({ type: 'SET_LIGHT', color });
-    speakLine(`robot-light-${color}`);
-  }
-
   function handleWake() {
     audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
     audio.playSfx('waterFill');
@@ -202,17 +194,12 @@ export default function RobotWorld({
     }
   }
 
-  function handleSlapEstop() {
-    audio.playSfx('estopSlap');
-    speakLine('robot-estop');
-  }
-
-  function handleToggleRobotPause(paused: boolean, source: 'estop' | 'power') {
+  function handleToggleRobotPause(paused: boolean) {
     setIsPausedNow(paused);
     if (paused) {
       setIsBrakingNow(false);
-      audio.playSfx(source === 'estop' ? 'estopSlap' : 'robotBrake');
-      speakLine(source === 'estop' ? 'robot-estop' : 'robot-power-pause');
+      audio.playSfx('estopSlap');
+      speakLine('robot-estop');
     } else {
       audio.playSfx('chargeReady');
       speakLine('robot-resume');
@@ -502,10 +489,8 @@ export default function RobotWorld({
               state={state}
               message={message}
               onSelectModel={handleSelectModel}
-              onSelectLight={handleSelectLight}
               onWake={handleWake}
               onTogglePower={handleTogglePower}
-              onSlapEstop={handleSlapEstop}
             />
           )}
           {state.phase === 1 && (
@@ -524,7 +509,6 @@ export default function RobotWorld({
               onArenaEvents={handleArenaEvents}
               onTapRobotBody={handleTapRobotBody}
               onToggleRobotPause={handleToggleRobotPause}
-              onCycleLight={handleSelectLight}
               onReturnToElevator={handleReturnToElevator}
               onSpeakYieldNow={handleSpeakYieldNow}
               onObstacleCleared={handleObstacleCleared}

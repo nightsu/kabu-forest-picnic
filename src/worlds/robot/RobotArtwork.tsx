@@ -1,6 +1,8 @@
-import { lightColorInfo } from './content';
-import type { FloorLevel, LightColor, ObstacleKind, RobotModel, RobotPhase } from './model';
+import type { FloorLevel, ObstacleKind, RobotModel, RobotPhase } from './model';
 import type { RobotCruiseMode } from './cruiseEngine';
+
+/** The robot LED strip is a fixed friendly mint — the color-switch play was removed. */
+const MINT_STRIP = { hex: '#46c7b4', glow: '#88f3e3' } as const;
 
 export type RobotExpression = 'sleep' | 'happy' | 'alert' | 'wink' | 'working';
 export type RobotStickerKind = 'brush' | 'yield' | 'sparkle' | 'battery' | 'heart';
@@ -1034,7 +1036,6 @@ export function FloorDustArt({ kind }: { kind: 'leaf' | 'crumb' | 'spill' }) {
 
 export function PuduRobotArt({
   model,
-  lightColor,
   expression = 'happy',
   brushAngle = 0,
   mode = 'cruising',
@@ -1048,7 +1049,6 @@ export function PuduRobotArt({
   className = '',
 }: {
   model: RobotModel;
-  lightColor: LightColor;
   expression?: RobotExpression;
   brushAngle?: number;
   mode?: RobotCruiseMode;
@@ -1061,7 +1061,7 @@ export function PuduRobotArt({
   lookY?: number;
   className?: string;
 }) {
-  const palette = lightColorInfo[lightColor];
+  const palette = MINT_STRIP;
   const isYielding = mode === 'braking' || mode === 'warning';
   const isStopped = paused || mode === 'paused' || estopPressed;
   const stripColor = estopPressed
@@ -1079,7 +1079,6 @@ export function PuduRobotArt({
         ? '#ffe68a'
         : palette.glow;
   const clampedWater = Math.max(0.05, Math.min(1, waterLevel));
-  const estopOffsetY = estopPressed ? 6 : 0;
 
   return (
     <svg className={className} viewBox="0 0 220 220" fill="none" aria-hidden="true">
@@ -1263,59 +1262,32 @@ export function PuduRobotArt({
           <rect x="96" y="30" width="28" height="5" rx="2.5" fill={stripGlow} />
         )}
 
-        {/* Big Red Slap Emergency-Stop Mushroom Button on top-right shoulder */}
-        <g transform={`translate(${model === 'mt1' ? 156 : 140} ${model === 'mt1' ? 64 : 36})`}>
-          <ellipse
+        {/* Big red slap switch on the belly, drawn straight-on (top-down) as concentric circles */}
+        <g transform="translate(110 146)">
+          <circle cx="0" cy="0" r="15.5" fill="#ffdf6b" stroke="#6c531b88" strokeWidth="1.9" />
+          <circle
             cx="0"
-            cy="8"
-            rx="15"
-            ry="6"
-            fill="#ffdf6b"
-            stroke="#6c531b88"
-            strokeWidth="1.9"
-          />
-          <rect
-            x="-6"
-            y={estopOffsetY}
-            width="12"
-            height={10 - estopOffsetY * 0.5}
-            rx="3"
-            fill="#b3342c"
-          />
-          <ellipse
-            cx="0"
-            cy={estopOffsetY}
-            rx="13.5"
-            ry="7.5"
+            cy="0"
+            r={estopPressed ? 10 : 12}
             fill="url(#robot-estop-dome)"
             stroke="#7d221c99"
             strokeWidth="2"
           />
-          <ellipse cx="-4" cy={estopOffsetY - 2} rx="4.5" ry="2" fill="#ffc4be" opacity="0.78" />
+          <ellipse
+            cx="-4"
+            cy="-4.5"
+            rx="4.2"
+            ry="2.8"
+            fill="#ffc4be"
+            opacity={estopPressed ? 0.4 : 0.78}
+          />
         </g>
-
-        {/* Interactive Power Button on lower front chassis */}
-        <circle
-          cx="110"
-          cy="144"
-          r="11"
-          fill={isStopped ? '#f8edd0' : '#e6eee8'}
-          stroke={isStopped ? '#c98838' : '#5e887a'}
-          strokeWidth="2.2"
-        />
-        <path
-          d="M110 137.5 V143 M105.6 140.2 A6 6 0 1 0 114.4 140.2"
-          stroke={isStopped ? '#c97128' : stripColor}
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
       </g>
     </svg>
   );
 }
 
 export function WorkstationArt({
-  lightColor,
   charging = false,
   activeTask = null,
   cleanTankLevel = 0.72,
@@ -1323,7 +1295,6 @@ export function WorkstationArt({
   batteryBars = charging ? 4 : 2,
   className = '',
 }: {
-  lightColor: LightColor;
   charging?: boolean;
   activeTask?: 'drain' | 'refill' | 'charge' | null;
   cleanTankLevel?: number;
@@ -1331,7 +1302,7 @@ export function WorkstationArt({
   batteryBars?: number;
   className?: string;
 }) {
-  const palette = lightColorInfo[lightColor];
+  const palette = MINT_STRIP;
   const cleanH = Math.max(4, Math.min(44, Math.round(44 * cleanTankLevel)));
   const dirtyH = Math.max(4, Math.min(44, Math.round(44 * dirtyTankLevel)));
   return (
@@ -1505,7 +1476,7 @@ export function RobotJourneyArt({ phase }: { phase: RobotPhase }) {
   if (phase === 0) {
     return (
       <span className="journey-art" aria-hidden="true">
-        <WorkstationArt lightColor="mint" charging />
+        <WorkstationArt charging />
       </span>
     );
   }
@@ -1540,14 +1511,14 @@ export function RobotJourneyArt({ phase }: { phase: RobotPhase }) {
   if (phase === 2) {
     return (
       <span className="journey-art" aria-hidden="true">
-        <PuduRobotArt model="cc1" lightColor="mint" expression="happy" />
+        <PuduRobotArt model="cc1" expression="happy" />
       </span>
     );
   }
   return (
     <span className="journey-art" aria-hidden="true">
       <span className="journey-photo">
-        <PuduRobotArt model="cc1" lightColor="sunny" expression="wink" />
+        <PuduRobotArt model="cc1" expression="wink" />
       </span>
     </span>
   );

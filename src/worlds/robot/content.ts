@@ -1,4 +1,4 @@
-import type { FloorLevel, LightColor, MaintenanceTask, ObstacleKind, RobotModel } from './model';
+import type { FloorLevel, MaintenanceTask, ObstacleKind, RobotModel } from './model';
 
 export const robotModelInfo: Record<RobotModel, { name: string; desc: string }> = {
   cc1: {
@@ -8,30 +8,6 @@ export const robotModelInfo: Record<RobotModel, { name: string; desc: string }> 
   mt1: {
     name: '小度',
     desc: '带两只大圆盘边刷的宽身扫地机器人小度。',
-  },
-};
-
-export const lightColorInfo: Record<
-  LightColor,
-  { name: string; hex: string; glow: string; softBg: string }
-> = {
-  mint: {
-    name: '薄荷蓝光',
-    hex: '#46c7b4',
-    glow: '#88f3e3',
-    softBg: '#e1f7f3',
-  },
-  sunny: {
-    name: '暖阳黄光',
-    hex: '#f5be41',
-    glow: '#ffe792',
-    softBg: '#fff5d9',
-  },
-  peach: {
-    name: '蜜桃粉光',
-    hex: '#f2878d',
-    glow: '#ffc6ca',
-    softBg: '#ffecef',
   },
 };
 

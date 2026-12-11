@@ -105,9 +105,7 @@ test('serving plate, owl, weather, journey icons, and animal fallbacks contain z
 
 test('robot world artwork and memory card render pure inline SVG without raster images', () => {
   for (const model of ['cc1', 'mt1']) {
-    const html = renderToStaticMarkup(
-      createElement(PuduRobotArt, { model, lightColor: 'mint', showRadar: true }),
-    );
+    const html = renderToStaticMarkup(createElement(PuduRobotArt, { model, showRadar: true }));
     assert.ok(html.startsWith('<svg'));
     assert.equal(html.includes('<image'), false);
   }
@@ -121,9 +119,7 @@ test('robot world artwork and memory card render pure inline SVG without raster 
     false,
   );
   assert.equal(
-    renderToStaticMarkup(
-      createElement(WorkstationArt, { lightColor: 'sunny', charging: true }),
-    ).includes('<image'),
+    renderToStaticMarkup(createElement(WorkstationArt, { charging: true })).includes('<image'),
     false,
   );
   for (const kind of ['kid', 'cart', 'sign']) {

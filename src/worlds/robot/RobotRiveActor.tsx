@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRive } from '@rive-app/react-webgl2';
-import { initRiveRuntime, loadRiveBuffer, waitForFirstRiveFrame } from '../../lib/riveLoader';
+import {
+  initRiveRuntime,
+  loadRiveBuffer,
+  preloadRiveAssets,
+  waitForFirstRiveFrame,
+} from '../../lib/riveLoader';
 import type { RobotModel } from './model';
 
 const publishedRobotRive = import.meta.glob<string>('../../assets/rive/robot-actors.riv', {
@@ -11,6 +16,12 @@ const publishedRobotRive = import.meta.glob<string>('../../assets/rive/robot-act
 
 const robotRiveUrl = Object.values(publishedRobotRive)[0] ?? null;
 
+/** Warm the Rive runtime + robot buffer early (called at app start) so the actor is ready on entry. */
+export function preloadRobotRiveAssets(): Promise<void> {
+  if (!robotRiveUrl) return Promise.resolve();
+  return preloadRiveAssets([robotRiveUrl]);
+}
+
 interface RobotRiveActorProps {
   model: RobotModel;
   paused: boolean;
@@ -20,6 +31,8 @@ interface RobotRiveActorProps {
   lookX?: number;
   lookY?: number;
   className?: string;
+  /** Rendered only if Rive genuinely fails (or is unavailable) — never as a loading placeholder. */
+  fallback?: ReactNode;
 }
 
 function RobotRiveCanvas({
@@ -31,6 +44,7 @@ function RobotRiveCanvas({
   sleeping,
   lookX = 0,
   lookY = 0,
+  fallback,
 }: Omit<RobotRiveActorProps, 'className'> & { buffer: ArrayBuffer }) {
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
@@ -84,7 +98,7 @@ function RobotRiveCanvas({
     setNum('lookY', Math.max(-1, Math.min(1, lookY)));
   }, [vm, failed, paused, estopPressed, alert, sleeping, lookX, lookY]);
 
-  if (failed) return null;
+  if (failed) return <>{fallback ?? null}</>;
 
   return (
     <div className="robot-rive-layer" data-ready={ready} aria-hidden="true">
@@ -114,7 +128,8 @@ export function RobotRiveActor(props: RobotRiveActorProps) {
     };
   }, []);
 
-  if (!robotRiveUrl || !buffer) return null;
+  if (!robotRiveUrl) return <>{props.fallback ?? null}</>;
+  if (!buffer) return null;
 
   return (
     <div className={`robot-rive-host ${props.className ?? ''}`}>
@@ -128,6 +143,7 @@ export function RobotRiveActor(props: RobotRiveActorProps) {
         sleeping={props.sleeping}
         lookX={props.lookX}
         lookY={props.lookY}
+        fallback={props.fallback}
       />
     </div>
   );

@@ -1,12 +1,10 @@
 export const ROBOT_MODELS = ['cc1', 'mt1'] as const;
-export const LIGHT_COLORS = ['mint', 'sunny', 'peach'] as const;
 export const FLOOR_LEVELS = [1, 2] as const;
 export const ELEVATOR_EVENTS = ['board1f', 'arrive2f'] as const;
 export const OBSTACLE_KINDS = ['kid', 'cart', 'sign'] as const;
 export const MAINTENANCE_TASKS = ['drain', 'refill', 'charge'] as const;
 
 export type RobotModel = (typeof ROBOT_MODELS)[number];
-export type LightColor = (typeof LIGHT_COLORS)[number];
 export type FloorLevel = (typeof FLOOR_LEVELS)[number];
 export type ElevatorEvent = (typeof ELEVATOR_EVENTS)[number];
 export type ObstacleKind = (typeof OBSTACLE_KINDS)[number];
@@ -16,7 +14,6 @@ export type RobotPhase = 0 | 1 | 2 | 3;
 export interface RobotState {
   phase: RobotPhase;
   model: RobotModel;
-  lightColor: LightColor;
   awake: boolean;
   floor: FloorLevel;
   elevatorEvents: ElevatorEvent[];
@@ -27,7 +24,6 @@ export interface RobotState {
 
 export type RobotAction =
   | { type: 'SET_MODEL'; model: RobotModel }
-  | { type: 'SET_LIGHT'; color: LightColor }
   | { type: 'WAKE' }
   | { type: 'TOGGLE_AWAKE' }
   | { type: 'SET_FLOOR'; floor: FloorLevel }
@@ -41,7 +37,6 @@ export type RobotAction =
 export const initialRobotState = (): RobotState => ({
   phase: 0,
   model: 'cc1',
-  lightColor: 'mint',
   awake: false,
   floor: 1,
   elevatorEvents: [],
@@ -64,9 +59,6 @@ export function updateRobotState(state: RobotState, action: RobotAction): RobotS
     case 'SET_MODEL':
       if (!ROBOT_MODELS.includes(action.model)) return state;
       return { ...state, model: action.model };
-    case 'SET_LIGHT':
-      if (!LIGHT_COLORS.includes(action.color)) return state;
-      return { ...state, lightColor: action.color };
     case 'WAKE':
       return { ...state, awake: true };
     case 'TOGGLE_AWAKE':
@@ -129,23 +121,13 @@ function isUniqueList<T extends string>(list: readonly T[], value: unknown): val
 export function restoreRobotState(value: unknown): RobotState {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return initialRobotState();
   const raw = value as Record<string, unknown>;
-  const {
-    phase,
-    model,
-    lightColor,
-    awake,
-    floor,
-    elevatorEvents,
-    kidFollowing,
-    yieldCount,
-    maintenanceDone,
-  } = raw;
+  const { phase, model, awake, floor, elevatorEvents, kidFollowing, yieldCount, maintenanceDone } =
+    raw;
 
   if (
     typeof phase !== 'number' ||
     ![0, 1, 2, 3].includes(phase) ||
     !isOneOf(ROBOT_MODELS, model) ||
-    !isOneOf(LIGHT_COLORS, lightColor) ||
     typeof awake !== 'boolean' ||
     (floor !== 1 && floor !== 2) ||
     !isUniqueList(ELEVATOR_EVENTS, elevatorEvents) ||
@@ -162,7 +144,6 @@ export function restoreRobotState(value: unknown): RobotState {
   return {
     phase: phase as RobotPhase,
     model,
-    lightColor,
     awake,
     floor,
     elevatorEvents: [...elevatorEvents],

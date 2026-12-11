@@ -173,7 +173,6 @@ export function MaintenanceStage({ state, message, onDoTask, onOpenPhoto }: Main
       <div className="workstation-hero maintenance-hero">
         <div className={`workstation-dock-wrap ${docked ? 'is-charging' : ''}`}>
           <WorkstationArt
-            lightColor={state.lightColor}
             charging={docked || activeTask === 'charge'}
             activeTask={activeTask}
             cleanTankLevel={stationClean}
@@ -240,7 +239,6 @@ export function MaintenanceStage({ state, message, onDoTask, onOpenPhoto }: Main
         >
           <PuduRobotArt
             model={state.model}
-            lightColor={state.lightColor}
             expression={
               activeTask === 'refill' || activeTask === 'drain'
                 ? 'happy'

@@ -95,11 +95,17 @@ try {
       window.playedAudio.some((src) => src.includes('/robot-wake') && !src.includes('wide')),
     );
     await page.getByRole('button', { name: '选择小度' }).click();
-    await page.getByRole('button', { name: '换上暖阳黄光' }).click();
     await page.getByRole('button', { name: '再和机器人打个招呼' }).click();
     await page.waitForFunction(() =>
       window.playedAudio.some((src) => src.includes('robot-wake-wide')),
     );
+    assert.equal(await nextBtn.isDisabled(), false);
+
+    // The single belly red E-stop is the real power switch: slap to rest, slap to wake.
+    // (force: the sleeping robot gently breathes, so the hitzone is a moving target)
+    await page.getByRole('button', { name: '拍下红色急停按钮' }).click({ force: true });
+    assert.equal(await nextBtn.isDisabled(), true);
+    await page.getByRole('button', { name: '复位红色急停按钮' }).click({ force: true });
     assert.equal(await nextBtn.isDisabled(), false);
 
     // Phase 1: Vertical 1F -> 2F Sightseeing Elevator (always starts at 1F)
@@ -122,11 +128,11 @@ try {
     await page.getByRole('heading', { name: '二楼大厅巡航' }).waitFor();
 
     // Test Red E-Stop slap button pauses & resumes cleaning
-    await page.getByRole('button', { name: '拍下红色急停按钮' }).click();
+    await page.getByRole('button', { name: '拍下红色急停按钮' }).click({ force: true });
     await page
       .locator('.arena-robot-btn[data-robot-mode="paused"][data-estop-pressed="true"]')
       .waitFor();
-    await page.getByRole('button', { name: '复位红色急停按钮' }).click();
+    await page.getByRole('button', { name: '复位红色急停按钮' }).click({ force: true });
     await page.locator('.arena-robot-btn[data-estop-pressed="false"]').waitFor();
 
     // Test clicking background elevator returns to Phase 1 keeping floor = 2, then down to 1F

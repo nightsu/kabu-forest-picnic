@@ -13,14 +13,12 @@ describe('robot state machine', () => {
     expect(updateRobotState(state, { type: 'NEXT' }).phase).toBe(0);
 
     state = updateRobotState(state, { type: 'SET_MODEL', model: 'mt1' });
-    state = updateRobotState(state, { type: 'SET_LIGHT', color: 'peach' });
     state = updateRobotState(state, { type: 'WAKE' });
     expect(canAdvanceRobotPhase(state)).toBe(true);
 
     state = updateRobotState(state, { type: 'NEXT' });
     expect(state.phase).toBe(1);
     expect(state.model).toBe('mt1');
-    expect(state.lightColor).toBe('peach');
   });
 
   it('tracks phase 1 vertical elevator events optionally and deduplicates them', () => {
@@ -94,7 +92,6 @@ describe('robot state machine', () => {
     const valid = {
       phase: 2,
       model: 'cc1',
-      lightColor: 'sunny',
       awake: true,
       floor: 2,
       elevatorEvents: ['board1f', 'arrive2f'],

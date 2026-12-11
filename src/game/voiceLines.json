@@ -786,24 +786,6 @@
     "text": "卡布你好！我是大刷子小度，呼啦呼啦扫地超厉害哦！"
   },
   {
-    "id": "robot-light-mint",
-    "role": "narrator",
-    "message": "换上清新的薄荷蓝灯带！",
-    "text": "换上清新的薄荷蓝灯带！"
-  },
-  {
-    "id": "robot-light-sunny",
-    "role": "narrator",
-    "message": "亮起暖洋洋的太阳黄灯带！",
-    "text": "亮起暖洋洋的太阳黄灯带！"
-  },
-  {
-    "id": "robot-light-peach",
-    "role": "narrator",
-    "message": "换上甜甜的蜜桃粉灯带！",
-    "text": "换上甜甜的蜜桃粉灯带！"
-  },
-  {
     "id": "robot-wake",
     "role": "robot",
     "message": "滴嘟！小普醒来啦，准备去逛商场擦地板咯！",
@@ -874,12 +856,6 @@
     "role": "robot",
     "message": "啪！红色急停键按下去啦，小普立刻稳稳刹住！",
     "text": "啪！红色急停键按下去啦，小普立刻稳稳刹住！"
-  },
-  {
-    "id": "robot-power-pause",
-    "role": "robot",
-    "message": "开关按下去啦，小普先歇一歇，再点一下就能叫醒我哦！",
-    "text": "开关按下去啦，小普先歇一歇，再点一下就能叫醒我哦！"
   },
   {
     "id": "robot-resume",
@@ -994,12 +970,6 @@
     "role": "robotWide",
     "message": "哇哦！拍下红色急停键，小度听话停住啦！",
     "text": "哇哦！拍下红色急停键，小度听话停住啦！"
-  },
-  {
-    "id": "robot-power-pause-wide",
-    "role": "robotWide",
-    "message": "小度休息一下下！再点开关我就满血出发！",
-    "text": "小度休息一下下！再点开关我就满血出发！"
   },
   {
     "id": "robot-resume-wide",

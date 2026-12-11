@@ -45,6 +45,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncHash);
   }, []);
 
+  // Warm the robot Rive actor in the background so it is ready before the child enters the robot world.
+  useEffect(() => {
+    void import('./worlds/robot/RobotRiveActor')
+      .then((m) => m.preloadRobotRiveAssets())
+      .catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     const doc = document as FullscreenDoc;
     const standalone =

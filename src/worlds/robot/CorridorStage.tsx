@@ -368,7 +368,6 @@ export function CorridorStage({ state, message, onTriggerElevator }: CorridorSta
       >
         <PuduRobotArt
           model={state.model}
-          lightColor={state.lightColor}
           expression={isVerticalRide ? 'working' : 'happy'}
           facing={robotFacing}
           brushAngle={stage === 'boarding-1f' || stage === 'hall-2f' ? 120 : 0}

@@ -89,14 +89,13 @@ export function RobotMemoryCard({
 
         {/* Workstation dock on left */}
         <svg x="180" y="230" width="184" height="202" viewBox="0 0 200 220">
-          <WorkstationArt lightColor={state.lightColor} charging />
+          <WorkstationArt charging />
         </svg>
 
         {/* Pudu Robot hero in center */}
         <svg x="468" y="198" width="248" height="248" viewBox="0 0 220 220">
           <PuduRobotArt
             model={state.model}
-            lightColor={state.lightColor}
             expression={preset.expression}
             mode={preset.expression === 'alert' ? 'braking' : 'cruising'}
             brushAngle={24}

@@ -20,7 +20,7 @@ import {
   type ArenaState,
 } from './cruiseEngine';
 import { getAtriumHeading, obstacleNames } from './content';
-import { LIGHT_COLORS, type LightColor, type ObstacleKind, type RobotState } from './model';
+import { type ObstacleKind, type RobotState } from './model';
 import {
   FloorDustArt,
   KidCharacterArt,
@@ -58,8 +58,7 @@ interface AtriumStageProps {
   onSetKidFollow: (following: boolean) => void;
   onArenaEvents: (events: readonly ArenaEvent[]) => void;
   onTapRobotBody: () => void;
-  onToggleRobotPause: (paused: boolean, source: 'estop' | 'power') => void;
-  onCycleLight: (color: LightColor) => void;
+  onToggleRobotPause: (paused: boolean) => void;
   onReturnToElevator: () => void;
   onSpeakYieldNow: () => void;
   onObstacleCleared: (kind: ObstacleKind) => void;
@@ -74,7 +73,6 @@ export function AtriumStage({
   onArenaEvents,
   onTapRobotBody,
   onToggleRobotPause,
-  onCycleLight,
   onReturnToElevator,
   onSpeakYieldNow,
   onObstacleCleared,
@@ -190,6 +188,20 @@ export function AtriumStage({
     ? Math.max(-1, Math.min(1, (arena.robot.targetPoint.x - arena.robot.x) / 220))
     : arena.robot.facing * 0.45;
   const lookTargetY = kidPose && arena.robot.mode === 'braking' ? 0.35 : 0;
+  const robotArt = (
+    <PuduRobotArt
+      model={state.model}
+      expression={activeExpr}
+      mode={arena.robot.mode}
+      brushAngle={arena.robot.brushAngle}
+      facing={Math.cos(arena.robot.heading)}
+      estopPressed={arena.robot.estopPressed}
+      paused={arena.robot.mode === 'paused'}
+      lookX={lookTargetX}
+      lookY={lookTargetY}
+      showRadar
+    />
+  );
 
   function moveKidToFront() {
     if (state.kidFollowing) onSetKidFollow(false);
@@ -231,30 +243,16 @@ export function AtriumStage({
     onTapRobotBody();
   }
 
-  function handleRobotButtonToggle(
-    source: 'estop' | 'power',
-    event: MouseEvent<HTMLButtonElement>,
-  ) {
+  function handleRobotButtonToggle(event: MouseEvent<HTMLButtonElement>) {
     event.stopPropagation();
     let nextPaused = false;
     setArena((prev) => {
-      const res = toggleRobotPause(prev, source);
+      const res = toggleRobotPause(prev, 'estop');
       nextPaused = res.paused;
       return res.arena;
     });
-    if (nextPaused) {
-      pulseSignal(source === 'estop' ? 'yield' : 'sound', 1900);
-    } else {
-      pulseSignal('sound', 1200);
-    }
-    onToggleRobotPause(nextPaused, source);
-  }
-
-  function handleCycleLight(event: MouseEvent<HTMLButtonElement>) {
-    event.stopPropagation();
-    const idx = LIGHT_COLORS.indexOf(state.lightColor);
-    const nextColor = LIGHT_COLORS[(idx + 1) % LIGHT_COLORS.length]!;
-    onCycleLight(nextColor);
+    pulseSignal(nextPaused ? 'yield' : 'sound', nextPaused ? 1900 : 1200);
+    onToggleRobotPause(nextPaused);
   }
 
   function handleToggleKidButton() {
@@ -503,20 +501,9 @@ export function AtriumStage({
               )}
             </span>
           )}
-          <PuduRobotArt
-            model={state.model}
-            lightColor={state.lightColor}
-            expression={activeExpr}
-            mode={arena.robot.mode}
-            brushAngle={arena.robot.brushAngle}
-            facing={Math.cos(arena.robot.heading)}
-            estopPressed={arena.robot.estopPressed}
-            paused={arena.robot.mode === 'paused'}
-            lookX={lookTargetX}
-            lookY={lookTargetY}
-            showRadar
-          />
-          {!reduced && (
+          {reduced ? (
+            robotArt
+          ) : (
             <RobotRiveActor
               model={state.model}
               paused={arena.robot.mode === 'paused' || arena.robot.mode === 'braking'}
@@ -525,6 +512,7 @@ export function AtriumStage({
               sleeping={arena.robot.mode === 'paused' && !arena.robot.estopPressed}
               lookX={lookTargetX}
               lookY={lookTargetY}
+              fallback={robotArt}
             />
           )}
           <button
@@ -535,24 +523,10 @@ export function AtriumStage({
           />
           <button
             type="button"
-            className="robot-hit-light"
-            aria-label="切换机器人灯带颜色"
-            title="点灯带换颜色"
-            onClick={handleCycleLight}
-          />
-          <button
-            type="button"
-            className={`robot-hit-estop ${state.model === 'mt1' ? 'is-mt1' : ''}`}
+            className="robot-hit-estop"
             aria-label={arena.robot.estopPressed ? '复位红色急停按钮' : '拍下红色急停按钮'}
             title={arena.robot.estopPressed ? '再拍一下继续打扫' : '拍下红色急停键'}
-            onClick={(e) => handleRobotButtonToggle('estop', e)}
-          />
-          <button
-            type="button"
-            className="robot-hit-power"
-            aria-label={arena.robot.mode === 'paused' ? '开启扫地机器人' : '暂停扫地机器人'}
-            title={arena.robot.mode === 'paused' ? '开机继续扫地' : '按开关暂停'}
-            onClick={(e) => handleRobotButtonToggle('power', e)}
+            onClick={(e) => handleRobotButtonToggle(e)}
           />
         </div>
       </div>

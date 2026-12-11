@@ -79,13 +79,7 @@ export function HomeWorld({
               <div className="world-card-art world-card-art-robot" aria-hidden="true">
                 <div className="home-robot-floor-glow" />
                 <div className="home-robot-actor">
-                  <PuduRobotArt
-                    model="cc1"
-                    lightColor="mint"
-                    expression="happy"
-                    brushAngle={25}
-                    waterLevel={0.9}
-                  />
+                  <PuduRobotArt model="cc1" expression="happy" brushAngle={25} waterLevel={0.9} />
                 </div>
                 <div className="home-robot-follower">
                   <KidCharacterArt pose="walk" facing={-1} />
