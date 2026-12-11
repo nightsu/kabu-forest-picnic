@@ -947,6 +947,7 @@
 .arena-kid-follower {
   position: absolute;
   width: clamp(78px, 10.5vw, 122px);
+  aspect-ratio: 156 / 196;
   padding: 0;
   background: transparent;
   transform-origin: 50% 88%;
@@ -1036,6 +1037,7 @@
 
 .arena-obstacle-kid {
   width: clamp(82px, 11vw, 126px);
+  aspect-ratio: 156 / 196;
 }
 
 .arena-obstacle.clearing {
