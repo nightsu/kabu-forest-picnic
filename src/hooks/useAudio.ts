@@ -24,15 +24,93 @@ export function useAudio() {
   const chimeVersion = useRef(0);
   const notes = useRef(new Set<OscillatorNode>());
   const hasInteracted = useRef(false);
+  const decodedBuffers = useRef(new Map<string, AudioBuffer>());
+  const pendingDecodes = useRef(new Map<string, Promise<AudioBuffer | null>>());
+
+  const ensureVoiceContext = useCallback((): AudioContext | null => {
+    if (typeof window === 'undefined' || typeof AudioContext === 'undefined') return null;
+    try {
+      context.current ??= new AudioContext();
+      if (context.current.state === 'suspended') {
+        void context.current.resume().catch(() => {});
+      }
+      return context.current;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const decodeVoiceBuffer = useCallback(
+    async (id: string, url: string): Promise<AudioBuffer | null> => {
+      const cached = decodedBuffers.current.get(id);
+      if (cached) return cached;
+      const pending = pendingDecodes.current.get(id);
+      if (pending) return pending;
+      const audio = ensureVoiceContext();
+      if (!audio) return null;
+      const job = fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((bytes) => (bytes ? audio.decodeAudioData(bytes) : null))
+        .then((buffer) => {
+          if (buffer) decodedBuffers.current.set(id, buffer);
+          return buffer;
+        })
+        .catch(() => null)
+        .finally(() => {
+          pendingDecodes.current.delete(id);
+        });
+      pendingDecodes.current.set(id, job);
+      return job;
+    },
+    [ensureVoiceContext],
+  );
+
+  const playVoiceFallback = useCallback(
+    async (id: string, url: string, onEnded: () => void): Promise<(() => void) | null> => {
+      const audio = ensureVoiceContext();
+      if (!audio) return null;
+      try {
+        await audio.resume();
+        const buffer = await decodeVoiceBuffer(id, url);
+        if (!buffer) return null;
+        const source = audio.createBufferSource();
+        const gain = audio.createGain();
+        gain.gain.value = 0.85;
+        source.buffer = buffer;
+        source.connect(gain);
+        gain.connect(audio.destination);
+        let stopped = false;
+        source.onended = () => {
+          if (!stopped) onEnded();
+        };
+        source.start();
+        return () => {
+          stopped = true;
+          source.onended = null;
+          try {
+            source.stop();
+            source.disconnect();
+            gain.disconnect();
+          } catch {
+            /* ignore */
+          }
+        };
+      } catch {
+        return null;
+      }
+    },
+    [decodeVoiceBuffer, ensureVoiceContext],
+  );
 
   const getPlayer = useCallback(() => {
     player.current ??= new VoicePlayer(
       (id) => recordingUrls[id]!,
       (url) => new Audio(url),
       (next) => setSpeaking(next),
+      playVoiceFallback,
     );
     return player.current;
-  }, []);
+  }, [playVoiceFallback]);
 
   const getSfx = useCallback(() => {
     sfxEngine.current ??= new SoundEffects();
@@ -43,35 +121,47 @@ export function useAudio() {
     (ids: readonly string[]) => {
       if (!enabled) return;
       getPlayer().preload(ids);
+      // Warm Web Audio buffers for short countdown cues so mobile timers never lose audio.
+      if (hasInteracted.current) {
+        for (const id of ids) {
+          if (id.startsWith('photo-')) {
+            const url = recordingUrls[id];
+            if (url) void decodeVoiceBuffer(id, url);
+          }
+        }
+      }
     },
-    [enabled, getPlayer],
+    [decodeVoiceBuffer, enabled, getPlayer],
   );
 
   const speak = useCallback(
     (text: string) => {
       hasInteracted.current = true;
+      ensureVoiceContext();
       if (!enabled) return;
       getPlayer().speak(text);
     },
-    [enabled, getPlayer],
+    [enabled, ensureVoiceContext, getPlayer],
   );
 
   const speakById = useCallback(
     (id: string, options?: { restart?: boolean; onlyIfIdle?: boolean }) => {
       hasInteracted.current = true;
+      ensureVoiceContext();
       if (!enabled) return;
       getPlayer().speakById(id, options);
     },
-    [enabled, getPlayer],
+    [enabled, ensureVoiceContext, getPlayer],
   );
 
   const playSfx = useCallback(
     (kind: SfxKind) => {
       hasInteracted.current = true;
+      ensureVoiceContext();
       if (!enabled) return;
       getSfx().play(kind);
     },
-    [enabled, getSfx],
+    [enabled, ensureVoiceContext, getSfx],
   );
 
   const setAmbient = useCallback(

@@ -82,7 +82,7 @@ export function RobotMemoryCard({
         viewBox="0 0 1200 520"
         preserveAspectRatio="xMidYMid slice"
       >
-        <MallBackdropSvg floorLabel="2F" />
+        <MallBackdropSvg floor={state.floor} />
 
         {/* Workstation dock on left */}
         <svg x="180" y="230" width="184" height="202" viewBox="0 0 200 220">

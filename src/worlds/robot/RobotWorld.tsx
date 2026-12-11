@@ -8,7 +8,7 @@ import type { AudioController } from '../../hooks/useAudio';
 import { AtriumStage } from './AtriumStage';
 import { CorridorStage } from './CorridorStage';
 import type { ArenaEvent } from './cruiseEngine';
-import { robotChapters, YIELD_VOICE_IDS } from './content';
+import { getAtriumHeading, getElevatorNextLabel, robotChapters, YIELD_VOICE_IDS } from './content';
 import { MaintenanceStage } from './MaintenanceStage';
 import {
   canAdvanceRobotPhase,
@@ -36,9 +36,29 @@ function modelVoice(id: string, model: RobotModel) {
   return model === 'mt1' && voiceTextMap.has(wide) ? wide : id;
 }
 
-const ROBOT_PRELOAD_IDS = lines
-  .filter((item) => item.id.startsWith('robot-') && !item.id.endsWith('-wide'))
-  .map((item) => item.id);
+const PHOTO_PRELOAD_IDS = [
+  'photo-count-3',
+  'photo-count-2',
+  'photo-count-1',
+  'photo-cheese',
+  'photo-saved',
+  'photo-error',
+] as const;
+
+const ROBOT_PRELOAD_IDS = [
+  ...lines
+    .filter((item) => item.id.startsWith('robot-') && !item.id.endsWith('-wide'))
+    .map((item) => item.id),
+  ...PHOTO_PRELOAD_IDS,
+];
+
+type RobotCaptureStage =
+  | 'idle'
+  | 'countdown-3'
+  | 'countdown-2'
+  | 'countdown-1'
+  | 'cheese'
+  | 'flash';
 
 const KID_CHATTER_IDS = [
   'robot-kid-chatter-1',
@@ -68,12 +88,12 @@ export default function RobotWorld({
   const yieldIndexRef = useRef(0);
   const chatterIndexRef = useRef(0);
   const stickerIdRef = useRef(0);
-  const captureTimer = useRef(0);
+  const captureTimers = useRef<number[]>([]);
   const isSpeakingRef = useRef(false);
   isSpeakingRef.current = Boolean(audio.speaking);
 
   const [feedback, setFeedback] = useState('');
-  const [count, setCount] = useState<number | null>(null);
+  const [captureStage, setCaptureStage] = useState<RobotCaptureStage>('idle');
   const [photoMode, setPhotoMode] = useState(false);
   const [photoFrame, setPhotoFrame] = useState<PhotoFrameId>('classic');
   const [stickers, setStickers] = useState<RobotPlacedSticker[]>([]);
@@ -82,8 +102,11 @@ export default function RobotWorld({
   const [photoNonce, setPhotoNonce] = useState(0);
   const [saving, setSaving] = useState(false);
   const [isBrakingNow, setIsBrakingNow] = useState(false);
+  const [isPausedNow, setIsPausedNow] = useState(false);
 
   const chapter = robotChapters[state.phase];
+  const headingLabel = state.phase === 2 ? getAtriumHeading(state.floor) : chapter.label;
+  const nextLabel = state.phase === 1 ? getElevatorNextLabel(state.floor) : chapter.next;
   const message = feedback || chapter.prompt;
   const date = new Intl.DateTimeFormat('sv-SE').format(new Date()).replaceAll('-', '.');
 
@@ -108,20 +131,21 @@ export default function RobotWorld({
 
   const { setAmbient } = audio;
   useEffect(() => {
-    setAmbient(state.phase === 2 && !isBrakingNow ? 'robotHum' : 'none');
+    setAmbient(state.phase === 2 && !isBrakingNow && !isPausedNow ? 'robotHum' : 'none');
     return () => setAmbient('none');
-  }, [setAmbient, isBrakingNow, state.phase]);
+  }, [setAmbient, isBrakingNow, isPausedNow, state.phase]);
 
-  useEffect(
-    () => () => {
-      if (captureTimer.current) window.clearTimeout(captureTimer.current);
-    },
-    [],
-  );
+  function clearCaptureTimers() {
+    for (const timer of captureTimers.current) window.clearTimeout(timer);
+    captureTimers.current = [];
+  }
+
+  useEffect(() => () => clearCaptureTimers(), []);
 
   // Spontaneous toddler chatter while walking behind Xiaopu (never interrupts robot broadcasts).
   useEffect(() => {
-    if (state.phase !== 2 || !state.kidFollowing || isBrakingNow || !audio.enabled) return;
+    if (state.phase !== 2 || !state.kidFollowing || isBrakingNow || isPausedNow || !audio.enabled)
+      return;
     let timer = 0;
     const scheduleNext = () => {
       const delay = 8200 + Math.round(Math.random() * 4200);
@@ -136,7 +160,7 @@ export default function RobotWorld({
     };
     scheduleNext();
     return () => window.clearTimeout(timer);
-  }, [audio, isBrakingNow, state.kidFollowing, state.phase]);
+  }, [audio, isBrakingNow, isPausedNow, state.kidFollowing, state.phase]);
 
   function nextYieldVoiceId(): string {
     const id = YIELD_VOICE_IDS[yieldIndexRef.current % YIELD_VOICE_IDS.length]!;
@@ -163,6 +187,48 @@ export default function RobotWorld({
     audio.playSfx('waterFill');
     dispatch({ type: 'WAKE' });
     speakLine('robot-wake');
+  }
+
+  function handleTogglePower() {
+    const nextAwake = !state.awake;
+    audio.preload(ROBOT_PRELOAD_IDS.map((id) => modelVoice(id, state.model)));
+    dispatch({ type: 'TOGGLE_AWAKE' });
+    if (nextAwake) {
+      audio.playSfx('waterFill');
+      speakLine('robot-wake');
+    } else {
+      audio.playSfx('robotBrake');
+      setFeedback('滴滴，按了开关，机器人休息待机啦。');
+    }
+  }
+
+  function handleSlapEstop() {
+    audio.playSfx('estopSlap');
+    setFeedback('啪！按下红色急停键，安全停好啦！');
+  }
+
+  function handleToggleRobotPause(paused: boolean, source: 'estop' | 'power') {
+    setIsPausedNow(paused);
+    if (paused) {
+      setIsBrakingNow(false);
+      audio.playSfx(source === 'estop' ? 'estopSlap' : 'robotBrake');
+      setFeedback(
+        source === 'estop' ? '啪！拍下红色急停键，小普停住啦！' : '按下开关，机器人先休息一会儿。',
+      );
+    } else {
+      audio.playSfx('chargeReady');
+      announce('robot-yield-cleared');
+      setFeedback('开关打开啦，继续慢慢扫地！');
+    }
+  }
+
+  function handleReturnToElevator() {
+    audio.playSfx('elevatorDing');
+    setIsBrakingNow(false);
+    setIsPausedNow(false);
+    setFeedback('');
+    dispatch({ type: 'BACK' });
+    speakLine('robot-chapter-1', robotChapters[1]!.prompt);
   }
 
   function handleElevatorEvent(event: ElevatorEvent) {
@@ -249,37 +315,53 @@ export default function RobotWorld({
   }
 
   function startPhotoCountdown() {
-    if (captureTimer.current) return;
-    function tick(value: 3 | 2 | 1) {
-      setCount(value);
-      audio.playSfx(`countdown${value}`);
-      audio.speakById(`photo-count-${value}`, { restart: true });
-      captureTimer.current = window.setTimeout(() => {
-        if (value === 3) tick(2);
-        else if (value === 2) tick(1);
-        else {
-          captureTimer.current = 0;
-          setCount(null);
-          if (photoMode) handleRetake();
-          else {
-            audio.playSfx('shutter');
-            setPhotoMode(true);
-            setPhotoNonce((n) => n + 1);
-            speakLine('robot-photo-ready');
-          }
+    if (captureStage !== 'idle') return;
+    clearCaptureTimers();
+    audio.preload([...PHOTO_PRELOAD_IDS, modelVoice('robot-photo-ready', state.model)]);
+    const isRetake = photoMode;
+
+    setCaptureStage('countdown-3');
+    audio.playSfx('countdown3');
+    audio.speakById('photo-count-3', { restart: true });
+
+    captureTimers.current = [
+      window.setTimeout(() => {
+        setCaptureStage('countdown-2');
+        audio.playSfx('countdown2');
+        audio.speakById('photo-count-2', { restart: true });
+      }, 900),
+      window.setTimeout(() => {
+        setCaptureStage('countdown-1');
+        audio.playSfx('countdown1');
+        audio.speakById('photo-count-1', { restart: true });
+      }, 1800),
+      window.setTimeout(() => {
+        setCaptureStage('cheese');
+        audio.speakById('photo-cheese', { restart: true });
+      }, 2700),
+      window.setTimeout(() => {
+        setCaptureStage('flash');
+        audio.playSfx('shutter');
+      }, 3550),
+      window.setTimeout(() => {
+        captureTimers.current = [];
+        setCaptureStage('idle');
+        if (isRetake) {
+          handleRetake();
+        } else {
+          setPhotoMode(true);
+          setPhotoNonce((n) => n + 1);
+          speakLine('robot-photo-ready');
         }
-      }, 900);
-    }
-    tick(3);
+      }, 3900),
+    ];
   }
 
   function move(type: Extract<RobotAction, { type: 'NEXT' | 'BACK' | 'RESET' }>['type']) {
-    if (captureTimer.current) {
-      window.clearTimeout(captureTimer.current);
-      setCount(null);
-      captureTimer.current = 0;
-    }
+    clearCaptureTimers();
+    setCaptureStage('idle');
     setIsBrakingNow(false);
+    setIsPausedNow(false);
     if (type === 'BACK' && state.phase === 3 && photoMode) {
       setPhotoMode(false);
       setFeedback('');
@@ -382,16 +464,39 @@ export default function RobotWorld({
         <section className="sr-only">
           <div className="intro-copy">
             <h1 ref={heading} tabIndex={-1}>
-              {chapter.label}
+              {headingLabel}
             </h1>
           </div>
         </section>
         <div className="play-stage">
-          {count !== null && (
-            <div className="robot-count-overlay">
-              <span key={count} className="camera-countdown-badge">
-                {count}
-              </span>
+          {captureStage !== 'idle' && (
+            <div
+              className={`camera-ceremony robot-count-overlay camera-ceremony-${captureStage}`}
+              aria-live="assertive"
+              aria-label="正在拍照留念"
+            >
+              <div className="camera-viewfinder" aria-hidden="true">
+                <span className="vf-corner vf-tl" />
+                <span className="vf-corner vf-tr" />
+                <span className="vf-corner vf-bl" />
+                <span className="vf-corner vf-br" />
+                <span className="vf-focus-ring" />
+              </div>
+              {(captureStage.startsWith('countdown-') || captureStage === 'cheese') && (
+                <span
+                  key={captureStage}
+                  className={`camera-countdown-badge ${captureStage === 'cheese' ? 'camera-countdown-cheese' : ''}`}
+                >
+                  {captureStage === 'countdown-3'
+                    ? '3'
+                    : captureStage === 'countdown-2'
+                      ? '2'
+                      : captureStage === 'countdown-1'
+                        ? '1'
+                        : '茄子！'}
+                </span>
+              )}
+              {captureStage === 'flash' && <div className="camera-flash" />}
             </div>
           )}
           {state.phase === 0 && (
@@ -401,6 +506,8 @@ export default function RobotWorld({
               onSelectModel={handleSelectModel}
               onSelectLight={handleSelectLight}
               onWake={handleWake}
+              onTogglePower={handleTogglePower}
+              onSlapEstop={handleSlapEstop}
             />
           )}
           {state.phase === 1 && (
@@ -418,6 +525,9 @@ export default function RobotWorld({
               onSetKidFollow={handleSetKidFollow}
               onArenaEvents={handleArenaEvents}
               onTapRobotBody={handleTapRobotBody}
+              onToggleRobotPause={handleToggleRobotPause}
+              onCycleLight={handleSelectLight}
+              onReturnToElevator={handleReturnToElevator}
               onSpeakYieldNow={handleSpeakYieldNow}
               onObstacleCleared={handleObstacleCleared}
               onSummon={handleSummon}
@@ -482,9 +592,9 @@ export default function RobotWorld({
           <div className="next-action">
             <motion.button
               className={`picture-button picture-next ${nextEncouraged ? 'camera-ready-glow' : ''}`}
-              disabled={!canContinue}
-              aria-label={chapter.next}
-              title={chapter.next}
+              disabled={!canContinue || captureStage !== 'idle'}
+              aria-label={nextLabel}
+              title={nextLabel}
               onClick={() => move(state.phase === 3 ? 'RESET' : 'NEXT')}
               whileTap={{ scale: 0.96 }}
             >

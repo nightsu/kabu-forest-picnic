@@ -1,11 +1,13 @@
 export const ROBOT_MODELS = ['cc1', 'mt1'] as const;
 export const LIGHT_COLORS = ['mint', 'sunny', 'peach'] as const;
+export const FLOOR_LEVELS = [1, 2] as const;
 export const ELEVATOR_EVENTS = ['board1f', 'arrive2f'] as const;
 export const OBSTACLE_KINDS = ['kid', 'cart', 'sign'] as const;
 export const MAINTENANCE_TASKS = ['drain', 'refill', 'charge'] as const;
 
 export type RobotModel = (typeof ROBOT_MODELS)[number];
 export type LightColor = (typeof LIGHT_COLORS)[number];
+export type FloorLevel = (typeof FLOOR_LEVELS)[number];
 export type ElevatorEvent = (typeof ELEVATOR_EVENTS)[number];
 export type ObstacleKind = (typeof OBSTACLE_KINDS)[number];
 export type MaintenanceTask = (typeof MAINTENANCE_TASKS)[number];
@@ -16,6 +18,7 @@ export interface RobotState {
   model: RobotModel;
   lightColor: LightColor;
   awake: boolean;
+  floor: FloorLevel;
   elevatorEvents: ElevatorEvent[];
   kidFollowing: boolean;
   yieldCount: number;
@@ -26,6 +29,8 @@ export type RobotAction =
   | { type: 'SET_MODEL'; model: RobotModel }
   | { type: 'SET_LIGHT'; color: LightColor }
   | { type: 'WAKE' }
+  | { type: 'TOGGLE_AWAKE' }
+  | { type: 'SET_FLOOR'; floor: FloorLevel }
   | { type: 'ELEVATOR_EVENT'; event: ElevatorEvent }
   | { type: 'SET_KID_FOLLOWING'; following: boolean }
   | { type: 'TOGGLE_KID_FOLLOWING' }
@@ -38,6 +43,7 @@ export const initialRobotState = (): RobotState => ({
   model: 'cc1',
   lightColor: 'mint',
   awake: false,
+  floor: 1,
   elevatorEvents: [],
   kidFollowing: false,
   yieldCount: 0,
@@ -63,15 +69,21 @@ export function updateRobotState(state: RobotState, action: RobotAction): RobotS
       return { ...state, lightColor: action.color };
     case 'WAKE':
       return { ...state, awake: true };
-    case 'ELEVATOR_EVENT':
-      if (
-        state.phase !== 1 ||
-        !ELEVATOR_EVENTS.includes(action.event) ||
-        state.elevatorEvents.includes(action.event)
-      ) {
+    case 'TOGGLE_AWAKE':
+      return { ...state, awake: !state.awake };
+    case 'SET_FLOOR':
+      if (!FLOOR_LEVELS.includes(action.floor)) return state;
+      return { ...state, floor: action.floor };
+    case 'ELEVATOR_EVENT': {
+      if (state.phase !== 1 || !ELEVATOR_EVENTS.includes(action.event)) {
         return state;
       }
-      return { ...state, elevatorEvents: [...state.elevatorEvents, action.event] };
+      const nextFloor: FloorLevel = action.event === 'arrive2f' ? 2 : 1;
+      const nextEvents = state.elevatorEvents.includes(action.event)
+        ? state.elevatorEvents
+        : [...state.elevatorEvents, action.event];
+      return { ...state, floor: nextFloor, elevatorEvents: nextEvents };
+    }
     case 'SET_KID_FOLLOWING':
       if (state.phase !== 2) return state;
       return { ...state, kidFollowing: action.following };
@@ -122,6 +134,7 @@ export function restoreRobotState(value: unknown): RobotState {
     model,
     lightColor,
     awake,
+    floor,
     elevatorEvents,
     kidFollowing,
     yieldCount,
@@ -134,6 +147,7 @@ export function restoreRobotState(value: unknown): RobotState {
     !isOneOf(ROBOT_MODELS, model) ||
     !isOneOf(LIGHT_COLORS, lightColor) ||
     typeof awake !== 'boolean' ||
+    (floor !== 1 && floor !== 2) ||
     !isUniqueList(ELEVATOR_EVENTS, elevatorEvents) ||
     typeof kidFollowing !== 'boolean' ||
     typeof yieldCount !== 'number' ||
@@ -150,6 +164,7 @@ export function restoreRobotState(value: unknown): RobotState {
     model,
     lightColor,
     awake,
+    floor,
     elevatorEvents: [...elevatorEvents],
     kidFollowing,
     yieldCount,

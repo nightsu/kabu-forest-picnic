@@ -12,15 +12,32 @@ export interface SpeakingState {
   role?: string;
 }
 
+export type FallbackVoicePlay = (
+  id: string,
+  url: string,
+  onEnded: () => void,
+) => Promise<(() => void) | null>;
+
+function isPlayNotAllowed(error: unknown): boolean {
+  return Boolean(
+    error &&
+    typeof error === 'object' &&
+    'name' in error &&
+    (error as { name?: unknown }).name === 'NotAllowedError',
+  );
+}
+
 /** A single voice channel: new interactions replace old speech, never queue it. */
 export class VoicePlayer {
   private current: { id: string; clip: Clip; fromPreload: boolean } | null = null;
   private preloaded = new Map<string, Clip>();
+  private stopFallback: (() => void) | null = null;
 
   constructor(
     private readonly resolveUrl: (id: string) => string,
     private readonly createClip: CreateClip = (url) => new Audio(url),
     private readonly onSpeakingChange?: (speaking: SpeakingState | null) => void,
+    private readonly fallbackPlay?: FallbackVoicePlay,
   ) {}
 
   preload(ids: readonly string[]) {
@@ -72,27 +89,52 @@ export class VoicePlayer {
     const finish = () => {
       if (this.current?.clip === clip) {
         this.current = null;
+        this.stopFallback = null;
         this.onSpeakingChange?.(null);
       }
     };
-    const fail = () => {
+    const fail = (error?: unknown) => {
       clip.pause();
       if (fromPreload && this.preloaded.get(id) === clip) {
         this.preloaded.delete(id);
       }
+      if (isPlayNotAllowed(error) && this.fallbackPlay && this.current?.clip === clip) {
+        clip.onended = null;
+        clip.onerror = null;
+        void this.fallbackPlay(id, url, finish)
+          .then((stopFn) => {
+            if (!stopFn || this.current?.clip !== clip) {
+              stopFn?.();
+              finish();
+              return;
+            }
+            this.stopFallback = stopFn;
+          })
+          .catch(() => finish());
+        return;
+      }
       finish();
     };
     clip.onended = finish;
-    clip.onerror = fail;
+    clip.onerror = () => fail();
     // Start inside the tap handler so mobile browsers retain user activation.
     try {
-      void clip.play().catch(fail);
-    } catch {
-      fail();
+      void clip.play().catch((error) => fail(error));
+    } catch (error) {
+      fail(error);
     }
   }
 
   stop() {
+    if (this.stopFallback) {
+      const stopFn = this.stopFallback;
+      this.stopFallback = null;
+      try {
+        stopFn();
+      } catch {
+        /* ignore */
+      }
+    }
     if (!this.current) return;
     const { clip } = this.current;
     this.current = null;

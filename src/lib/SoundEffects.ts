@@ -18,6 +18,7 @@ export type SfxKind =
   | 'stamp'
   | 'radarBeep'
   | 'robotBrake'
+  | 'estopSlap'
   | 'turnSignal'
   | 'elevatorDing'
   | 'doorSlide'
@@ -110,8 +111,8 @@ export class SoundEffects {
             this.playBubble(audio, now + 0.08, 760, 1080, 0.022);
             break;
           case 'shutter':
-            this.playShutterClick(audio, now);
-            this.playShutterClick(audio, now + 0.055);
+            this.playShutterClick(audio, now, 0.11);
+            this.playShutterClick(audio, now + 0.055, 0.095);
             break;
           case 'boop':
             this.playBubble(audio, now, 420, 790, 0.036);
@@ -142,13 +143,13 @@ export class SoundEffects {
             });
             break;
           case 'countdown3':
-            this.playBubble(audio, now, 523.25, 528, 0.028);
+            this.playCountdownTick(audio, now, 523.25, 0.085);
             break;
           case 'countdown2':
-            this.playBubble(audio, now, 587.33, 593, 0.03);
+            this.playCountdownTick(audio, now, 587.33, 0.092);
             break;
           case 'countdown1':
-            this.playBubble(audio, now, 659.25, 666, 0.032);
+            this.playCountdownTick(audio, now, 659.25, 0.1);
             break;
           case 'stamp':
             this.playWoodTap(audio, now, 440, 0.03);
@@ -161,6 +162,11 @@ export class SoundEffects {
           case 'robotBrake':
             this.playBubble(audio, now, 740, 520, 0.028);
             this.playBubble(audio, now + 0.1, 660, 480, 0.022);
+            break;
+          case 'estopSlap':
+            this.playWoodTap(audio, now, 210, 0.09);
+            this.playBubble(audio, now + 0.02, 540, 290, 0.055);
+            this.playBubble(audio, now + 0.13, 390, 260, 0.035);
             break;
           case 'turnSignal':
             this.playWoodTap(audio, now, 620, 0.022);
@@ -317,7 +323,7 @@ export class SoundEffects {
     osc.stop(start + 0.095);
   }
 
-  private playShutterClick(audio: AudioContext, start: number) {
+  private playShutterClick(audio: AudioContext, start: number, peak = 0.065) {
     const source = audio.createBufferSource();
     source.buffer = this.getNoiseBuffer(audio);
     const filter = audio.createBiquadFilter();
@@ -325,12 +331,27 @@ export class SoundEffects {
     filter.frequency.value = 1800;
     const gain = audio.createGain();
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(0.065, start + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.032);
+    gain.gain.linearRampToValueAtTime(peak, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.036);
     source.connect(filter);
     filter.connect(gain);
     gain.connect(audio.destination);
-    source.start(start, Math.random() * 0.5, 0.04);
+    source.start(start, Math.random() * 0.5, 0.045);
+  }
+
+  private playCountdownTick(audio: AudioContext, start: number, freq: number, peak: number) {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.015, start + 0.04);
+    gain.gain.setValueAtTime(0.0008, start);
+    gain.gain.linearRampToValueAtTime(peak, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.22);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(start);
+    osc.stop(start + 0.24);
   }
 
   private playCloudPuff(audio: AudioContext, start: number) {

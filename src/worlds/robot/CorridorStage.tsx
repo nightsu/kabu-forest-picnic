@@ -186,8 +186,10 @@ function SoftMallStoriesBackdrop() {
 
 export function CorridorStage({ state, message, onTriggerElevator }: CorridorStageProps) {
   const reduced = Boolean(useReducedMotion());
-  const [stage, setStage] = useState<ElevatorStageState>('hall-1f');
-  const [cabFloor, setCabFloor] = useState<1 | 2>(1);
+  const [stage, setStage] = useState<ElevatorStageState>(() =>
+    state.floor === 2 ? 'hall-2f' : 'hall-1f',
+  );
+  const [cabFloor, setCabFloor] = useState<1 | 2>(() => state.floor);
   const [doorsOpen, setDoorsOpen] = useState(false);
   const timers = useRef<number[]>([]);
 
@@ -205,8 +207,8 @@ export function CorridorStage({ state, message, onTriggerElevator }: CorridorSta
 
   function handleCall1F() {
     clearTimers();
-    if (stage === 'hall-2f' || stage === 'arrived-2f') {
-      // Drive calmly back into the 2F cab, close doors, descend slowly to 1F, then open doors & announce.
+    if (stage === 'hall-2f' || stage === 'arrived-2f' || stage === 'boarding-2f') {
+      // Drive calmly back into the 2F cab, close doors, descend slowly to 1F, open doors & step out.
       setDoorsOpen(true);
       setStage('boarding-2f');
       later(() => {
@@ -220,8 +222,11 @@ export function CorridorStage({ state, message, onTriggerElevator }: CorridorSta
         onTriggerElevator('board1f');
       }, 3950);
       later(() => {
+        setStage('hall-1f');
+      }, 4750);
+      later(() => {
         setDoorsOpen(false);
-      }, 4950);
+      }, 5400);
       return;
     }
 
@@ -237,8 +242,16 @@ export function CorridorStage({ state, message, onTriggerElevator }: CorridorSta
 
   function handleCall2F() {
     clearTimers();
+    if (stage === 'hall-2f' || stage === 'arrived-2f') {
+      setDoorsOpen(true);
+      onTriggerElevator('arrive2f');
+      later(() => {
+        setStage('hall-2f');
+      }, 900);
+      return;
+    }
     if (stage === 'hall-1f') {
-      // Board at 1F (3.2s announcement plays in full) -> close doors -> slow 2.6s ascent -> announce 2F at 4.55s.
+      // Board at 1F -> close doors -> slow 2.6s ascent -> announce 2F -> exit to 2F hall.
       onTriggerElevator('board1f');
       setCabFloor(1);
       setDoorsOpen(true);
@@ -262,7 +275,7 @@ export function CorridorStage({ state, message, onTriggerElevator }: CorridorSta
       return;
     }
 
-    // Already inside cab at 1F: wait briefly if 1F audio just started, then slow 2.6s vertical ride to 2F.
+    // Already inside cab at 1F (or riding down): smooth vertical ride to 2F.
     setDoorsOpen(false);
     setStage('riding-up');
     setCabFloor(2);

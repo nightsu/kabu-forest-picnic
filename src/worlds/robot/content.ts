@@ -1,4 +1,4 @@
-import type { LightColor, MaintenanceTask, ObstacleKind, RobotModel } from './model';
+import type { FloorLevel, LightColor, MaintenanceTask, ObstacleKind, RobotModel } from './model';
 
 export const robotModelInfo: Record<RobotModel, { name: string; desc: string }> = {
   cc1: {
@@ -54,13 +54,13 @@ export const robotChapters = [
     next: '去坐观光电梯',
   },
   {
-    label: '坐电梯上二楼',
-    prompt: '点点一楼和二楼的电梯按钮，看小普自己坐电梯上二楼吧。',
-    next: '去二楼大厅',
+    label: '坐电梯换楼层',
+    prompt: '点点一楼和二楼的电梯按钮，看小普自己坐电梯上下楼吧。',
+    next: '去大厅工作',
   },
   {
-    label: '二楼大厅巡航',
-    prompt: '小普开始工作啦，点小朋友跟着走，点小普前面或后面就能切换位置哦。',
+    label: '大厅巡航',
+    prompt: '小普开始工作啦，点小朋友跟着走，点小普身上的按钮或后方电梯也能互动哦。',
     next: '返回工作站',
   },
   {
@@ -69,5 +69,17 @@ export const robotChapters = [
     next: '再看一次小普',
   },
 ] as const;
+
+export function getFloorLabel(floor: FloorLevel): string {
+  return floor === 1 ? '一楼' : '二楼';
+}
+
+export function getAtriumHeading(floor: FloorLevel): string {
+  return `${getFloorLabel(floor)}大厅巡航`;
+}
+
+export function getElevatorNextLabel(floor: FloorLevel): string {
+  return `去${getFloorLabel(floor)}大厅`;
+}
 
 export const YIELD_VOICE_IDS = ['robot-yield-1', 'robot-yield-2', 'robot-yield-3'] as const;

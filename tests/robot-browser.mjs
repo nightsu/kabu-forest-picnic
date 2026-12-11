@@ -104,7 +104,7 @@ try {
 
     // Phase 1: Vertical 1F -> 2F Sightseeing Elevator (always starts at 1F)
     await nextBtn.click();
-    await page.getByRole('heading', { name: '坐电梯上二楼' }).waitFor();
+    await page.getByRole('heading', { name: '坐电梯换楼层' }).waitFor();
     await assertSingleScreen(page);
     await page.locator('.elevator-cab[data-cab-floor="1"]').waitFor();
     await page.getByRole('button', { name: '呼叫一楼电梯进梯' }).click();
@@ -117,9 +117,28 @@ try {
       });
     }
 
-    // Phase 2: Eye-level 2.5D Mall Atrium (single kid button + front/back tap switch)
+    // Phase 2: Eye-level 2.5D Mall Atrium (body buttons + E-stop + elevator floor switching)
     await page.getByRole('button', { name: '去二楼大厅' }).click();
     await page.getByRole('heading', { name: '二楼大厅巡航' }).waitFor();
+
+    // Test Red E-Stop slap button pauses & resumes cleaning
+    await page.getByRole('button', { name: '拍下红色急停按钮' }).click();
+    await page
+      .locator('.arena-robot-btn[data-robot-mode="paused"][data-estop-pressed="true"]')
+      .waitFor();
+    await page.getByRole('button', { name: '复位红色急停按钮' }).click();
+    await page.locator('.arena-robot-btn[data-estop-pressed="false"]').waitFor();
+
+    // Test clicking background elevator returns to Phase 1 keeping floor = 2, then down to 1F
+    if (viewport.width === 1280) {
+      await page.getByRole('button', { name: '坐电梯换楼层' }).click();
+      await page.getByRole('heading', { name: '坐电梯换楼层' }).waitFor();
+      await page.locator('.elevator-cab[data-cab-floor="2"]').waitFor();
+      await page.getByRole('button', { name: '呼叫一楼电梯进梯' }).click();
+      await page.locator('.elevator-cab[data-cab-floor="1"]').waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: '去一楼大厅' }).click();
+      await page.getByRole('heading', { name: '一楼大厅巡航' }).waitFor();
+    }
     for (const name of ['绕圈扫', 'S 形扫', '来回扫']) {
       await page.locator('.atrium-dock').getByRole('button', { name: '选择巡航路线' }).click();
       const cards = await page.locator('.patrol-cards').boundingBox();
@@ -166,10 +185,15 @@ try {
     await page.waitForTimeout(1800);
     assert.equal(await page.locator('.robot-count-overlay').count(), 0);
     await page.getByRole('button', { name: '拍清洁纪念照' }).click();
-    for (const digit of ['3', '2', '1']) {
-      await page.locator('.robot-count-overlay').getByText(digit, { exact: true }).waitFor();
+    for (const token of ['3', '2', '1', '茄子！']) {
+      await page.locator('.robot-count-overlay').getByText(token, { exact: true }).waitFor();
     }
     await page.getByRole('img', { name: '扫地机器人小普纪念照' }).waitFor({ timeout: 5000 });
+    await page.waitForFunction(() =>
+      ['photo-count-3', 'photo-count-2', 'photo-count-1', 'photo-cheese'].every((id) =>
+        window.playedAudio.some((src) => src.includes(id)),
+      ),
+    );
     await assertSingleScreen(page);
 
     if (viewport.width === 1280) {
@@ -226,10 +250,10 @@ try {
   await assertSingleScreen(landscape, '.robot-setup-dock');
   await landscape.getByRole('button', { name: '加满水唤醒小普' }).tap();
   await landscape.getByRole('button', { name: '去坐观光电梯' }).tap();
-  await landscape.getByRole('heading', { name: '坐电梯上二楼' }).waitFor();
+  await landscape.getByRole('heading', { name: '坐电梯换楼层' }).waitFor();
   await assertSingleScreen(landscape);
-  await landscape.getByRole('button', { name: '去二楼大厅' }).tap();
-  await landscape.getByRole('heading', { name: '二楼大厅巡航' }).waitFor();
+  await landscape.getByRole('button', { name: '去一楼大厅' }).tap();
+  await landscape.getByRole('heading', { name: '一楼大厅巡航' }).waitFor();
   await assertSingleScreen(landscape, '.atrium-dock');
   await landscape.screenshot({
     path: join(output, 'robot-atrium-landscape-844.png'),

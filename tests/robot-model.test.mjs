@@ -30,11 +30,31 @@ describe('robot state machine', () => {
 
     state = updateRobotState(state, { type: 'ELEVATOR_EVENT', event: 'board1f' });
     state = updateRobotState(state, { type: 'ELEVATOR_EVENT', event: 'board1f' });
+    expect(state.floor).toBe(1);
     state = updateRobotState(state, { type: 'ELEVATOR_EVENT', event: 'arrive2f' });
+    expect(state.floor).toBe(2);
     expect(state.elevatorEvents).toEqual(['board1f', 'arrive2f']);
 
     state = updateRobotState(state, { type: 'NEXT' });
     expect(state.phase).toBe(2);
+    expect(state.floor).toBe(2);
+
+    // Returning to elevator from Phase 2 preserves current floor
+    const backToElevator = updateRobotState(state, { type: 'BACK' });
+    expect(backToElevator.phase).toBe(1);
+    expect(backToElevator.floor).toBe(2);
+
+    const floorOne = updateRobotState(backToElevator, { type: 'SET_FLOOR', floor: 1 });
+    expect(floorOne.floor).toBe(1);
+  });
+
+  it('toggles awake state cleanly in workstation', () => {
+    let state = initialRobotState();
+    expect(state.awake).toBe(false);
+    state = updateRobotState(state, { type: 'TOGGLE_AWAKE' });
+    expect(state.awake).toBe(true);
+    state = updateRobotState(state, { type: 'TOGGLE_AWAKE' });
+    expect(state.awake).toBe(false);
   });
 
   it('manages single kid following, yields, and phase 3 maintenance', () => {
@@ -76,6 +96,7 @@ describe('robot state machine', () => {
       model: 'cc1',
       lightColor: 'sunny',
       awake: true,
+      floor: 2,
       elevatorEvents: ['board1f', 'arrive2f'],
       kidFollowing: true,
       yieldCount: 2,

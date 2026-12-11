@@ -64,6 +64,36 @@ describe('recorded voice playback', () => {
     rejected.player.stop();
     await Promise.resolve();
   });
+
+  it('invokes Web Audio fallback when HTMLAudioElement playback hits NotAllowedError', async () => {
+    const fallbackCalls = [];
+    const create = (url) => ({
+      src: url,
+      volume: 1,
+      currentTime: 0,
+      onended: null,
+      onerror: null,
+      pause: vi.fn(),
+      play: vi
+        .fn()
+        .mockRejectedValue(Object.assign(new Error('blocked'), { name: 'NotAllowedError' })),
+    });
+    const player = new VoicePlayer(
+      (id) => `/assets/${id}.mp3`,
+      create,
+      undefined,
+      async (id, url, onEnded) => {
+        fallbackCalls.push({ id, url, onEnded });
+        return () => {};
+      },
+    );
+    player.speakById('photo-count-2', { restart: true });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fallbackCalls).toHaveLength(1);
+    expect(fallbackCalls[0].id).toBe('photo-count-2');
+    fallbackCalls[0].onEnded();
+  });
   it('has unique messages, filenames and nonempty narration', () => {
     expect(new Set(lines.map((line) => line.message)).size).toBe(lines.length);
     expect(new Set(lines.map((line) => line.id)).size).toBe(lines.length);

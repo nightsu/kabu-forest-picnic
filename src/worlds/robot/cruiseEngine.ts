@@ -51,7 +51,7 @@ export function selectPatrolRoute(arena: ArenaState, route: PatrolRoute): ArenaS
   };
 }
 
-export type RobotCruiseMode = 'cruising' | 'warning' | 'braking' | 'detouring';
+export type RobotCruiseMode = 'cruising' | 'warning' | 'braking' | 'detouring' | 'paused';
 
 export interface TrailPoint {
   x: number;
@@ -71,6 +71,7 @@ export interface RobotActorState {
   heading: number;
   facing: 1 | -1;
   mode: RobotCruiseMode;
+  estopPressed: boolean;
   modeTimer: number;
   speed: number;
   waypointIndex: number;
@@ -166,6 +167,7 @@ export function createInitialArena(): ArenaState {
       heading: 0,
       facing: 1,
       mode: 'cruising',
+      estopPressed: false,
       modeTimer: 0,
       speed: BASE_SPEED,
       waypointIndex: 1,
@@ -232,6 +234,41 @@ export function summonRobotTo(arena: ArenaState, x: number, y: number): ArenaSta
     robot: {
       ...arena.robot,
       targetPoint: spot,
+    },
+  };
+}
+
+export function toggleRobotPause(
+  arena: ArenaState,
+  source: 'estop' | 'power' = 'power',
+): { arena: ArenaState; paused: boolean } {
+  const isPaused = arena.robot.mode === 'paused';
+  if (isPaused) {
+    return {
+      paused: false,
+      arena: {
+        ...arena,
+        robot: {
+          ...arena.robot,
+          mode: 'cruising',
+          estopPressed: false,
+          modeTimer: 0,
+          speed: BASE_SPEED,
+        },
+      },
+    };
+  }
+  return {
+    paused: true,
+    arena: {
+      ...arena,
+      robot: {
+        ...arena.robot,
+        mode: 'paused',
+        estopPressed: source === 'estop',
+        modeTimer: 0,
+        speed: 0,
+      },
     },
   };
 }
@@ -329,6 +366,18 @@ export function stepArena(
       .map((pt) => ({ ...pt, age: pt.age + dt }))
       .filter((pt) => pt.age < SHEEN_MAX_AGE),
   };
+
+  if (robot.mode === 'paused') {
+    robot.speed = 0;
+    return {
+      arena: {
+        ...arena,
+        robot,
+        obstacles,
+      },
+      events,
+    };
+  }
 
   const activeMissing =
     robot.activeObstacleId !== null &&

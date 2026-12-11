@@ -9,6 +9,7 @@ import {
   selectPatrolRoute,
   stepArena,
   summonRobotTo,
+  toggleRobotPause,
 } from '../src/worlds/robot/cruiseEngine';
 
 describe('eye-level 2.5D robot cruise engine', () => {
@@ -115,5 +116,25 @@ describe('eye-level 2.5D robot cruise engine', () => {
     const peekingPose = computeKidFollowerPose(arena.robot, true);
     expect(peekingPose.peeking).toBe(true);
     expect(peekingPose.walking).toBe(false);
+  });
+
+  it('freezes movement and brush rotation when paused by red E-stop and resumes cleanly', () => {
+    let arena = createInitialArena();
+    const pausedRes = toggleRobotPause(arena, 'estop');
+    expect(pausedRes.paused).toBe(true);
+    expect(pausedRes.arena.robot.mode).toBe('paused');
+    expect(pausedRes.arena.robot.estopPressed).toBe(true);
+
+    const beforeX = pausedRes.arena.robot.x;
+    const beforeBrush = pausedRes.arena.robot.brushAngle;
+    const stepped = stepArena(pausedRes.arena, 0.05).arena;
+    expect(stepped.robot.x).toBe(beforeX);
+    expect(stepped.robot.brushAngle).toBe(beforeBrush);
+    expect(stepped.robot.speed).toBe(0);
+
+    const resumed = toggleRobotPause(stepped, 'estop');
+    expect(resumed.paused).toBe(false);
+    expect(resumed.arena.robot.mode).toBe('cruising');
+    expect(resumed.arena.robot.estopPressed).toBe(false);
   });
 });

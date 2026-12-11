@@ -15,11 +15,12 @@ import {
   type PatrolRoute,
   stepArena,
   summonRobotTo,
+  toggleRobotPause,
   type ArenaEvent,
   type ArenaState,
 } from './cruiseEngine';
-import { obstacleNames } from './content';
-import type { ObstacleKind, RobotState } from './model';
+import { getAtriumHeading, obstacleNames } from './content';
+import { LIGHT_COLORS, type LightColor, type ObstacleKind, type RobotState } from './model';
 import {
   KidCharacterArt,
   MallBackdropSvg,
@@ -55,6 +56,9 @@ interface AtriumStageProps {
   onSetKidFollow: (following: boolean) => void;
   onArenaEvents: (events: readonly ArenaEvent[]) => void;
   onTapRobotBody: () => void;
+  onToggleRobotPause: (paused: boolean, source: 'estop' | 'power') => void;
+  onCycleLight: (color: LightColor) => void;
+  onReturnToElevator: () => void;
   onSpeakYieldNow: () => void;
   onObstacleCleared: (kind: ObstacleKind) => void;
   onSummon: () => void;
@@ -67,6 +71,9 @@ export function AtriumStage({
   onSetKidFollow,
   onArenaEvents,
   onTapRobotBody,
+  onToggleRobotPause,
+  onCycleLight,
+  onReturnToElevator,
   onSpeakYieldNow,
   onObstacleCleared,
   onSummon,
@@ -165,13 +172,18 @@ export function AtriumStage({
 
   const activeExpr: RobotExpression = manualExpr
     ? manualExpr
-    : arena.robot.mode === 'braking' || arena.robot.mode === 'warning'
-      ? 'alert'
-      : arena.robot.mode === 'detouring'
-        ? 'working'
-        : 'happy';
+    : arena.robot.mode === 'paused'
+      ? arena.robot.estopPressed
+        ? 'alert'
+        : 'sleep'
+      : arena.robot.mode === 'braking' || arena.robot.mode === 'warning'
+        ? 'alert'
+        : arena.robot.mode === 'detouring'
+          ? 'working'
+          : 'happy';
 
   const robotScale = getDepthScale(arena.robot.y);
+  const headingLabel = getAtriumHeading(state.floor);
 
   function moveKidToFront() {
     if (state.kidFollowing) onSetKidFollow(false);
@@ -211,6 +223,32 @@ export function AtriumStage({
     exprTimer.current = window.setTimeout(() => setManualExpr(null), 1500);
     pulseSignal('sound', 1600);
     onTapRobotBody();
+  }
+
+  function handleRobotButtonToggle(
+    source: 'estop' | 'power',
+    event: MouseEvent<HTMLButtonElement>,
+  ) {
+    event.stopPropagation();
+    let nextPaused = false;
+    setArena((prev) => {
+      const res = toggleRobotPause(prev, source);
+      nextPaused = res.paused;
+      return res.arena;
+    });
+    if (nextPaused) {
+      pulseSignal(source === 'estop' ? 'yield' : 'sound', 1900);
+    } else {
+      pulseSignal('sound', 1200);
+    }
+    onToggleRobotPause(nextPaused, source);
+  }
+
+  function handleCycleLight(event: MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    const idx = LIGHT_COLORS.indexOf(state.lightColor);
+    const nextColor = LIGHT_COLORS[(idx + 1) % LIGHT_COLORS.length]!;
+    onCycleLight(nextColor);
   }
 
   function handleToggleKidButton() {
@@ -254,7 +292,7 @@ export function AtriumStage({
   const sheenPoints = arena.robot.cleanSheen;
 
   return (
-    <div className="robot-scene robot-scene-phase-2" aria-label="二楼大厅巡航">
+    <div className="robot-scene robot-scene-phase-2" aria-label={headingLabel}>
       <p className="sr-only" role="status" data-robot-status>
         {message}
       </p>
@@ -264,9 +302,25 @@ export function AtriumStage({
         className="atrium-arena"
         onClick={handleFloorClick}
         role="application"
-        aria-label="点小普前面或后面切换小朋友位置，或点地板召唤小普"
+        aria-label="点小普前面或后面切换小朋友位置，点后方电梯换楼层，或点地板召唤小普"
       >
-        <MallBackdropSvg floorLabel="2F" className="atrium-arena-svg" />
+        <MallBackdropSvg floor={state.floor} className="atrium-arena-svg" />
+
+        {/* Clickable Background Sightseeing Elevator: returns to Phase 1 on current floor */}
+        <button
+          type="button"
+          className="atrium-elevator-hotspot"
+          aria-label="坐电梯换楼层"
+          title={`当前 ${state.floor}F，点电梯去换楼层`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onReturnToElevator();
+          }}
+        >
+          <span className="atrium-elevator-badge" aria-hidden="true">
+            {state.floor === 1 ? '▲ 换楼层' : '▼ 换楼层'}
+          </span>
+        </button>
 
         {preview && (
           <svg
@@ -366,9 +420,8 @@ export function AtriumStage({
           );
         })}
 
-        {/* Eye-level Standing 3/4 Xiaopu Robot */}
-        <button
-          type="button"
+        {/* Eye-level Standing 3/4 Xiaopu Robot with interactive body buttons */}
+        <div
           className={`arena-robot-btn arena-robot-standing mode-${arena.robot.mode}`}
           style={{
             left: `${(arena.robot.x / ARENA_WIDTH) * 100}%`,
@@ -376,13 +429,22 @@ export function AtriumStage({
             zIndex: Math.round(arena.robot.y) + 1,
             transform: `translate(-50%, -88%) scale(${robotScale.toFixed(2)})`,
           }}
-          aria-label="点一点扫地机器人小普"
           data-robot-mode={arena.robot.mode}
-          onClick={handleRobotClick}
+          data-estop-pressed={arena.robot.estopPressed ? 'true' : 'false'}
         >
-          {(alertSignal !== 'none' || arena.robot.mode === 'braking') && (
-            <span className="arena-robot-signal" aria-hidden="true">
-              {alertSignal === 'sound' ? (
+          {(alertSignal !== 'none' ||
+            arena.robot.mode === 'braking' ||
+            arena.robot.mode === 'paused') && (
+            <span
+              className={`arena-robot-signal ${arena.robot.estopPressed ? 'is-estop' : ''}`}
+              aria-hidden="true"
+            >
+              {arena.robot.mode === 'paused' ? (
+                <svg viewBox="0 0 28 28" fill="none">
+                  <rect x="7" y="6" width="5" height="16" rx="2" fill="currentColor" />
+                  <rect x="16" y="6" width="5" height="16" rx="2" fill="currentColor" />
+                </svg>
+              ) : alertSignal === 'sound' ? (
                 <Icon name="speaker" />
               ) : (
                 <svg viewBox="0 0 28 28" fill="none">
@@ -414,9 +476,38 @@ export function AtriumStage({
             mode={arena.robot.mode}
             brushAngle={arena.robot.brushAngle}
             facing={Math.cos(arena.robot.heading)}
+            estopPressed={arena.robot.estopPressed}
+            paused={arena.robot.mode === 'paused'}
             showRadar
           />
-        </button>
+          <button
+            type="button"
+            className="robot-hit-face"
+            aria-label="点一点扫地机器人小普"
+            onClick={handleRobotClick}
+          />
+          <button
+            type="button"
+            className="robot-hit-light"
+            aria-label="切换机器人灯带颜色"
+            title="点灯带换颜色"
+            onClick={handleCycleLight}
+          />
+          <button
+            type="button"
+            className={`robot-hit-estop ${state.model === 'mt1' ? 'is-mt1' : ''}`}
+            aria-label={arena.robot.estopPressed ? '复位红色急停按钮' : '拍下红色急停按钮'}
+            title={arena.robot.estopPressed ? '再拍一下继续打扫' : '拍下红色急停键'}
+            onClick={(e) => handleRobotButtonToggle('estop', e)}
+          />
+          <button
+            type="button"
+            className="robot-hit-power"
+            aria-label={arena.robot.mode === 'paused' ? '开启扫地机器人' : '暂停扫地机器人'}
+            title={arena.robot.mode === 'paused' ? '开机继续扫地' : '按开关暂停'}
+            onClick={(e) => handleRobotButtonToggle('power', e)}
+          />
+        </div>
       </div>
 
       <div className="atrium-dock" role="region" aria-label="小朋友与避让工具栏">

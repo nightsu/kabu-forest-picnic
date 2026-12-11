@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Icon } from '../../components/Illustrations';
 import { lightColorInfo, robotModelInfo } from './content';
@@ -16,6 +17,8 @@ interface WorkstationStageProps {
   onSelectModel: (model: RobotModel) => void;
   onSelectLight: (color: LightColor) => void;
   onWake: () => void;
+  onTogglePower: () => void;
+  onSlapEstop: () => void;
 }
 
 function PowerIcon() {
@@ -41,8 +44,17 @@ export function WorkstationStage({
   onSelectModel,
   onSelectLight,
   onWake,
+  onTogglePower,
+  onSlapEstop,
 }: WorkstationStageProps) {
   const reduced = Boolean(useReducedMotion());
+  const [estopPressed, setEstopPressed] = useState(false);
+
+  function cycleLight() {
+    const idx = LIGHT_COLORS.indexOf(state.lightColor);
+    const next = LIGHT_COLORS[(idx + 1) % LIGHT_COLORS.length]!;
+    onSelectLight(next);
+  }
 
   return (
     <div className="robot-scene robot-scene-phase-0" aria-label="小普工作站">
@@ -60,23 +72,58 @@ export function WorkstationStage({
           <WorkstationArt lightColor={state.lightColor} charging={!state.awake} />
         </div>
 
-        <motion.button
-          type="button"
+        <motion.div
           className={`workstation-robot-btn ${state.awake ? 'awake' : 'sleeping'}`}
-          onClick={onWake}
-          aria-label={state.awake ? '和唤醒的小普打招呼' : '点一点唤醒小普'}
           animate={reduced ? undefined : state.awake ? { x: 24, y: [0, -5, 0] } : { x: 0, y: 0 }}
           transition={{ duration: 0.7 }}
-          whileTap={reduced ? undefined : { scale: 0.96 }}
         >
           <PuduRobotArt
             model={state.model}
             lightColor={state.lightColor}
-            expression={state.awake ? 'happy' : 'sleep'}
+            expression={estopPressed ? 'alert' : state.awake ? 'happy' : 'sleep'}
             waterLevel={state.awake ? 0.92 : 0.3}
             brushAngle={state.awake ? 35 : 0}
+            estopPressed={estopPressed}
+            paused={!state.awake}
           />
-        </motion.button>
+          <button
+            type="button"
+            className="robot-hit-face"
+            onClick={() => {
+              setEstopPressed(false);
+              onWake();
+            }}
+            aria-label={state.awake ? '和唤醒的小普打招呼' : '点一点唤醒小普'}
+          />
+          <button
+            type="button"
+            className="robot-hit-light"
+            onClick={cycleLight}
+            aria-label="切换机器人灯带颜色"
+            title="点灯带换颜色"
+          />
+          <button
+            type="button"
+            className={`robot-hit-estop ${state.model === 'mt1' ? 'is-mt1' : ''}`}
+            onClick={() => {
+              const next = !estopPressed;
+              setEstopPressed(next);
+              onSlapEstop();
+            }}
+            aria-label={estopPressed ? '复位红色急停按钮' : '拍下红色急停按钮'}
+            title="红色急停拍拍键"
+          />
+          <button
+            type="button"
+            className="robot-hit-power"
+            onClick={() => {
+              setEstopPressed(false);
+              onTogglePower();
+            }}
+            aria-label={state.awake ? '关闭机器人开关' : '打开机器人开关'}
+            title="机器人电源开关"
+          />
+        </motion.div>
       </div>
 
       <div className="robot-setup-dock" role="region" aria-label="挑选机器人和灯带">
