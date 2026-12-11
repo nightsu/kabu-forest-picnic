@@ -33,6 +33,8 @@ interface RobotRiveActorProps {
   className?: string;
   /** Rendered only if Rive genuinely fails (or is unavailable) — never as a loading placeholder. */
   fallback?: ReactNode;
+  /** Reports load progress so the stage can show a loading curtain until Rive is ready. */
+  onStatus?: (status: 'loading' | 'ready' | 'failed') => void;
 }
 
 function RobotRiveCanvas({
@@ -45,6 +47,7 @@ function RobotRiveCanvas({
   lookX = 0,
   lookY = 0,
   fallback,
+  onStatus,
 }: Omit<RobotRiveActorProps, 'className'> & { buffer: ArrayBuffer }) {
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
@@ -98,6 +101,10 @@ function RobotRiveCanvas({
     setNum('lookY', Math.max(-1, Math.min(1, lookY)));
   }, [vm, failed, paused, estopPressed, alert, sleeping, lookX, lookY]);
 
+  useEffect(() => {
+    onStatus?.(failed ? 'failed' : ready ? 'ready' : 'loading');
+  }, [ready, failed, onStatus]);
+
   if (failed) return <>{fallback ?? null}</>;
 
   return (
@@ -128,6 +135,11 @@ export function RobotRiveActor(props: RobotRiveActorProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!robotRiveUrl) props.onStatus?.('failed');
+    else if (!buffer) props.onStatus?.('loading');
+  }, [buffer, props.onStatus]);
+
   if (!robotRiveUrl) return <>{props.fallback ?? null}</>;
   if (!buffer) return null;
 
@@ -144,6 +156,7 @@ export function RobotRiveActor(props: RobotRiveActorProps) {
         lookX={props.lookX}
         lookY={props.lookY}
         fallback={props.fallback}
+        onStatus={props.onStatus}
       />
     </div>
   );

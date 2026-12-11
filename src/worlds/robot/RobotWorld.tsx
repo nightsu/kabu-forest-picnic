@@ -190,7 +190,7 @@ export default function RobotWorld({
       speakLine('robot-wake');
     } else {
       audio.playSfx('robotBrake');
-      setFeedback('滴滴，按了开关，机器人休息待机啦。');
+      speakLine('robot-power-pause');
     }
   }
 
@@ -199,7 +199,7 @@ export default function RobotWorld({
     if (paused) {
       setIsBrakingNow(false);
       audio.playSfx('estopSlap');
-      speakLine('robot-estop');
+      speakLine('robot-power-pause');
     } else {
       audio.playSfx('chargeReady');
       speakLine('robot-resume');

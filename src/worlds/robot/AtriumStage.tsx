@@ -27,6 +27,7 @@ import {
   MallBackdropSvg,
   ObstacleArt,
   PuduRobotArt,
+  RobotStageLoading,
   type RobotExpression,
 } from './RobotArtwork';
 import { RobotRiveActor } from './RobotRiveActor';
@@ -79,6 +80,7 @@ export function AtriumStage({
   onSummon,
 }: AtriumStageProps) {
   const reduced = Boolean(useReducedMotion());
+  const [riveStatus, setRiveStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [arena, setArena] = useState<ArenaState>(() => createInitialArena());
   const [boardOpen, setBoardOpen] = useState(false);
   const [preview, setPreview] = useState('');
@@ -300,6 +302,7 @@ export function AtriumStage({
       <p className="sr-only" role="status" data-robot-status>
         {message}
       </p>
+      {!reduced && <RobotStageLoading hidden={riveStatus !== 'loading'} />}
 
       {/* Eye-level 2.5D Mall Atrium Stage */}
       <div
@@ -513,6 +516,7 @@ export function AtriumStage({
               lookX={lookTargetX}
               lookY={lookTargetY}
               fallback={robotArt}
+              onStatus={setRiveStatus}
             />
           )}
           <button
@@ -524,8 +528,8 @@ export function AtriumStage({
           <button
             type="button"
             className="robot-hit-estop"
-            aria-label={arena.robot.estopPressed ? '复位红色急停按钮' : '拍下红色急停按钮'}
-            title={arena.robot.estopPressed ? '再拍一下继续打扫' : '拍下红色急停键'}
+            aria-label={arena.robot.estopPressed ? '再拍一下肚子上的开关' : '拍下肚子上的开关'}
+            title={arena.robot.estopPressed ? '再拍一下继续打扫' : '拍一下停下来'}
             onClick={(e) => handleRobotButtonToggle(e)}
           />
         </div>

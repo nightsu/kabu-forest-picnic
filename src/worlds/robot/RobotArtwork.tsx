@@ -4,6 +4,42 @@ import type { RobotCruiseMode } from './cruiseEngine';
 /** The robot LED strip is a fixed friendly mint — the color-switch play was removed. */
 const MINT_STRIP = { hex: '#46c7b4', glow: '#88f3e3' } as const;
 
+/** Loading curtain over a robot stage until its Rive actor is ready (mirrors the picnic stage-loading). */
+export function RobotStageLoading({ hidden }: { hidden: boolean }) {
+  return (
+    <div className={`robot-stage-loading ${hidden ? 'is-hidden' : ''}`} aria-hidden="true">
+      <span className="robot-stage-loading-badge">
+        <svg viewBox="0 0 48 48" fill="none">
+          <rect
+            x="10"
+            y="8"
+            width="28"
+            height="32"
+            rx="9"
+            fill="#f4f7f2"
+            stroke="#4a6156"
+            strokeWidth="2.4"
+          />
+          <rect x="15" y="14" width="18" height="12" rx="5" fill="#20322e" />
+          <path
+            d="M19 20 q2.5 -3 5 0 M26 20 q2.5 -3 5 0"
+            stroke="#8ef4e4"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="24" cy="33" r="4" fill="#f04d42" stroke="#7d221c" strokeWidth="1.6" />
+        </svg>
+      </span>
+      <span className="robot-stage-loading-dots">
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  );
+}
+
 export type RobotExpression = 'sleep' | 'happy' | 'alert' | 'wink' | 'working';
 export type RobotStickerKind = 'brush' | 'yield' | 'sparkle' | 'battery' | 'heart';
 export type KidPose = 'happy' | 'walk' | 'wave' | 'peek';
