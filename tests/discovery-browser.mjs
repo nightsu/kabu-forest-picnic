@@ -212,6 +212,10 @@ try {
     await page.clock.resume();
     await page.screenshot({ path: join(output, `discover-rest-${viewport.width}.png`) });
     await page.getByRole('button', { name: '去野餐', exact: true }).click();
+    await page.getByRole('button', { name: '和蝴蝶玩', exact: true }).waitFor();
+    // Keep the companion settle timer paused too: on slow CI the frog's 1500ms
+    // playing window can close between waitFor and evaluate, unmounting the actor.
+    await page.clock.pauseAt(new Date(clockStart.getTime() + 120_000));
     for (const [item, label] of [
       ['butterfly', '和蝴蝶玩'],
       ['frog', '和小青蛙玩'],
@@ -220,7 +224,9 @@ try {
       const button = page.getByRole('button', { name: label, exact: true });
       await button.click();
       await trace(button, item);
+      await page.clock.fastForward(3000);
     }
+    await page.clock.resume();
     assert.deepEqual(errors, []);
     await context.close();
   }
