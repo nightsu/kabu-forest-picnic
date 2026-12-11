@@ -746,157 +746,175 @@
   {
     "id": "robot-chapter-0",
     "role": "narrator",
-    "message": "来工作站看看，挑一台扫地机器人小普，开机出发吧。",
-    "text": "来工作站看看，挑一台扫地机器人小普，开机出发吧。"
+    "message": "来工作站看看，挑小普还是小度，按下开关出发吧。",
+    "text": "来工作站看看，挑小普还是小度，按下开关出发吧。"
   },
   {
     "id": "robot-chapter-1",
     "role": "narrator",
-    "message": "点点一楼和二楼的电梯按钮，看小普自己坐电梯上二楼吧。",
-    "text": "点点一楼和二楼的电梯按钮，看小普自己坐电梯上二楼吧。"
+    "message": "点点一楼和二楼的电梯按钮，看机器人自己坐电梯上下楼吧。",
+    "text": "点点一楼和二楼的电梯按钮，看机器人自己坐电梯上下楼吧。"
   },
   {
     "id": "robot-chapter-2",
     "role": "narrator",
-    "message": "小普开始工作啦，点小朋友跟着走，点小普前面或后面就能切换位置哦。",
-    "text": "小普开始工作啦，点小朋友跟着走，点小普前面或后面就能切换位置哦。"
+    "message": "开始打扫啦！点身上的开关和红色急停键，或者点后方电梯都能互动哦。",
+    "text": "开始打扫啦！点身上的开关和红色急停键，或者点后方电梯都能互动哦。"
   },
   {
     "id": "robot-chapter-3",
     "role": "narrator",
-    "message": "清洁任务完成啦，帮小普排污水、加清水、充好电，留一张纪念照吧。",
-    "text": "清洁任务完成啦，帮小普排污水、加清水、充好电，留一张纪念照吧。"
+    "message": "打扫完成啦！帮机器人排污水、加清水、充好电，留一张纪念照吧。",
+    "text": "打扫完成啦！帮机器人排污水、加清水、充好电，留一张纪念照吧。"
   },
   {
     "id": "robot-photo-ready",
     "role": "narrator",
-    "message": "咔嚓！扫地机器人小普今天认真工作了一天，我们下次再来找它玩。",
-    "text": "咔嚓！扫地机器人小普今天认真工作了一天，我们下次再来找它玩。"
+    "message": "咔嚓！小普和小度今天认真打扫了一整天，下次再来找它们玩吧！",
+    "text": "咔嚓！小普和小度今天认真打扫了一整天，下次再来找它们玩吧！"
   },
   {
     "id": "robot-select-cc1",
     "role": "robot",
-    "message": "我是圆圆小普，准备好了。",
-    "text": "我是圆圆小普，准备好了。"
+    "message": "大家好，我是小普！最喜欢擦亮亮地板啦，卡布选我吧！",
+    "text": "大家好，我是小普！最喜欢擦亮亮地板啦，卡布选我吧！"
   },
   {
     "id": "robot-select-mt1",
     "role": "robotWide",
-    "message": "我是宽宽小普，我们出发吧。",
-    "text": "我是宽宽小普，我们出发吧。"
+    "message": "卡布你好！我是大刷子小度，呼啦呼啦扫地超厉害哦！",
+    "text": "卡布你好！我是大刷子小度，呼啦呼啦扫地超厉害哦！"
   },
   {
     "id": "robot-light-mint",
     "role": "narrator",
-    "message": "换上清新的薄荷蓝灯带。",
-    "text": "换上清新的薄荷蓝灯带。"
+    "message": "换上清新的薄荷蓝灯带！",
+    "text": "换上清新的薄荷蓝灯带！"
   },
   {
     "id": "robot-light-sunny",
     "role": "narrator",
-    "message": "亮起暖洋洋的太阳黄灯带。",
-    "text": "亮起暖洋洋的太阳黄灯带。"
+    "message": "亮起暖洋洋的太阳黄灯带！",
+    "text": "亮起暖洋洋的太阳黄灯带！"
   },
   {
     "id": "robot-light-peach",
     "role": "narrator",
-    "message": "换上柔和的蜜桃粉灯带。",
-    "text": "换上柔和的蜜桃粉灯带。"
+    "message": "换上甜甜的蜜桃粉灯带！",
+    "text": "换上甜甜的蜜桃粉灯带！"
   },
   {
     "id": "robot-wake",
     "role": "robot",
-    "message": "我醒啦，现在去打扫地板。",
-    "text": "我醒啦，现在去打扫地板。"
+    "message": "滴嘟！小普醒来啦，准备去逛商场擦地板咯！",
+    "text": "滴嘟！小普醒来啦，准备去逛商场擦地板咯！"
   },
   {
     "id": "robot-elevator-1f",
     "role": "elevator",
-    "message": "嘀嘟，一楼到了，扫地机器人请进电梯。",
-    "text": "嘀嘟，一楼到了，扫地机器人请进电梯。"
+    "message": "嘀嘟，一楼到了，请出电梯看看面包咖啡屋吧。",
+    "text": "嘀嘟，一楼到了，请出电梯看看面包咖啡屋吧。"
   },
   {
     "id": "robot-elevator-2f",
     "role": "elevator",
-    "message": "嘀嘟，二楼到了，扫地机器人请下电梯工作，注意避让小朋友。",
-    "text": "嘀嘟，二楼到了，扫地机器人请下电梯工作，注意避让小朋友。"
+    "message": "嘀嘟，二楼到了，寿司屋和积木店就在前面哦。",
+    "text": "嘀嘟，二楼到了，寿司屋和积木店就在前面哦。"
   },
   {
     "id": "robot-yield-1",
     "role": "robot",
-    "message": "清洁作业中，请注意避让。",
-    "text": "清洁作业中，请注意避让。"
+    "message": "小普正在擦地板，小朋友请小心脚下哦！",
+    "text": "小普正在擦地板，小朋友请小心脚下哦！"
   },
   {
     "id": "robot-yield-2",
     "role": "robot",
-    "message": "嘀嘟，前方有障碍物，请注意避让。",
-    "text": "嘀嘟，前方有障碍物，请注意避让。"
+    "message": "嘀嘟嘀嘟，前面有东西挡路啦，我先轻轻停下来！",
+    "text": "嘀嘟嘀嘟，前面有东西挡路啦，我先轻轻停下来！"
   },
   {
     "id": "robot-yield-3",
     "role": "robot",
-    "message": "正在转弯，请注意安全，小心脚下。",
-    "text": "正在转弯，请注意安全，小心脚下。"
+    "message": "我要转个弯啦，请注意安全呀！",
+    "text": "我要转个弯啦，请注意安全呀！"
   },
   {
     "id": "robot-yield-kid",
     "role": "robot",
-    "message": "我看见你了。小朋友，你先走。",
-    "text": "我看见你了。小朋友，你先走。"
+    "message": "哈哈，我看见卡布啦！小普停好啦，你先走哦！",
+    "text": "哈哈，我看见卡布啦！小普停好啦，你先走哦！"
   },
   {
     "id": "robot-yield-cleared",
     "role": "robot",
-    "message": "道路畅通，继续清洁作业。",
-    "text": "道路畅通，继续清洁作业。"
+    "message": "路通畅啦，小普继续唰唰唰打扫咯！",
+    "text": "路通畅啦，小普继续唰唰唰打扫咯！"
   },
   {
     "id": "robot-detour",
     "role": "robot",
-    "message": "正在绕行，请注意避让。",
-    "text": "正在绕行，请注意避让。"
+    "message": "嘿咻嘿咻，我从旁边轻轻绕过去！",
+    "text": "嘿咻嘿咻，我从旁边轻轻绕过去！"
   },
   {
     "id": "robot-kid-follow",
     "role": "narrator",
-    "message": "小朋友跟在扫地机器人后面慢慢走啦。",
-    "text": "小朋友跟在扫地机器人后面慢慢走啦。"
+    "message": "小朋友跟在机器人后面慢慢走啦！",
+    "text": "小朋友跟在机器人后面慢慢走啦！"
   },
   {
     "id": "robot-tap-body",
     "role": "robot",
-    "message": "我是圆圆小普，我在慢慢扫地。",
-    "text": "我是圆圆小普，我在慢慢扫地。"
+    "message": "嘿嘿，卡布点我啦！我是小普，正在认真擦地板呢！",
+    "text": "嘿嘿，卡布点我啦！我是小普，正在认真擦地板呢！"
+  },
+  {
+    "id": "robot-estop",
+    "role": "robot",
+    "message": "啪！红色急停键按下去啦，小普立刻稳稳刹住！",
+    "text": "啪！红色急停键按下去啦，小普立刻稳稳刹住！"
+  },
+  {
+    "id": "robot-power-pause",
+    "role": "robot",
+    "message": "开关按下去啦，小普先歇一歇，再点一下就能叫醒我哦！",
+    "text": "开关按下去啦，小普先歇一歇，再点一下就能叫醒我哦！"
+  },
+  {
+    "id": "robot-resume",
+    "role": "robot",
+    "message": "嘀！小普重新开机啦，继续打扫亮晶晶的地板！",
+    "text": "嘀！小普重新开机啦，继续打扫亮晶晶的地板！"
   },
   {
     "id": "robot-maint-drain",
     "role": "narrator",
-    "message": "污水排干净，垃圾盒也清空啦。",
-    "text": "污水排干净，垃圾盒也清空啦。"
+    "message": "咕噜噜！脏水和灰尘全都吸进大水箱，肚子变干净咯！",
+    "text": "咕噜噜！脏水和灰尘全都吸进大水箱，肚子变干净咯！"
   },
   {
     "id": "robot-maint-refill",
     "role": "narrator",
-    "message": "透明水箱加满清水啦。",
-    "text": "透明水箱加满清水啦。"
+    "message": "哗啦啦！清水箱咕嘟咕嘟加满啦，亮晶晶的！",
+    "text": "哗啦啦！清水箱咕嘟咕嘟加满啦，亮晶晶的！"
   },
   {
     "id": "robot-maint-charge",
     "role": "robot",
-    "message": "我回到充电座了，开始充电。",
-    "text": "我回到充电座了，开始充电。"
+    "message": "倒车入库，咔哒！小普充好电啦，能量满满！",
+    "text": "倒车入库，咔哒！小普充好电啦，能量满满！"
   },
   {
     "id": "robot-bye",
     "role": "robot",
-    "message": "清洁任务结束，欢迎下次再来。",
-    "text": "清洁任务结束，欢迎下次再来。"
+    "message": "卡布拜拜！小普明天还要和你一起去逛商场哦！",
+    "text": "卡布拜拜！小普明天还要和你一起去逛商场哦！"
   },
   {
     "id": "robot-kid-chatter-1",
     "role": "kid",
-    "message": "它自己在走诶！",
+    "message": "哇，它自己在走诶！",
     "text": "哇，它自己在走诶！"
   },
   {
@@ -926,61 +944,79 @@
   {
     "id": "robot-wake-wide",
     "role": "robotWide",
-    "message": "我醒了，准备出发。",
-    "text": "我醒了，准备出发。"
+    "message": "嘀！大刷子小度开机啦，呼啦呼啦我们出发咯！",
+    "text": "嘀！大刷子小度开机啦，呼啦呼啦我们出发咯！"
   },
   {
     "id": "robot-yield-1-wide",
     "role": "robotWide",
-    "message": "小普正在打扫，请注意避让。",
-    "text": "小普正在打扫，请注意避让。"
+    "message": "小度正在扫地，两只大刷子转转转，请注意避让哦！",
+    "text": "小度正在扫地，两只大刷子转转转，请注意避让哦！"
   },
   {
     "id": "robot-yield-2-wide",
     "role": "robotWide",
-    "message": "前面有东西，我慢一点。请注意避让。",
-    "text": "前面有东西，我慢一点。请注意避让。"
+    "message": "前面有东西挡住啦，小度慢一点点，先停一下！",
+    "text": "前面有东西挡住啦，小度慢一点点，先停一下！"
   },
   {
     "id": "robot-yield-3-wide",
     "role": "robotWide",
-    "message": "我要转弯了，小心脚下。",
-    "text": "我要转弯了，小心脚下。"
+    "message": "呼呼，我要大转弯啦，小心脚下哦！",
+    "text": "呼呼，我要大转弯啦，小心脚下哦！"
   },
   {
     "id": "robot-yield-kid-wide",
     "role": "robotWide",
-    "message": "小朋友，我停好了，你先走。",
-    "text": "小朋友，我停好了，你先走。"
+    "message": "卡布，小度停稳啦，你先过去吧！",
+    "text": "卡布，小度停稳啦，你先过去吧！"
   },
   {
     "id": "robot-yield-cleared-wide",
     "role": "robotWide",
-    "message": "前面空出来了，我继续打扫。",
-    "text": "前面空出来了，我继续打扫。"
+    "message": "前面空出来啦，小度继续快乐扫地咯！",
+    "text": "前面空出来啦，小度继续快乐扫地咯！"
   },
   {
     "id": "robot-detour-wide",
     "role": "robotWide",
-    "message": "我从旁边慢慢绕过去。",
-    "text": "我从旁边慢慢绕过去。"
+    "message": "嘿咻！小度从旁边绕过去啦！",
+    "text": "嘿咻！小度从旁边绕过去啦！"
   },
   {
     "id": "robot-tap-body-wide",
     "role": "robotWide",
-    "message": "我是宽宽小普，正在打扫这里。",
-    "text": "我是宽宽小普，正在打扫这里。"
+    "message": "哈哈好痒呀卡布！我是大刷子小度，地面交给我吧！",
+    "text": "哈哈好痒呀卡布！我是大刷子小度，地面交给我吧！"
+  },
+  {
+    "id": "robot-estop-wide",
+    "role": "robotWide",
+    "message": "哇哦！拍下红色急停键，小度听话停住啦！",
+    "text": "哇哦！拍下红色急停键，小度听话停住啦！"
+  },
+  {
+    "id": "robot-power-pause-wide",
+    "role": "robotWide",
+    "message": "小度休息一下下！再点开关我就满血出发！",
+    "text": "小度休息一下下！再点开关我就满血出发！"
+  },
+  {
+    "id": "robot-resume-wide",
+    "role": "robotWide",
+    "message": "嗡嗡嗡！小度重新出发，大边刷转起来！",
+    "text": "嗡嗡嗡！小度重新出发，大边刷转起来！"
   },
   {
     "id": "robot-maint-charge-wide",
     "role": "robotWide",
-    "message": "我停好了，现在开始充电。",
-    "text": "我停好了，现在开始充电。"
+    "message": "倒车对接成功！小度电量满格啦，明天继续加油！",
+    "text": "倒车对接成功！小度电量满格啦，明天继续加油！"
   },
   {
     "id": "robot-bye-wide",
     "role": "robotWide",
-    "message": "今天打扫好了，下次见。",
-    "text": "今天打扫好了，下次见。"
+    "message": "今天扫得好干净呀，卡布，小度下次再陪你玩！",
+    "text": "今天扫得好干净呀，卡布，小度下次再陪你玩！"
   }
 ]

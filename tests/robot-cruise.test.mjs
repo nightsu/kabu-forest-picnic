@@ -137,4 +137,19 @@ describe('eye-level 2.5D robot cruise engine', () => {
     expect(resumed.arena.robot.mode).toBe('cruising');
     expect(resumed.arena.robot.estopPressed).toBe(false);
   });
+
+  it('sweeps floor dust spots with sparkle feedback as the robot cruises over them', () => {
+    let arena = createInitialArena();
+    const firstSpot = arena.dustSpots[0];
+    expect(firstSpot.swept).toBe(false);
+    arena = summonRobotTo(arena, firstSpot.x + 20, firstSpot.y);
+
+    const events = [];
+    for (let i = 0; i < 120; i++) {
+      const step = stepArena(arena, 0.05);
+      arena = step.arena;
+      events.push(...step.events);
+    }
+    expect(events.some((e) => e.type === 'swept')).toBe(true);
+  });
 });

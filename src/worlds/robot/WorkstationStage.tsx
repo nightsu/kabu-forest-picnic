@@ -9,7 +9,8 @@ import {
   type RobotModel,
   type RobotState,
 } from './model';
-import { PuduRobotArt, WorkstationArt } from './RobotArtwork';
+import { PuduRobotArt, WorkstationArt, WorkstationRoomBackdrop } from './RobotArtwork';
+import { RobotRiveActor } from './RobotRiveActor';
 
 interface WorkstationStageProps {
   state: RobotState;
@@ -59,8 +60,7 @@ export function WorkstationStage({
   return (
     <div className="robot-scene robot-scene-phase-0" aria-label="小普工作站">
       <div className="robot-stage-backdrop" aria-hidden="true">
-        <div className="mall-window-sun" />
-        <div className="mall-floor-band" />
+        <WorkstationRoomBackdrop className="robot-stage-room-svg" />
       </div>
 
       <p className="sr-only" role="status" data-robot-status>
@@ -86,6 +86,15 @@ export function WorkstationStage({
             estopPressed={estopPressed}
             paused={!state.awake}
           />
+          {!reduced && (
+            <RobotRiveActor
+              model={state.model}
+              paused={!state.awake}
+              estopPressed={estopPressed}
+              alert={estopPressed}
+              sleeping={!state.awake}
+            />
+          )}
           <button
             type="button"
             className="robot-hit-face"

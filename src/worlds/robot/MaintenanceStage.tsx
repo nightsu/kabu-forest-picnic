@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Icon } from '../../components/Illustrations';
 import { maintenanceTaskNames } from './content';
 import type { MaintenanceTask, RobotState } from './model';
-import { PuduRobotArt, WorkstationArt } from './RobotArtwork';
+import { PuduRobotArt, WorkstationArt, WorkstationRoomBackdrop } from './RobotArtwork';
+import { RobotRiveActor } from './RobotRiveActor';
 
 interface MaintenanceStageProps {
   state: RobotState;
@@ -76,11 +78,92 @@ export function MaintenanceStage({ state, message, onDoTask, onOpenPhoto }: Main
   const refilled = state.maintenanceDone.includes('refill');
   const charged = state.maintenanceDone.includes('charge');
 
+  const [activeTask, setActiveTask] = useState<MaintenanceTask | null>(null);
+  const [batteryBars, setBatteryBars] = useState<number>(charged ? 4 : 1);
+  const [robotWater, setRobotWater] = useState<number>(refilled ? 0.96 : drained ? 0.12 : 0.48);
+  const [stationClean, setStationClean] = useState<number>(refilled ? 0.38 : 0.88);
+  const [stationDirty, setStationDirty] = useState<number>(drained ? 0.82 : 0.22);
+  const [docked, setDocked] = useState<boolean>(charged);
+  const taskTimers = useRef<number[]>([]);
+
+  function clearTaskTimers() {
+    for (const id of taskTimers.current) window.clearTimeout(id);
+    taskTimers.current = [];
+  }
+
+  useEffect(() => clearTaskTimers, []);
+
+  function runInteractiveTask(task: MaintenanceTask) {
+    clearTaskTimers();
+    setActiveTask(task);
+    onDoTask(task);
+
+    const stepMs = reduced ? 80 : 420;
+    if (task === 'drain') {
+      setDocked(false);
+      setRobotWater(0.75);
+      setStationDirty(0.24);
+      taskTimers.current = [
+        window.setTimeout(() => {
+          setRobotWater(0.42);
+          setStationDirty(0.55);
+        }, stepMs),
+        window.setTimeout(() => {
+          setRobotWater(0.12);
+          setStationDirty(0.86);
+        }, stepMs * 2),
+        window.setTimeout(() => {
+          setActiveTask(null);
+        }, stepMs * 4),
+      ];
+      return;
+    }
+
+    if (task === 'refill') {
+      setDocked(false);
+      setRobotWater(0.2);
+      setStationClean(0.92);
+      taskTimers.current = [
+        window.setTimeout(() => {
+          setRobotWater(0.58);
+          setStationClean(0.64);
+        }, stepMs),
+        window.setTimeout(() => {
+          setRobotWater(0.96);
+          setStationClean(0.38);
+        }, stepMs * 2),
+        window.setTimeout(() => {
+          setActiveTask(null);
+        }, stepMs * 4),
+      ];
+      return;
+    }
+
+    // Charge: if already docked, step forward first then reverse smoothly back onto pads!
+    if (docked) {
+      setDocked(false);
+      setBatteryBars(2);
+      taskTimers.current = [
+        window.setTimeout(() => setDocked(true), reduced ? 60 : 320),
+        window.setTimeout(() => setBatteryBars(3), stepMs * 2),
+        window.setTimeout(() => setBatteryBars(4), stepMs * 3),
+        window.setTimeout(() => setActiveTask(null), stepMs * 4),
+      ];
+    } else {
+      setDocked(true);
+      setBatteryBars(2);
+      taskTimers.current = [
+        window.setTimeout(() => setBatteryBars(3), stepMs * 1.5),
+        window.setTimeout(() => setBatteryBars(4), stepMs * 3),
+        window.setTimeout(() => setActiveTask(null), stepMs * 4),
+      ];
+    }
+  }
+
   return (
     <div className="robot-scene robot-scene-phase-3" aria-label="回工作站维护与合影">
       <div className="robot-stage-backdrop" aria-hidden="true">
-        <div className="mall-window-sun" />
-        <div className="mall-floor-band" />
+        <WorkstationRoomBackdrop className="robot-stage-room-svg" />
       </div>
 
       <p className="sr-only" role="status" data-robot-status>
@@ -88,28 +171,98 @@ export function MaintenanceStage({ state, message, onDoTask, onOpenPhoto }: Main
       </p>
 
       <div className="workstation-hero maintenance-hero">
-        <div className={`workstation-dock-wrap ${charged ? 'is-charging' : ''}`}>
-          <WorkstationArt lightColor={state.lightColor} charging={charged} />
+        <div className={`workstation-dock-wrap ${docked ? 'is-charging' : ''}`}>
+          <WorkstationArt
+            lightColor={state.lightColor}
+            charging={docked || activeTask === 'charge'}
+            activeTask={activeTask}
+            cleanTankLevel={stationClean}
+            dirtyTankLevel={stationDirty}
+            batteryBars={batteryBars}
+          />
+          {/* Direct interactive hotspots right on the station tanks & screen */}
+          <button
+            type="button"
+            className="station-hit-charge"
+            aria-label="直接点基站充电"
+            onClick={() => runInteractiveTask('charge')}
+          />
+          <button
+            type="button"
+            className="station-hit-refill"
+            aria-label="直接点基站加水"
+            onClick={() => runInteractiveTask('refill')}
+          />
+          <button
+            type="button"
+            className="station-hit-drain"
+            aria-label="直接点基站排水"
+            onClick={() => runInteractiveTask('drain')}
+          />
         </div>
+
+        {/* Animated fluid/dust transfer hose between station and robot */}
+        {(activeTask === 'drain' || activeTask === 'refill') && (
+          <svg
+            className={`maintenance-flow-hose flow-${activeTask}`}
+            viewBox="0 0 180 120"
+            aria-hidden="true"
+          >
+            <path
+              d={activeTask === 'drain' ? 'M140 82 Q75 112 24 68' : 'M16 68 Q75 112 138 78'}
+              fill="none"
+              stroke={activeTask === 'drain' ? '#9e8969' : '#65d6cc'}
+              strokeWidth="9"
+              strokeLinecap="round"
+              opacity="0.45"
+            />
+            <path
+              className="maintenance-flow-stream"
+              d={activeTask === 'drain' ? 'M140 82 Q75 112 24 68' : 'M16 68 Q75 112 138 78'}
+              fill="none"
+              stroke={activeTask === 'drain' ? '#cbb289' : '#b7fbf4'}
+              strokeWidth="4.5"
+              strokeDasharray="10 12"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
 
         {/* Robot visibly rolls smoothly back into the charging dock when 'charge' is tapped! */}
         <motion.div
-          className={`workstation-robot-parked ${charged ? 'is-docked' : ''}`}
-          data-docked={charged ? 'true' : 'false'}
+          className={`workstation-robot-parked ${docked ? 'is-docked' : ''}`}
+          data-docked={docked ? 'true' : 'false'}
           initial={false}
           animate={{
-            x: charged ? '-72%' : '14%',
+            x: docked ? '-72%' : '14%',
           }}
           transition={reduced ? { duration: 0.08 } : { duration: 0.95, ease: [0.25, 0.1, 0.25, 1] }}
         >
           <PuduRobotArt
             model={state.model}
             lightColor={state.lightColor}
-            expression={charged ? 'sleep' : refilled ? 'happy' : 'working'}
-            waterLevel={refilled ? 0.96 : drained ? 0.15 : 0.45}
-            brushAngle={0}
+            expression={
+              activeTask === 'refill' || activeTask === 'drain'
+                ? 'happy'
+                : docked
+                  ? 'sleep'
+                  : refilled
+                    ? 'happy'
+                    : 'working'
+            }
+            waterLevel={robotWater}
+            brushAngle={activeTask === 'drain' ? 140 : 0}
           />
-          {charged && (
+          {!reduced && (
+            <RobotRiveActor
+              model={state.model}
+              paused={activeTask !== 'drain'}
+              estopPressed={false}
+              alert={false}
+              sleeping={docked && !activeTask}
+            />
+          )}
+          {docked && (
             <span className="charging-bolt-badge" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
                 <path
@@ -125,19 +278,20 @@ export function MaintenanceStage({ state, message, onDoTask, onOpenPhoto }: Main
         </motion.div>
       </div>
 
-      {/* Pure-icon bottom maintenance dock (zero defensive text labels) */}
+      {/* Pure-icon bottom maintenance dock (repeatable interactive buttons) */}
       <div className="maintenance-dock" role="region" aria-label="睡前护理与拍照">
         {(['drain', 'refill', 'charge'] as const).map((task) => {
           const done = state.maintenanceDone.includes(task);
+          const running = activeTask === task;
           return (
             <motion.button
               key={task}
               type="button"
-              className={`maintenance-btn ${done ? 'done' : ''}`}
+              className={`maintenance-btn ${done ? 'done' : ''} ${running ? 'is-running' : ''}`}
               aria-label={maintenanceTaskNames[task]}
               aria-pressed={done}
               title={maintenanceTaskNames[task]}
-              onClick={() => onDoTask(task)}
+              onClick={() => runInteractiveTask(task)}
               whileTap={reduced ? undefined : { scale: 0.9 }}
             >
               <span className="maintenance-btn-art">

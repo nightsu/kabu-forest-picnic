@@ -94,7 +94,7 @@ try {
     await page.waitForFunction(() =>
       window.playedAudio.some((src) => src.includes('/robot-wake') && !src.includes('wide')),
     );
-    await page.getByRole('button', { name: '选择宽宽小普' }).click();
+    await page.getByRole('button', { name: '选择小度' }).click();
     await page.getByRole('button', { name: '换上暖阳黄光' }).click();
     await page.getByRole('button', { name: '再和机器人打个招呼' }).click();
     await page.waitForFunction(() =>
@@ -178,9 +178,13 @@ try {
     await page.getByRole('heading', { name: '回站充电合影' }).waitFor();
     await assertSingleScreen(page, '.maintenance-dock');
 
-    await page.getByRole('button', { name: '排污水倒垃圾' }).click();
-    await page.getByRole('button', { name: '加满清水' }).click();
-    await page.getByRole('button', { name: '充电待机' }).click();
+    // Test repeatable maintenance interactions via dock & direct station hotspots
+    await page.getByRole('button', { name: '排污水倒垃圾', exact: true }).click();
+    await page.getByRole('button', { name: '加满清水', exact: true }).click();
+    await page.getByRole('button', { name: '充电待机', exact: true }).click();
+    await page.locator('.workstation-robot-parked[data-docked="true"]').waitFor();
+    await page.getByRole('button', { name: '直接点基站加水', exact: true }).click();
+    await page.getByRole('button', { name: '直接点基站充电', exact: true }).click();
     await page.locator('.workstation-robot-parked[data-docked="true"]').waitFor();
     await page.waitForTimeout(1800);
     assert.equal(await page.locator('.robot-count-overlay').count(), 0);
@@ -188,7 +192,7 @@ try {
     for (const token of ['3', '2', '1', '茄子！']) {
       await page.locator('.robot-count-overlay').getByText(token, { exact: true }).waitFor();
     }
-    await page.getByRole('img', { name: '扫地机器人小普纪念照' }).waitFor({ timeout: 5000 });
+    await page.getByRole('img', { name: '扫地机器人小度纪念照' }).waitFor({ timeout: 5000 });
     await page.waitForFunction(() =>
       ['photo-count-3', 'photo-count-2', 'photo-count-1', 'photo-cheese'].every((id) =>
         window.playedAudio.some((src) => src.includes(id)),

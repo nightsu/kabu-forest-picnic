@@ -2,12 +2,12 @@ import type { FloorLevel, LightColor, MaintenanceTask, ObstacleKind, RobotModel 
 
 export const robotModelInfo: Record<RobotModel, { name: string; desc: string }> = {
   cc1: {
-    name: '圆圆小普',
-    desc: '带透明水箱的圆润扫地机器人小普。',
+    name: '小普',
+    desc: '会洗地擦地的立式清洁机器人小普。',
   },
   mt1: {
-    name: '宽宽小普',
-    desc: '带两只大边刷的宽身扫地机器人小普。',
+    name: '小度',
+    desc: '带两只大圆盘边刷的宽身扫地机器人小度。',
   },
 };
 
@@ -50,23 +50,23 @@ export const maintenanceTaskNames: Record<MaintenanceTask, string> = {
 export const robotChapters = [
   {
     label: '工作站出发',
-    prompt: '来工作站看看，挑一台扫地机器人小普，开机出发吧。',
+    prompt: '来工作站看看，挑小普还是小度，按下开关出发吧。',
     next: '去坐观光电梯',
   },
   {
     label: '坐电梯换楼层',
-    prompt: '点点一楼和二楼的电梯按钮，看小普自己坐电梯上下楼吧。',
+    prompt: '点点一楼和二楼的电梯按钮，看机器人自己坐电梯上下楼吧。',
     next: '去大厅工作',
   },
   {
     label: '大厅巡航',
-    prompt: '小普开始工作啦，点小朋友跟着走，点小普身上的按钮或后方电梯也能互动哦。',
+    prompt: '开始打扫啦！点身上的开关和红色急停键，或者点后方电梯都能互动哦。',
     next: '返回工作站',
   },
   {
     label: '回站充电合影',
-    prompt: '清洁任务完成啦，帮小普排污水、加清水、充好电，留一张纪念照吧。',
-    next: '再看一次小普',
+    prompt: '打扫完成啦！帮机器人排污水、加清水、充好电，留一张纪念照吧。',
+    next: '再玩一次',
   },
 ] as const;
 

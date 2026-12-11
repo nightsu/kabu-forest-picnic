@@ -22,12 +22,14 @@ import {
 import { getAtriumHeading, obstacleNames } from './content';
 import { LIGHT_COLORS, type LightColor, type ObstacleKind, type RobotState } from './model';
 import {
+  FloorDustArt,
   KidCharacterArt,
   MallBackdropSvg,
   ObstacleArt,
   PuduRobotArt,
   type RobotExpression,
 } from './RobotArtwork';
+import { RobotRiveActor } from './RobotRiveActor';
 
 const routeCards = {
   lanes: { label: '来回扫', path: 'M8 24 H48 Q56 24 56 16 T48 8 H8' },
@@ -184,6 +186,10 @@ export function AtriumStage({
 
   const robotScale = getDepthScale(arena.robot.y);
   const headingLabel = getAtriumHeading(state.floor);
+  const lookTargetX = arena.robot.targetPoint
+    ? Math.max(-1, Math.min(1, (arena.robot.targetPoint.x - arena.robot.x) / 220))
+    : arena.robot.facing * 0.45;
+  const lookTargetY = kidPose && arena.robot.mode === 'braking' ? 0.35 : 0;
 
   function moveKidToFront() {
     if (state.kidFollowing) onSetKidFollow(false);
@@ -371,6 +377,34 @@ export function AtriumStage({
           </svg>
         )}
 
+        {/* Floor dust / leaf / spill spots visibly swept up with sparkle burst */}
+        {arena.dustSpots.map((spot) => {
+          const spotScale = getDepthScale(spot.y);
+          return (
+            <div
+              key={spot.id}
+              className={`arena-dust-spot ${spot.swept ? 'is-swept' : ''}`}
+              style={{
+                left: `${(spot.x / ARENA_WIDTH) * 100}%`,
+                top: `${(spot.y / ARENA_HEIGHT) * 100}%`,
+                zIndex: Math.max(1, Math.round(spot.y) - 2),
+                transform: `translate(-50%, -60%) scale(${spotScale.toFixed(2)})`,
+              }}
+              aria-hidden="true"
+            >
+              {spot.swept ? (
+                <span className="dust-sweep-sparkles">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              ) : (
+                <FloorDustArt kind={spot.kind} />
+              )}
+            </div>
+          );
+        })}
+
         {/* Single Plush Side-Profile Kid walking behind Xiaopu (tapping directly also sends them ahead) */}
         {kidPose && (
           <button
@@ -478,8 +512,21 @@ export function AtriumStage({
             facing={Math.cos(arena.robot.heading)}
             estopPressed={arena.robot.estopPressed}
             paused={arena.robot.mode === 'paused'}
+            lookX={lookTargetX}
+            lookY={lookTargetY}
             showRadar
           />
+          {!reduced && (
+            <RobotRiveActor
+              model={state.model}
+              paused={arena.robot.mode === 'paused' || arena.robot.mode === 'braking'}
+              estopPressed={arena.robot.estopPressed}
+              alert={arena.robot.mode === 'braking' || arena.robot.mode === 'warning'}
+              sleeping={arena.robot.mode === 'paused' && !arena.robot.estopPressed}
+              lookX={lookTargetX}
+              lookY={lookTargetY}
+            />
+          )}
           <button
             type="button"
             className="robot-hit-face"

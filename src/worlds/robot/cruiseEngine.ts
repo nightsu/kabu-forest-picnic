@@ -65,6 +65,15 @@ export interface CleanSheenPoint {
   age: number;
 }
 
+export interface FloorDustSpot {
+  id: number;
+  x: number;
+  y: number;
+  kind: 'leaf' | 'crumb' | 'spill';
+  swept: boolean;
+  sweepAge: number;
+}
+
 export interface RobotActorState {
   x: number;
   y: number;
@@ -98,6 +107,7 @@ export interface ArenaState {
   route: PatrolRoute;
   robot: RobotActorState;
   obstacles: ArenaObstacle[];
+  dustSpots: FloorDustSpot[];
   nextEntityId: number;
 }
 
@@ -105,7 +115,8 @@ export type ArenaEvent =
   | { type: 'warning'; obstacleId: number; kind: ObstacleKind }
   | { type: 'brake'; obstacleId: number; kind: ObstacleKind }
   | { type: 'detour'; obstacleId: number | null }
-  | { type: 'cleared'; obstacleId: number; kind: ObstacleKind };
+  | { type: 'cleared'; obstacleId: number; kind: ObstacleKind }
+  | { type: 'swept'; spotId: number };
 
 export interface KidFollowerPose {
   x: number;
@@ -149,6 +160,14 @@ function dist(ax: number, ay: number, bx: number, by: number): number {
   return Math.hypot(bx - ax, by - ay);
 }
 
+const INITIAL_DUST_SEED: ReadonlyArray<{ x: number; y: number; kind: FloorDustSpot['kind'] }> = [
+  { x: 460, y: FRONT_LANE_Y - 4, kind: 'crumb' },
+  { x: 740, y: FRONT_LANE_Y + 6, kind: 'leaf' },
+  { x: 890, y: BACK_LANE_Y + 8, kind: 'spill' },
+  { x: 610, y: BACK_LANE_Y - 4, kind: 'crumb' },
+  { x: 350, y: BACK_LANE_Y + 6, kind: 'leaf' },
+];
+
 export function createInitialArena(): ArenaState {
   const start = { x: 270, y: FRONT_LANE_Y };
   const trail: TrailPoint[] = [];
@@ -159,6 +178,14 @@ export function createInitialArena(): ArenaState {
       facing: 1,
     });
   }
+  const dustSpots: FloorDustSpot[] = INITIAL_DUST_SEED.map((seed, idx) => ({
+    id: idx + 1,
+    x: seed.x,
+    y: seed.y,
+    kind: seed.kind,
+    swept: false,
+    sweepAge: 0,
+  }));
   return {
     route: 'lanes',
     robot: {
@@ -179,7 +206,8 @@ export function createInitialArena(): ArenaState {
       cleanSheen: [{ x: start.x, y: start.y, age: 0 }],
     },
     obstacles: [],
-    nextEntityId: 1,
+    dustSpots,
+    nextEntityId: 10,
   };
 }
 
@@ -488,11 +516,51 @@ export function stepArena(
     robot.cleanSheen = [...robot.cleanSheen, { x: robot.x, y: robot.y, age: 0 }];
   }
 
+  let nextEntityId = arena.nextEntityId;
+  const dustSpots: FloorDustSpot[] = [];
+  let needReplacement = 0;
+  for (const spot of arena.dustSpots) {
+    if (spot.swept) {
+      const nextAge = spot.sweepAge + dt;
+      if (nextAge < 1.1) {
+        dustSpots.push({ ...spot, sweepAge: nextAge });
+      } else {
+        needReplacement += 1;
+      }
+      continue;
+    }
+    if (robot.speed > 4 && dist(robot.x, robot.y, spot.x, spot.y) < 58) {
+      events.push({ type: 'swept', spotId: spot.id });
+      dustSpots.push({ ...spot, swept: true, sweepAge: 0 });
+    } else {
+      dustSpots.push(spot);
+    }
+  }
+  for (let i = 0; i < needReplacement; i++) {
+    const seed = INITIAL_DUST_SEED[(nextEntityId + i) % INITIAL_DUST_SEED.length]!;
+    // Spawn on the lane opposite to robot's current position so cleaning feels continuous and natural.
+    const y =
+      robot.y > (BACK_LANE_Y + FRONT_LANE_Y) / 2
+        ? BACK_LANE_Y + (i % 2) * 8
+        : FRONT_LANE_Y - (i % 2) * 6;
+    dustSpots.push({
+      id: nextEntityId,
+      x: seed.x,
+      y,
+      kind: seed.kind,
+      swept: false,
+      sweepAge: 0,
+    });
+    nextEntityId += 1;
+  }
+
   return {
     arena: {
       ...arena,
       robot,
       obstacles,
+      dustSpots,
+      nextEntityId,
     },
     events,
   };

@@ -1,0 +1,5 @@
+name: robot-actors
+main: RobotCC1
+logs:
+  file: build/rive.log
+  problems: build/problems.log

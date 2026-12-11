@@ -1,0 +1,765 @@
+<Rive version="1" kind="fragment">
+    <DataConverterRangeMapper minInput="-1" maxInput="1" minOutput="-1" maxOutput="1" clampLower="true" clampUpper="true" name="ClampLook" id="0:550"/>
+
+    <ViewModel defaultInstanceId="0:520" name="RobotVM" id="0:500">
+        <ViewModelPropertyNumber name="lookX" id="0:501"/>
+        <ViewModelPropertyNumber name="lookY" id="0:502"/>
+        <ViewModelPropertyBoolean name="isPaused" id="0:503"/>
+        <ViewModelPropertyBoolean name="estopPressed" id="0:504"/>
+        <ViewModelPropertyBoolean name="isAlert" id="0:505"/>
+        <ViewModelPropertyBoolean name="isSleeping" id="0:506"/>
+        <ViewModelPropertyBoolean name="isWinking" id="0:507"/>
+        <ViewModelPropertyNumber name="lightIndex" id="0:508"/>
+
+        <ViewModelInstance exports="true" name="Default" id="0:520">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:501"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:502"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:503"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:504"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:505"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:506"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:507"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:508"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- ==================== ARTBOARD 1: CC1 小普 (Upright Scrubber-Dryer) ==================== -->
+    <Artboard defaultStateMachineId="0:300" styleId="0:5" viewModelId="0:500" viewModelInstanceId="0:520" width="512" height="512" name="RobotCC1" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <Node x="256" y="438" name="RobotRoot" id="0:21">
+            <!-- Top Red Mushroom E-Stop Assembly -->
+            <Node x="74" y="-328" name="EstopGroup" id="0:40">
+                <Node x="0" y="0" name="EstopCap" id="0:41">
+                    <Shape x="0" y="-6" name="EstopDome">
+                        <Ellipse width="52" height="28" name="P"/>
+                        <Fill>
+                            <RadialGradient startX="-10" startY="-8" endX="26" endY="14">
+                                <GradientStop colorValue="FFFF8B82" position="0"/>
+                                <GradientStop colorValue="FFF04D42" position="0.65"/>
+                                <GradientStop colorValue="FFC42D24" position="1"/>
+                            </RadialGradient>
+                        </Fill>
+                        <Stroke thickness="2.4"><SolidColor colorValue="707E1C16"/></Stroke>
+                    </Shape>
+                    <Shape x="0" y="-1" name="EstopStem">
+                        <Rectangle width="24" height="16" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="4" cornerRadiusBR="4"/>
+                        <Fill><SolidColor colorValue="FFB32D24"/></Fill>
+                    </Shape>
+                </Node>
+                <Shape x="0" y="10" name="EstopCollar">
+                    <Ellipse width="62" height="22" name="P"/>
+                    <Fill>
+                        <LinearGradient startX="0" startY="-10" endX="0" endY="10">
+                            <GradientStop colorValue="FFFFEC8A" position="0"/>
+                            <GradientStop colorValue="FFF1C948" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="2.4"><SolidColor colorValue="65745819"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- LiDAR Turret Crown (front-to-back: glow band first, then dark housing) -->
+            <Node x="0" y="-352" name="LidarTurret" id="0:42">
+                <Shape x="0" y="-12" name="LidarGlowBand">
+                    <Rectangle width="68" height="10" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5"/>
+                    <Fill><SolidColor colorValue="FF8CF4E4" id="0:90"/></Fill>
+                </Shape>
+                <Shape x="0" y="-12" name="LidarCap">
+                    <Rectangle width="96" height="32" cornerRadiusTL="14" cornerRadiusTR="14" cornerRadiusBL="8" cornerRadiusBR="8"/>
+                    <Fill>
+                        <LinearGradient startX="-40" startY="-16" endX="40" endY="16">
+                            <GradientStop colorValue="FF475E57" position="0"/>
+                            <GradientStop colorValue="FF2C3E39" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="2.4"><SolidColor colorValue="7522312D"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Interactive Front Power Button (front-to-back: icon first, then disc) -->
+            <Node x="0" y="-92" name="PowerRing" id="0:43">
+                <Shape x="0" y="-5" name="PowerStem">
+                    <PointsPath isClosed="false" name="L">
+                        <StraightVertex x="0" y="-6"/>
+                        <StraightVertex x="0" y="4"/>
+                    </PointsPath>
+                    <Stroke thickness="4" cap="round"><SolidColor colorValue="FF46C7B4"/></Stroke>
+                </Shape>
+                <Shape name="PowerGlyph">
+                    <PointsPath isClosed="false" name="Arc">
+                        <CubicMirroredVertex x="-10" y="-5" rotation="-2.1" distance="6"/>
+                        <CubicMirroredVertex x="0" y="10" rotation="0" distance="10"/>
+                        <CubicMirroredVertex x="10" y="-5" rotation="2.1" distance="6"/>
+                    </PointsPath>
+                    <Stroke thickness="4" cap="round"><SolidColor colorValue="FF46C7B4"/></Stroke>
+                </Shape>
+                <Shape name="RingDisc">
+                    <Ellipse width="48" height="48" name="P"/>
+                    <Fill>
+                        <RadialGradient startX="-8" startY="-10" endX="24" endY="24">
+                            <GradientStop colorValue="FFFFFFFF" position="0"/>
+                            <GradientStop colorValue="FFE3EDE7" position="1"/>
+                        </RadialGradient>
+                    </Fill>
+                    <Stroke thickness="3"><SolidColor colorValue="80588276"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Screen & Expressive Eyes Group -->
+            <Node x="0" y="-242" name="ScreenUnit" id="0:44">
+                <Node x="0" y="0" name="EyeParallax" id="0:45">
+                    <Solo activeComponentId="0:60" name="MoodSolo" id="0:59">
+                        <!-- Happy Eyes + Rosy Cheeks -->
+                        <Node name="FaceHappy" id="0:60">
+                            <Node name="PupilTrack" id="0:46">
+                                <Shape x="-28" y="-4" name="EyeL">
+                                    <PointsPath isClosed="false" name="P">
+                                        <CubicMirroredVertex x="-14" y="4" rotation="-0.6" distance="8"/>
+                                        <CubicMirroredVertex x="0" y="-7" rotation="0" distance="8"/>
+                                        <CubicMirroredVertex x="14" y="4" rotation="0.6" distance="8"/>
+                                    </PointsPath>
+                                    <Stroke thickness="6" cap="round"><SolidColor colorValue="FF8EF4E4"/></Stroke>
+                                </Shape>
+                                <Shape x="28" y="-4" name="EyeR">
+                                    <PointsPath isClosed="false" name="P">
+                                        <CubicMirroredVertex x="-14" y="4" rotation="-0.6" distance="8"/>
+                                        <CubicMirroredVertex x="0" y="-7" rotation="0" distance="8"/>
+                                        <CubicMirroredVertex x="14" y="4" rotation="0.6" distance="8"/>
+                                    </PointsPath>
+                                    <Stroke thickness="6" cap="round"><SolidColor colorValue="FF8EF4E4"/></Stroke>
+                                </Shape>
+                                <Shape x="0" y="16" name="Smile">
+                                    <PointsPath isClosed="false" name="P">
+                                        <StraightVertex x="-14" y="-2"/>
+                                        <CubicMirroredVertex x="0" y="8" rotation="0" distance="10"/>
+                                        <StraightVertex x="14" y="-2"/>
+                                    </PointsPath>
+                                    <Stroke thickness="4.5" cap="round"><SolidColor colorValue="FF8EF4E4"/></Stroke>
+                                </Shape>
+                            </Node>
+                            <Shape x="-48" y="14" name="CheekL">
+                                <Ellipse width="18" height="11" name="P"/>
+                                <Fill><SolidColor colorValue="B8FF9CA6"/></Fill>
+                            </Shape>
+                            <Shape x="48" y="14" name="CheekR">
+                                <Ellipse width="18" height="11" name="P"/>
+                                <Fill><SolidColor colorValue="B8FF9CA6"/></Fill>
+                            </Shape>
+                        </Node>
+                        <!-- Sleep Eyes -->
+                        <Node name="FaceSleep" id="0:61">
+                            <Shape x="-28" y="0" name="SleepL">
+                                <PointsPath isClosed="false" name="P">
+                                    <StraightVertex x="-14" y="-2"/>
+                                    <CubicMirroredVertex x="0" y="7" rotation="0" distance="9"/>
+                                    <StraightVertex x="14" y="-2"/>
+                                </PointsPath>
+                                <Stroke thickness="5" cap="round"><SolidColor colorValue="FF8BE5D8"/></Stroke>
+                            </Shape>
+                            <Shape x="28" y="0" name="SleepR">
+                                <PointsPath isClosed="false" name="P">
+                                    <StraightVertex x="-14" y="-2"/>
+                                    <CubicMirroredVertex x="0" y="7" rotation="0" distance="9"/>
+                                    <StraightVertex x="14" y="-2"/>
+                                </PointsPath>
+                                <Stroke thickness="5" cap="round"><SolidColor colorValue="FF8BE5D8"/></Stroke>
+                            </Shape>
+                        </Node>
+                        <!-- Alert Eyes -->
+                        <Node name="FaceAlert" id="0:62">
+                            <Shape x="-28" y="-2" name="AlertL">
+                                <Ellipse width="24" height="24" name="P"/>
+                                <Fill><SolidColor colorValue="FFFFE27A"/></Fill>
+                            </Shape>
+                            <Shape x="28" y="-2" name="AlertR">
+                                <Ellipse width="24" height="24" name="P"/>
+                                <Fill><SolidColor colorValue="FFFFE27A"/></Fill>
+                            </Shape>
+                            <Shape x="0" y="20" name="AlertMouth">
+                                <Ellipse width="16" height="12" name="P"/>
+                                <Fill><SolidColor colorValue="FFFFE27A"/></Fill>
+                            </Shape>
+                        </Node>
+                    </Solo>
+                </Node>
+                <Shape name="ScreenBezel">
+                    <Rectangle width="176" height="96" cornerRadiusTL="28" cornerRadiusTR="28" cornerRadiusBL="28" cornerRadiusBR="28"/>
+                    <Fill>
+                        <LinearGradient startX="0" startY="-48" endX="0" endY="48">
+                            <GradientStop colorValue="FF21332F" position="0"/>
+                            <GradientStop colorValue="FF2E443F" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="4"><SolidColor colorValue="FF475F55"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Front LED Light Strip -->
+            <Shape x="0" y="-164" name="LightStrip">
+                <Rectangle width="206" height="20" cornerRadiusTL="10" cornerRadiusTR="10" cornerRadiusBL="10" cornerRadiusBR="10"/>
+                <Fill>
+                    <LinearGradient startX="-103" startY="0" endX="103" endY="0">
+                        <GradientStop colorValue="FF88F3E3" position="0"/>
+                        <GradientStop colorValue="FF46C7B4" position="0.5"/>
+                        <GradientStop colorValue="FF88F3E3" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="2.4"><SolidColor colorValue="FF3E9E8F"/></Stroke>
+            </Shape>
+
+            <!-- Translucent Clean Water Tank Window -->
+            <Shape x="68" y="-114" name="WaterTank">
+                <Rectangle width="34" height="94" cornerRadiusTL="12" cornerRadiusTR="12" cornerRadiusBL="12" cornerRadiusBR="12"/>
+                <Fill><SolidColor colorValue="DDE2F5F4"/></Fill>
+                <Stroke thickness="2.6"><SolidColor colorValue="905C8880"/></Stroke>
+            </Shape>
+            <Shape x="68" y="-92" name="WaterFill">
+                <Rectangle width="26" height="58" cornerRadiusTL="8" cornerRadiusTR="8" cornerRadiusBL="8" cornerRadiusBR="8"/>
+                <Fill>
+                    <LinearGradient startX="0" startY="-28" endX="0" endY="28">
+                        <GradientStop colorValue="FF96EDE4" position="0"/>
+                        <GradientStop colorValue="FF5BC8BE" position="1"/>
+                    </LinearGradient>
+                </Fill>
+            </Shape>
+
+            <!-- Tall Upright Streamlined Body Shell with Soft Plush Inner Pillow Feather -->
+            <Shape x="0" y="-180" name="CC1Chassis">
+                <PointsPath isClosed="true" isClockwise="true" name="P">
+                    <CubicMirroredVertex x="0" y="-170" rotation="0" distance="76"/>
+                    <StraightVertex x="104" y="-130" radius="24"/>
+                    <StraightVertex x="112" y="138" radius="24"/>
+                    <CubicMirroredVertex x="0" y="160" rotation="3.14159" distance="86"/>
+                    <StraightVertex x="-112" y="138" radius="24"/>
+                    <StraightVertex x="-104" y="-130" radius="24"/>
+                </PointsPath>
+                <Fill>
+                    <RadialGradient startX="-36" startY="-90" endX="120" endY="150">
+                        <GradientStop colorValue="FFFFFFFF" position="0"/>
+                        <GradientStop colorValue="FFF4F7F2" position="0.6"/>
+                        <GradientStop colorValue="FFDEE8E1" position="1"/>
+                    </RadialGradient>
+                </Fill>
+                <Fill fillRule="clockwise">
+                    <SolidColor colorValue="2E587264"/>
+                    <Feather inner="true" strength="18" offsetX="6" offsetY="-10"/>
+                </Fill>
+                <Stroke thickness="3"><SolidColor colorValue="88465D52"/></Stroke>
+            </Shape>
+
+            <!-- Spinning Side Brush (in front of lower edge of bumper) -->
+            <Node x="96" y="4" name="SideBrushCC1" id="0:47">
+                <Shape name="BrushHub">
+                    <Ellipse width="22" height="22" name="P"/>
+                    <Fill><SolidColor colorValue="FF667B72"/></Fill>
+                </Shape>
+                <Shape rotation="0" name="Bristle1">
+                    <Rectangle width="44" height="7" cornerRadiusTL="3" cornerRadiusTR="3" cornerRadiusBL="3" cornerRadiusBR="3"/>
+                    <Fill><SolidColor colorValue="FF82C4B8"/></Fill>
+                </Shape>
+                <Shape rotation="1.047" name="Bristle2">
+                    <Rectangle width="44" height="7" cornerRadiusTL="3" cornerRadiusTR="3" cornerRadiusBL="3" cornerRadiusBR="3"/>
+                    <Fill><SolidColor colorValue="FF82C4B8"/></Fill>
+                </Shape>
+                <Shape rotation="2.094" name="Bristle3">
+                    <Rectangle width="44" height="7" cornerRadiusTL="3" cornerRadiusTR="3" cornerRadiusBL="3" cornerRadiusBR="3"/>
+                    <Fill><SolidColor colorValue="FF82C4B8"/></Fill>
+                </Shape>
+            </Node>
+
+            <!-- Lower Bumper & Squeegee Base -->
+            <Shape x="0" y="-12" name="BaseBumper">
+                <Rectangle width="232" height="44" cornerRadiusTL="18" cornerRadiusTR="18" cornerRadiusBL="16" cornerRadiusBR="16"/>
+                <Fill>
+                    <LinearGradient startX="0" startY="-22" endX="0" endY="22">
+                        <GradientStop colorValue="FF4C6057" position="0"/>
+                        <GradientStop colorValue="FF33433C" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="2.8"><SolidColor colorValue="FF26332D"/></Stroke>
+            </Shape>
+        </Node>
+
+        <!-- Soft Plush Ground Contact Shadow -->
+        <Shape x="256" y="454" name="GroundShadow">
+            <Ellipse width="268" height="36" name="P"/>
+            <Fill><SolidColor colorValue="38283E32"/></Fill>
+        </Shape>
+
+        <Joystick posX="440" posY="72" width="84" height="84" xId="0:201" yId="0:202" name="LookJoystick">
+            <DataBindContext sourcePathIds="0:500-0:501" propertyKey="299" converterId="0:550"/>
+            <DataBindContext sourcePathIds="0:500-0:502" propertyKey="300" converterId="0:550"/>
+        </Joystick>
+
+        <StateMachine name="MainSM" id="0:300">
+            <StateMachineLayer name="IdleBreathe" id="0:301">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:311"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:203" id="0:311"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="BrushSpin" id="0:302">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:321"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:204" id="0:321">
+                    <StateTransition stateToId="0:322" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:503" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="420" y="0" animationId="0:205" id="0:322">
+                    <StateTransition stateToId="0:321" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:503" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="EstopLayer" id="0:303">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:331"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:206" id="0:331">
+                    <StateTransition stateToId="0:332" duration="100" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:504" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="420" y="0" animationId="0:207" id="0:332">
+                    <StateTransition stateToId="0:331" duration="140" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:504" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="MoodLayer" id="0:304">
+                <AnyState x="400" y="-140"/>
+                <ExitState x="600" y="-140"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:341"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:208" id="0:341">
+                    <StateTransition stateToId="0:342" duration="100" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:505" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:343" duration="100" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:506" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="-80" animationId="0:209" id="0:342">
+                    <StateTransition stateToId="0:341" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:505" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="90" animationId="0:210" id="0:343">
+                    <StateTransition stateToId="0:341" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:506" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation duration="60" name="LookX" id="0:201">
+            <KeyedObject objectId="0:46">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-10" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="10" frame="60" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookY" id="0:202">
+            <KeyedObject objectId="0:46">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="6" frame="60" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Gentle Alive Breathing + Natural Blink -->
+        <LinearAnimation loopValue="loop" duration="180" name="IdleBreathe" id="0:203">
+            <KeyedObject objectId="0:21">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.018" frame="90" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="180" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:46">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="132" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.15" frame="138" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="144" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="60" name="BrushRunning" id="0:204">
+            <KeyedObject objectId="0:47">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="6.2831855" frame="60" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="BrushStopped" id="0:205"/>
+
+        <LinearAnimation duration="1" name="EstopUp" id="0:206">
+            <KeyedObject objectId="0:41">
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="18" name="EstopSlammed" id="0:207">
+            <KeyedObject objectId="0:41">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.9" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="11" frame="10" interpolationType="elastic"><ElasticInterpolator easingValue="1" amplitude="0.6" period="0.35"/></KeyFrameDouble>
+                    <KeyFrameDouble value="9" frame="18" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="MoodHappy" id="0:208">
+            <KeyedObject objectId="0:59"><KeyedProperty propertyKey="296"><KeyFrameId value="0:60" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="MoodAlert" id="0:209">
+            <KeyedObject objectId="0:59"><KeyedProperty propertyKey="296"><KeyFrameId value="0:62" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="MoodSleep" id="0:210">
+            <KeyedObject objectId="0:59"><KeyedProperty propertyKey="296"><KeyFrameId value="0:61" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ==================== ARTBOARD 2: MT1 小度 (Low-Profile Wide Dual-Brush Sweeper) ==================== -->
+    <Artboard defaultStateMachineId="1:300" styleId="1:5" viewModelId="0:500" viewModelInstanceId="0:520" x="620" y="0" width="512" height="512" name="RobotMT1" id="1:2">
+        <LayoutComponentStyle name="Artboard Style" id="1:5"/>
+
+        <Node x="256" y="438" name="RobotMTRoot" id="1:21">
+            <!-- Prominent Red Mushroom E-Stop Button -->
+            <Node x="114" y="-232" name="MTEstopGroup" id="1:40">
+                <Node x="0" y="0" name="MTEstopCap" id="1:41">
+                    <Shape x="0" y="-6" name="MTEstopDome">
+                        <Ellipse width="54" height="28" name="P"/>
+                        <Fill>
+                            <RadialGradient startX="-10" startY="-8" endX="27" endY="14">
+                                <GradientStop colorValue="FFFF8B82" position="0"/>
+                                <GradientStop colorValue="FFF04D42" position="0.65"/>
+                                <GradientStop colorValue="FFC42D24" position="1"/>
+                            </RadialGradient>
+                        </Fill>
+                        <Stroke thickness="2.4"><SolidColor colorValue="707E1C16"/></Stroke>
+                    </Shape>
+                </Node>
+                <Shape x="0" y="10" name="MTEstopCollar">
+                    <Ellipse width="64" height="22" name="P"/>
+                    <Fill>
+                        <LinearGradient startX="0" startY="-10" endX="0" endY="10">
+                            <GradientStop colorValue="FFFFEC8A" position="0"/>
+                            <GradientStop colorValue="FFF1C948" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="2.4"><SolidColor colorValue="65745819"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Top Dual-Eye AI Vision Sensor Pod (lenses in front of pod) -->
+            <Shape x="-20" y="-248" name="AILensL"><Ellipse width="12" height="12" name="P"/><Fill><SolidColor colorValue="FF8CF4E4"/></Fill></Shape>
+            <Shape x="20" y="-248" name="AILensR"><Ellipse width="12" height="12" name="P"/><Fill><SolidColor colorValue="FF8CF4E4"/></Fill></Shape>
+            <Shape x="0" y="-248" name="AISensorPod">
+                <Rectangle width="108" height="32" cornerRadiusTL="14" cornerRadiusTR="14" cornerRadiusBL="8" cornerRadiusBR="8"/>
+                <Fill>
+                    <LinearGradient startX="0" startY="-16" endX="0" endY="16">
+                        <GradientStop colorValue="FF475E57" position="0"/>
+                        <GradientStop colorValue="FF2C3E39" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="2.4"><SolidColor colorValue="7522312D"/></Stroke>
+            </Shape>
+
+            <!-- Interactive Front Power Button (icon first, disc behind) -->
+            <Node x="0" y="-66" name="MTPowerRing">
+                <Shape x="0" y="-5" name="MTPowerStem">
+                    <PointsPath isClosed="false" name="L">
+                        <StraightVertex x="0" y="-5"/>
+                        <StraightVertex x="0" y="4"/>
+                    </PointsPath>
+                    <Stroke thickness="3.8" cap="round"><SolidColor colorValue="FF46C7B4"/></Stroke>
+                </Shape>
+                <Shape name="MTPowerGlyph">
+                    <PointsPath isClosed="false" name="Arc">
+                        <CubicMirroredVertex x="-9" y="-4" rotation="-2.1" distance="5"/>
+                        <CubicMirroredVertex x="0" y="9" rotation="0" distance="9"/>
+                        <CubicMirroredVertex x="9" y="-4" rotation="2.1" distance="5"/>
+                    </PointsPath>
+                    <Stroke thickness="3.8" cap="round"><SolidColor colorValue="FF46C7B4"/></Stroke>
+                </Shape>
+                <Shape name="MTRingDisc">
+                    <Ellipse width="46" height="46" name="P"/>
+                    <Fill>
+                        <RadialGradient startX="-8" startY="-10" endX="23" endY="23">
+                            <GradientStop colorValue="FFFFFFFF" position="0"/>
+                            <GradientStop colorValue="FFE3EDE7" position="1"/>
+                        </RadialGradient>
+                    </Fill>
+                    <Stroke thickness="3"><SolidColor colorValue="80588276"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Wide Screen & Expressive Eyes -->
+            <Node x="0" y="-168" name="MTScreenUnit">
+                <Node x="0" y="0" name="MTPupilTrack" id="1:46">
+                    <Solo activeComponentId="1:60" name="MTMoodSolo" id="1:59">
+                        <Node name="MTFaceHappy" id="1:60">
+                            <Shape x="-32" y="-3" name="MTEyeL">
+                                <Ellipse width="18" height="22" name="P"/>
+                                <Fill><SolidColor colorValue="FF8EF4E4"/></Fill>
+                            </Shape>
+                            <Shape x="-29" y="-7" name="MTSparkL">
+                                <Ellipse width="6" height="6" name="P"/>
+                                <Fill><SolidColor colorValue="FFFFFFFF"/></Fill>
+                            </Shape>
+                            <Shape x="32" y="-3" name="MTEyeR">
+                                <Ellipse width="18" height="22" name="P"/>
+                                <Fill><SolidColor colorValue="FF8EF4E4"/></Fill>
+                            </Shape>
+                            <Shape x="35" y="-7" name="MTSparkR">
+                                <Ellipse width="6" height="6" name="P"/>
+                                <Fill><SolidColor colorValue="FFFFFFFF"/></Fill>
+                            </Shape>
+                            <Shape x="0" y="13" name="MTSmile">
+                                <PointsPath isClosed="false" name="P">
+                                    <StraightVertex x="-14" y="-2"/>
+                                    <CubicMirroredVertex x="0" y="7" rotation="0" distance="10"/>
+                                    <StraightVertex x="14" y="-2"/>
+                                </PointsPath>
+                                <Stroke thickness="4" cap="round"><SolidColor colorValue="FF8EF4E4"/></Stroke>
+                            </Shape>
+                        </Node>
+                        <Node name="MTFaceAlert" id="1:62">
+                            <Shape x="-32" y="0" name="MTAlertL"><Ellipse width="22" height="22" name="P"/><Fill><SolidColor colorValue="FFFFE27A"/></Fill></Shape>
+                            <Shape x="32" y="0" name="MTAlertR"><Ellipse width="22" height="22" name="P"/><Fill><SolidColor colorValue="FFFFE27A"/></Fill></Shape>
+                        </Node>
+                    </Solo>
+                </Node>
+                <Shape name="MTScreenBezel">
+                    <Rectangle width="206" height="76" cornerRadiusTL="24" cornerRadiusTR="24" cornerRadiusBL="24" cornerRadiusBR="24"/>
+                    <Fill>
+                        <LinearGradient startX="0" startY="-38" endX="0" endY="38">
+                            <GradientStop colorValue="FF21332F" position="0"/>
+                            <GradientStop colorValue="FF2E443F" position="1"/>
+                        </LinearGradient>
+                    </Fill>
+                    <Stroke thickness="3.8"><SolidColor colorValue="FF475F55"/></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- Wide Wraparound LED Light Strip -->
+            <Shape x="0" y="-114" name="MTLightStrip">
+                <Rectangle width="318" height="18" cornerRadiusTL="9" cornerRadiusTR="9" cornerRadiusBL="9" cornerRadiusBR="9"/>
+                <Fill>
+                    <LinearGradient startX="-159" startY="0" endX="159" endY="0">
+                        <GradientStop colorValue="FF88F3E3" position="0"/>
+                        <GradientStop colorValue="FF46C7B4" position="0.5"/>
+                        <GradientStop colorValue="FF88F3E3" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="2.4"><SolidColor colorValue="FF3E9E8F"/></Stroke>
+            </Shape>
+
+            <!-- Wide Low-Profile Heavy-Duty Sweeper Body Shell -->
+            <Shape x="0" y="-134" name="MT1Chassis">
+                <Rectangle width="334" height="206" cornerRadiusTL="54" cornerRadiusTR="54" cornerRadiusBL="34" cornerRadiusBR="34"/>
+                <Fill>
+                    <RadialGradient startX="-52" startY="-52" endX="168" endY="120">
+                        <GradientStop colorValue="FFFFFFFF" position="0"/>
+                        <GradientStop colorValue="FFF2F5EE" position="0.62"/>
+                        <GradientStop colorValue="FFD9E3DC" position="1"/>
+                    </RadialGradient>
+                </Fill>
+                <Fill fillRule="clockwise">
+                    <SolidColor colorValue="2E587264"/>
+                    <Feather inner="true" strength="18" offsetX="6" offsetY="-10"/>
+                </Fill>
+                <Stroke thickness="3"><SolidColor colorValue="88465D52"/></Stroke>
+            </Shape>
+
+            <!-- Dual Front Disc Sweeping Brushes (in front of bumper) -->
+            <Node x="-134" y="4" name="BrushMTL" id="1:47">
+                <Shape name="HubL"><Ellipse width="24" height="24" name="P"/><Fill><SolidColor colorValue="FF667B72"/></Fill></Shape>
+                <Shape rotation="0" name="BL1"><Rectangle width="54" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4"/><Fill><SolidColor colorValue="FF82C4B8"/></Fill></Shape>
+                <Shape rotation="1.047" name="BL2"><Rectangle width="54" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4"/><Fill><SolidColor colorValue="FF82C4B8"/></Fill></Shape>
+                <Shape rotation="2.094" name="BL3"><Rectangle width="54" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4"/><Fill><SolidColor colorValue="FF82C4B8"/></Fill></Shape>
+            </Node>
+            <Node x="134" y="4" name="BrushMTR" id="1:48">
+                <Shape name="HubR"><Ellipse width="24" height="24" name="P"/><Fill><SolidColor colorValue="FF667B72"/></Fill></Shape>
+                <Shape rotation="0" name="BR1"><Rectangle width="54" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4"/><Fill><SolidColor colorValue="FF82C4B8"/></Fill></Shape>
+                <Shape rotation="1.047" name="BR2"><Rectangle width="54" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4"/><Fill><SolidColor colorValue="FF82C4B8"/></Fill></Shape>
+                <Shape rotation="2.094" name="BR3"><Rectangle width="54" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4"/><Fill><SolidColor colorValue="FF82C4B8"/></Fill></Shape>
+            </Node>
+
+            <!-- Wide Front Protective Bumper -->
+            <Shape x="0" y="-12" name="MTBaseBumper">
+                <Rectangle width="318" height="44" cornerRadiusTL="18" cornerRadiusTR="18" cornerRadiusBL="16" cornerRadiusBR="16"/>
+                <Fill>
+                    <LinearGradient startX="0" startY="-22" endX="0" endY="22">
+                        <GradientStop colorValue="FF4C6057" position="0"/>
+                        <GradientStop colorValue="FF33433C" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="2.8"><SolidColor colorValue="FF26332D"/></Stroke>
+            </Shape>
+        </Node>
+
+        <Shape x="256" y="454" name="MTGroundShadow">
+            <Ellipse width="356" height="38" name="P"/>
+            <Fill><SolidColor colorValue="38283E32"/></Fill>
+        </Shape>
+
+        <Joystick posX="440" posY="72" width="84" height="84" xId="1:201" yId="1:202" name="MTLookJoystick">
+            <DataBindContext sourcePathIds="0:500-0:501" propertyKey="299" converterId="0:550"/>
+            <DataBindContext sourcePathIds="0:500-0:502" propertyKey="300" converterId="0:550"/>
+        </Joystick>
+
+        <StateMachine name="MainSM" id="1:300">
+            <StateMachineLayer name="IdleBreathe" id="1:301">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="1:311"/></EntryState>
+                <AnimationState x="200" y="0" animationId="1:203" id="1:311"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="BrushSpin" id="1:302">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="1:321"/></EntryState>
+                <AnimationState x="200" y="0" animationId="1:204" id="1:321">
+                    <StateTransition stateToId="1:322" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:503" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="420" y="0" animationId="1:205" id="1:322">
+                    <StateTransition stateToId="1:321" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:503" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="EstopLayer" id="1:303">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="1:331"/></EntryState>
+                <AnimationState x="200" y="0" animationId="1:206" id="1:331">
+                    <StateTransition stateToId="1:332" duration="100" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:504" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="420" y="0" animationId="1:207" id="1:332">
+                    <StateTransition stateToId="1:331" duration="140" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:500-0:504" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation duration="60" name="LookX" id="1:201">
+            <KeyedObject objectId="1:46">
+                <KeyedProperty propertyKey="13">
+                    <KeyFrameDouble value="-10" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="10" frame="60" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="60" name="LookY" id="1:202">
+            <KeyedObject objectId="1:46">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-6" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="6" frame="60" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="180" name="MTIdleBreathe" id="1:203">
+            <KeyedObject objectId="1:21">
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.016" frame="90" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="180" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="MTBrushRunning" id="1:204">
+            <KeyedObject objectId="1:47"><KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="6.2831855" frame="60" interpolationType="linear"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="1:48"><KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="-6.2831855" frame="60" interpolationType="linear"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="MTBrushStopped" id="1:205"/>
+        <LinearAnimation duration="1" name="MTEstopUp" id="1:206">
+            <KeyedObject objectId="1:41"><KeyedProperty propertyKey="14"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="18" name="MTEstopSlammed" id="1:207">
+            <KeyedObject objectId="1:41">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.9" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="11" frame="10" interpolationType="elastic"><ElasticInterpolator easingValue="1" amplitude="0.6" period="0.35"/></KeyFrameDouble>
+                    <KeyFrameDouble value="9" frame="18" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

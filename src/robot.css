@@ -287,6 +287,101 @@
   pointer-events: none;
 }
 
+.robot-stage-room-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.robot-rive-host,
+.robot-rive-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.robot-rive-layer {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.robot-rive-layer[data-ready='true'] {
+  opacity: 1;
+}
+
+.robot-eyes-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robot-natural-blink 5.2s ease-in-out infinite;
+}
+
+@keyframes robot-natural-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.14);
+  }
+}
+
+.arena-dust-spot {
+  position: absolute;
+  width: 34px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.dust-sweep-sparkles {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dust-sweep-sparkles i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe072;
+  box-shadow: 0 0 6px #ffeb99;
+  animation: dust-sparkle-pop 0.9s ease-out forwards;
+}
+
+.dust-sweep-sparkles i:nth-child(1) {
+  left: 6px;
+  top: 8px;
+}
+
+.dust-sweep-sparkles i:nth-child(2) {
+  left: 16px;
+  top: 2px;
+  animation-delay: 0.08s;
+}
+
+.dust-sweep-sparkles i:nth-child(3) {
+  left: 22px;
+  top: 10px;
+  animation-delay: 0.16s;
+}
+
+@keyframes dust-sparkle-pop {
+  0% {
+    transform: scale(0.3) translateY(0);
+    opacity: 0.95;
+  }
+  60% {
+    transform: scale(1.25) translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.4) translateY(-18px);
+    opacity: 0;
+  }
+}
+
 .mall-window-sun {
   position: absolute;
   top: 7%;
@@ -323,8 +418,71 @@
 }
 
 .workstation-dock-wrap {
+  position: relative;
   width: clamp(120px, 24vw, 190px);
   flex-shrink: 0;
+}
+
+.station-hit-charge,
+.station-hit-refill,
+.station-hit-drain {
+  position: absolute;
+  background: transparent;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.station-hit-charge {
+  left: 30%;
+  top: 22%;
+  width: 40%;
+  height: 23%;
+}
+
+.station-hit-refill {
+  left: 30%;
+  top: 49%;
+  width: 19%;
+  height: 26%;
+}
+
+.station-hit-drain {
+  left: 51%;
+  top: 49%;
+  width: 19%;
+  height: 26%;
+}
+
+.station-hit-charge:hover,
+.station-hit-refill:hover,
+.station-hit-drain:hover {
+  box-shadow: 0 0 0 2.5px #76e3cfcc;
+}
+
+.maintenance-flow-hose {
+  position: absolute;
+  left: 43%;
+  top: 42%;
+  width: 150px;
+  height: 100px;
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.maintenance-flow-stream {
+  animation: hose-flow-dash 0.55s linear infinite;
+}
+
+@keyframes hose-flow-dash {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+.maintenance-btn.is-running {
+  box-shadow: 0 0 0 3px #67c9b8;
+  transform: scale(1.04);
 }
 
 .workstation-robot-btn,

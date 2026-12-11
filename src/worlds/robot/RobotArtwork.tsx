@@ -11,14 +11,26 @@ function RobotFace({
   cx,
   cy,
   scale = 1,
+  lookX = 0,
+  lookY = 0,
 }: {
   expression: RobotExpression;
   cx: number;
   cy: number;
   scale?: number;
+  lookX?: number;
+  lookY?: number;
 }) {
+  const gx = Math.max(-1, Math.min(1, lookX)) * 4.5;
+  const gy = Math.max(-1, Math.min(1, lookY)) * 2.5;
   return (
     <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
+      <defs>
+        <radialGradient id="robot-cheek-blush" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff9ca6" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#ff9ca6" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       {expression === 'sleep' && (
         <g stroke="#8ce7d9" strokeWidth="3.2" strokeLinecap="round" fill="none">
           <path d="M-20 0 Q-13 6 -6 0" />
@@ -37,44 +49,69 @@ function RobotFace({
         </g>
       )}
       {expression === 'happy' && (
-        <g stroke="#8ce7d9" strokeWidth="3.5" strokeLinecap="round" fill="none">
-          <path d="M-20 2 Q-13 -8 -6 2" />
-          <path d="M6 2 Q13 -8 20 2" />
-          <path d="M-7 11 Q0 17 7 11" strokeWidth="2.8" />
-          <circle cx="-23" cy="9" r="3.4" fill="#ff9ca6" stroke="none" opacity="0.85" />
-          <circle cx="23" cy="9" r="3.4" fill="#ff9ca6" stroke="none" opacity="0.85" />
+        <g>
+          <ellipse cx="-24" cy="9" rx="7" ry="4.4" fill="url(#robot-cheek-blush)" />
+          <ellipse cx="24" cy="9" rx="7" ry="4.4" fill="url(#robot-cheek-blush)" />
+          <g
+            transform={`translate(${gx} ${gy})`}
+            className="robot-eyes-blink"
+            stroke="#8ef4e4"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            fill="none"
+          >
+            <path d="M-20 2 Q-13 -8 -6 2" />
+            <path d="M6 2 Q13 -8 20 2" />
+            <path d="M-7 11 Q0 17 7 11" strokeWidth="2.8" />
+          </g>
         </g>
       )}
       {expression === 'working' && (
-        <g fill="#8ce7d9">
-          <circle cx="-13" cy="-1" r="4.6" />
-          <circle cx="13" cy="-1" r="4.6" />
-          <circle cx="-11.5" cy="-2.5" r="1.6" fill="#ffffff" />
-          <circle cx="14.5" cy="-2.5" r="1.6" fill="#ffffff" />
-          <path
-            d="M-6 10 Q0 14 6 10"
-            fill="none"
-            stroke="#8ce7d9"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
+        <g>
+          <ellipse cx="-24" cy="9" rx="6" ry="3.8" fill="url(#robot-cheek-blush)" opacity="0.7" />
+          <ellipse cx="24" cy="9" rx="6" ry="3.8" fill="url(#robot-cheek-blush)" opacity="0.7" />
+          <g transform={`translate(${gx} ${gy})`} className="robot-eyes-blink" fill="#8ef4e4">
+            <circle cx="-13" cy="-1" r="4.8" />
+            <circle cx="13" cy="-1" r="4.8" />
+            <circle cx="-11.3" cy="-2.6" r="1.7" fill="#ffffff" />
+            <circle cx="14.7" cy="-2.6" r="1.7" fill="#ffffff" />
+            <path
+              d="M-6 10 Q0 14.5 6 10"
+              fill="none"
+              stroke="#8ef4e4"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          </g>
         </g>
       )}
       {expression === 'alert' && (
-        <g>
-          <circle cx="-13" cy="0" r="6.2" fill="#ffe27a" />
-          <circle cx="13" cy="0" r="6.2" fill="#ffe27a" />
+        <g transform={`translate(${gx * 0.6} ${gy * 0.6})`}>
+          <circle cx="-13" cy="0" r="6.4" fill="#ffe27a" />
+          <circle cx="13" cy="0" r="6.4" fill="#ffe27a" />
           <circle cx="-13" cy="0" r="2.6" fill="#2b3d39" />
           <circle cx="13" cy="0" r="2.6" fill="#2b3d39" />
+          <circle cx="-11.6" cy="-1.4" r="1.2" fill="#ffffff" />
+          <circle cx="14.4" cy="-1.4" r="1.2" fill="#ffffff" />
           <ellipse cx="0" cy="12" rx="4.2" ry="3.2" fill="#ffe27a" />
         </g>
       )}
       {expression === 'wink' && (
-        <g stroke="#8ce7d9" strokeWidth="3.5" strokeLinecap="round" fill="none">
-          <path d="M-20 2 Q-13 -8 -6 2" />
-          <circle cx="13" cy="0" r="4.6" fill="#8ce7d9" stroke="none" />
-          <circle cx="14.5" cy="-1.5" r="1.6" fill="#ffffff" stroke="none" />
-          <path d="M-6 11 Q0 17 7 11" strokeWidth="2.8" />
+        <g>
+          <ellipse cx="-24" cy="9" rx="7" ry="4.4" fill="url(#robot-cheek-blush)" />
+          <ellipse cx="24" cy="9" rx="7" ry="4.4" fill="url(#robot-cheek-blush)" />
+          <g
+            transform={`translate(${gx * 0.7} ${gy * 0.7})`}
+            stroke="#8ef4e4"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            fill="none"
+          >
+            <path d="M-20 2 Q-13 -8 -6 2" />
+            <circle cx="13" cy="0" r="4.8" fill="#8ef4e4" stroke="none" />
+            <circle cx="14.6" cy="-1.6" r="1.7" fill="#ffffff" stroke="none" />
+            <path d="M-6 11 Q0 17 7 11" strokeWidth="2.8" />
+          </g>
         </g>
       )}
     </g>
@@ -825,7 +862,7 @@ export function MallBackdropSvg({
         </g>
       ))}
 
-      {/* Polished 2.5D Perspective Mall Floor */}
+      {/* Polished 2.5D Perspective Mall Floor + Skylight Sunbeams */}
       <rect y="246" width="1200" height="274" fill="url(#mall-gloss-floor)" />
       <line x1="0" y1="247" x2="1200" y2="247" stroke="#a6bfb3" strokeWidth="3.5" />
 
@@ -839,7 +876,158 @@ export function MallBackdropSvg({
         );
       })}
 
-      <ellipse cx="600" cy="378" rx="440" ry="52" fill="#ffffff" opacity="0.28" />
+      {/* Warm slanted skylight sunbeams matching Forest Picnic atmosphere */}
+      <polygon points="220,0 410,0 590,460 320,460" fill="#fff9db" opacity="0.16" />
+      <polygon points="730,0 910,0 1050,450 810,450" fill="#fff9db" opacity="0.14" />
+      <ellipse cx="600" cy="378" rx="460" ry="56" fill="#ffffff" opacity="0.34" />
+    </svg>
+  );
+}
+
+/**
+ * Warm storybook Mall Service Alcove backdrop for Workstation & Maintenance stages
+ * (matches the cozy indoor room + slanted window sunbeam aesthetic of Forest Picnic).
+ */
+export function WorkstationRoomBackdrop({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 1200 520"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="ws-wall-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#eff6f4" />
+          <stop offset="100%" stopColor="#e4eee7" />
+        </linearGradient>
+        <linearGradient id="ws-floor-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e6efe8" />
+          <stop offset="100%" stopColor="#cfe0d5" />
+        </linearGradient>
+        <linearGradient id="ws-sunbeam-grad" x1="0.7" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stopColor="#fff7cf" stopOpacity="0.46" />
+          <stop offset="100%" stopColor="#fff7cf" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* Cozy wall & wainscoting */}
+      <rect width="1200" height="316" fill="url(#ws-wall-grad)" />
+      <rect y="220" width="1200" height="96" fill="#f7f2e5" />
+      <line x1="0" y1="220" x2="1200" y2="220" stroke="#d5cab4" strokeWidth="4" />
+      {[80, 220, 360, 1020, 1140].map((x) => (
+        <rect
+          key={x}
+          x={x}
+          y="234"
+          width="96"
+          height="68"
+          rx="6"
+          fill="#fbf7ec"
+          stroke="#e2d7c2"
+          strokeWidth="2"
+        />
+      ))}
+
+      {/* Tall Sunny Arched Window showing sky & mall courtyard greenery */}
+      <g>
+        <path
+          d="M780 236 V112 C780 56 840 24 910 24 C980 24 1040 56 1040 112 V236 Z"
+          fill="#d7eef7"
+          stroke="#b8ab92"
+          strokeWidth="6"
+        />
+        <circle cx="972" cy="86" r="24" fill="#fff2ad" />
+        <circle cx="972" cy="86" r="36" fill="#fff2ad" opacity="0.26" />
+        <ellipse cx="860" cy="212" rx="70" ry="28" fill="#a8d19b" />
+        <circle cx="842" cy="184" r="26" fill="#89be7f" />
+        <circle cx="910" cy="192" r="22" fill="#9bc98f" />
+        <line x1="910" y1="24" x2="910" y2="236" stroke="#b8ab92" strokeWidth="4" />
+        <line x1="780" y1="138" x2="1040" y2="138" stroke="#b8ab92" strokeWidth="4" />
+      </g>
+
+      {/* Left Cozy Wall Shelf & Pegboard */}
+      <g>
+        <rect
+          x="110"
+          y="96"
+          width="176"
+          height="16"
+          rx="6"
+          fill="#dfb88c"
+          stroke="#a68158"
+          strokeWidth="2.4"
+        />
+        <rect
+          x="132"
+          y="64"
+          width="32"
+          height="32"
+          rx="8"
+          fill="#8fd6cb"
+          stroke="#539187"
+          strokeWidth="2"
+        />
+        <rect
+          x="176"
+          y="72"
+          width="26"
+          height="24"
+          rx="6"
+          fill="#f7cf6c"
+          stroke="#a88435"
+          strokeWidth="2"
+        />
+        <circle cx="242" cy="78" r="18" fill="#98c491" stroke="#577d53" strokeWidth="2" />
+        <path d="M226 86 H258 L254 96 H230 Z" fill="#d9a87e" />
+      </g>
+
+      {/* Tiled floor & soft sunbeam */}
+      <rect y="314" width="1200" height="206" fill="url(#ws-floor-grad)" />
+      <line x1="0" y1="315" x2="1200" y2="315" stroke="#b3c9bd" strokeWidth="3.5" />
+      <polygon points="780,140 1040,140 820,480 420,480" fill="url(#ws-sunbeam-grad)" />
+
+      {/* Warm Potted Plant beside Workstation */}
+      <g transform="translate(220 264)">
+        <path d="M-22 36 H22 L16 74 H-16 Z" fill="#dda87e" stroke="#8a6042" strokeWidth="2.4" />
+        <circle cx="0" cy="4" r="32" fill="#8ec087" stroke="#4f784a" strokeWidth="2.2" />
+        <circle cx="-22" cy="18" r="20" fill="#a5d19d" stroke="#4f784a" strokeWidth="2" />
+        <circle cx="22" cy="16" r="22" fill="#7cb175" stroke="#4f784a" strokeWidth="2" />
+      </g>
+    </svg>
+  );
+}
+
+export function FloorDustArt({ kind }: { kind: 'leaf' | 'crumb' | 'spill' }) {
+  if (kind === 'leaf') {
+    return (
+      <svg viewBox="0 0 36 26" fill="none" aria-hidden="true">
+        <path
+          d="M4 18 Q16 3 31 8 Q24 23 4 18 Z"
+          fill="#99c67f"
+          stroke="#5f864c"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M7 17 Q18 13 27 10" stroke="#5f864c" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === 'spill') {
+    return (
+      <svg viewBox="0 0 38 24" fill="none" aria-hidden="true">
+        <ellipse cx="18" cy="13" rx="14" ry="7" fill="#8ed9d9" opacity="0.72" />
+        <ellipse cx="26" cy="9" rx="5" ry="3" fill="#bceeed" opacity="0.85" />
+        <ellipse cx="13" cy="11" rx="4" ry="1.8" fill="#ffffff" opacity="0.65" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 36 24" fill="none" aria-hidden="true">
+      <circle cx="11" cy="14" r="4.2" fill="#dfb374" stroke="#8f6b3a" strokeWidth="1.4" />
+      <circle cx="22" cy="11" r="3.4" fill="#e8c387" stroke="#8f6b3a" strokeWidth="1.3" />
+      <circle cx="26" cy="17" r="2.6" fill="#d7a765" />
     </svg>
   );
 }
@@ -855,6 +1043,8 @@ export function PuduRobotArt({
   facing = 1,
   estopPressed = false,
   paused = false,
+  lookX = 0,
+  lookY = 0,
   className = '',
 }: {
   model: RobotModel;
@@ -867,6 +1057,8 @@ export function PuduRobotArt({
   facing?: number;
   estopPressed?: boolean;
   paused?: boolean;
+  lookX?: number;
+  lookY?: number;
   className?: string;
 }) {
   const palette = lightColorInfo[lightColor];
@@ -891,6 +1083,30 @@ export function PuduRobotArt({
 
   return (
     <svg className={className} viewBox="0 0 220 220" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="robot-shell-plush" cx="38%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="62%" stopColor="#f4f7f2" />
+          <stop offset="100%" stopColor="#dce6df" />
+        </radialGradient>
+        <linearGradient id="robot-bumper-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4c6057" />
+          <stop offset="100%" stopColor="#31413a" />
+        </linearGradient>
+        <linearGradient id="robot-screen-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#20322e" />
+          <stop offset="100%" stopColor="#2f4540" />
+        </linearGradient>
+        <radialGradient id="robot-estop-dome" cx="35%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#ff958c" />
+          <stop offset="62%" stopColor="#f04e42" />
+          <stop offset="100%" stopColor="#c42e25" />
+        </radialGradient>
+        <radialGradient id="robot-floor-ambient" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={stripGlow} stopOpacity="0.46" />
+          <stop offset="100%" stopColor={stripGlow} stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <g>
         {showRadar && !isStopped && (
           <path
@@ -900,116 +1116,164 @@ export function PuduRobotArt({
           />
         )}
 
-        <ellipse cx="110" cy="196" rx={model === 'mt1' ? 76 : 64} ry="15" fill="#2e453724" />
+        {/* Ambient LED floor glow + soft plush ground contact shadow */}
+        <ellipse
+          cx="110"
+          cy="196"
+          rx={model === 'mt1' ? 86 : 72}
+          ry="18"
+          fill="url(#robot-floor-ambient)"
+        />
+        <ellipse cx="110" cy="196" rx={model === 'mt1' ? 76 : 62} ry="13" fill="#2c443722" />
 
         {model === 'mt1' ? (
           <>
-            <SpinningBrush cx={52} cy={178} angle={brushAngle} radius={20} />
-            <SpinningBrush cx={168} cy={178} angle={-brushAngle} radius={20} />
+            <SpinningBrush cx={46} cy={178} angle={brushAngle} radius={21} />
+            <SpinningBrush cx={174} cy={178} angle={-brushAngle} radius={21} />
           </>
         ) : (
-          <SpinningBrush cx={110 + 44 * facing} cy={180} angle={brushAngle} radius={18} />
+          <SpinningBrush cx={110 + 42 * facing} cy={180} angle={brushAngle} radius={18} />
         )}
 
         <rect
-          x={model === 'mt1' ? 46 : 58}
-          y="162"
-          width={model === 'mt1' ? 128 : 104}
-          height="24"
+          x={model === 'mt1' ? 40 : 62}
+          y={model === 'mt1' ? 164 : 162}
+          width={model === 'mt1' ? 140 : 96}
+          height="22"
           rx="10"
-          fill="#41524a"
-          stroke="#2d3b34"
-          strokeWidth="2.8"
+          fill="url(#robot-bumper-grad)"
+          stroke="#27352f88"
+          strokeWidth="2.2"
         />
         {model === 'cc1' && <rect x="74" y="176" width="72" height="9" rx="4.5" fill="#70a398" />}
 
         {model === 'mt1' ? (
           <>
+            {/* MT1 小度: Low-profile wide industrial sweeper with soft plush shading */}
             <rect
-              x="40"
-              y="48"
-              width="140"
-              height="122"
-              rx="28"
-              fill="#f3f5ef"
-              stroke="#43574d"
-              strokeWidth="3.5"
-            />
-            <path
-              d="M54 56 Q110 42 166 56 L160 74 Q110 66 60 74 Z"
-              fill="#dfe7e1"
-              stroke="#576d62"
+              x="32"
+              y="72"
+              width="156"
+              height="98"
+              rx="26"
+              fill="url(#robot-shell-plush)"
+              stroke="#4a615688"
               strokeWidth="2.2"
             />
-            <rect x="49" y="128" width="122" height="16" rx="8" fill="#e2e8e2" />
+            <path
+              d="M46 78 Q110 64 174 78 L168 94 Q110 86 52 94 Z"
+              fill="#e3ebe5"
+              stroke="#5b726766"
+              strokeWidth="1.8"
+            />
+            <rect x="44" y="138" width="132" height="16" rx="8" fill="#e2e8e2" />
           </>
         ) : (
           <>
+            {/* CC1 小普: Taller upright streamlined 4-in-1 scrubber-dryer with dual water tank windows */}
             <path
-              d="M58 54 C58 38 162 38 162 54 L168 158 C168 168 156 172 110 172 C64 172 52 168 52 158 Z"
-              fill="#f7f9f5"
-              stroke="#43574d"
-              strokeWidth="3.5"
+              d="M66 44 C66 30 154 30 154 44 L158 158 C158 168 148 172 110 172 C72 172 62 168 62 158 Z"
+              fill="url(#robot-shell-plush)"
+              stroke="#4a615688"
+              strokeWidth="2.2"
             />
             <rect
-              x={101 + 38 * facing}
+              x={101 + 32 * facing}
               y="108"
               width="18"
               height="44"
               rx="7"
-              fill="#e4f3f2"
-              stroke="#6a8d86"
-              strokeWidth="2.2"
+              fill="#e4f5f4"
+              stroke="#6a8d86aa"
+              strokeWidth="1.9"
             />
             <rect
-              x={103 + 38 * facing}
+              x={103 + 32 * facing}
               y={150 - 38 * clampedWater}
               width="14"
               height={38 * clampedWater}
               rx="5"
-              fill="#72d3cb"
+              fill="#6cd4cb"
+            />
+            <ellipse
+              cx={110 + 32 * facing}
+              cy={150 - 38 * clampedWater}
+              rx="6.5"
+              ry="1.8"
+              fill="#bff7f1"
+              opacity="0.8"
             />
           </>
         )}
 
         <rect
-          x={model === 'mt1' ? 42 : 54}
-          y="112"
-          width={model === 'mt1' ? 136 : 112}
+          x={model === 'mt1' ? 35 : 64}
+          y={model === 'mt1' ? 124 : 112}
+          width={model === 'mt1' ? 150 : 92}
           height="10"
           rx="5"
           fill={stripGlow}
           stroke={stripColor}
-          strokeWidth="2"
+          strokeWidth="1.8"
         />
 
         <rect
-          x={model === 'mt1' ? 62 : 69}
-          y="62"
-          width={model === 'mt1' ? 96 : 82}
-          height="44"
+          x={model === 'mt1' ? 62 : 73}
+          y={model === 'mt1' ? 84 : 58}
+          width={model === 'mt1' ? 96 : 74}
+          height={model === 'mt1' ? 36 : 44}
           rx="14"
-          fill="#263834"
-          stroke="#40554c"
-          strokeWidth="3"
+          fill="url(#robot-screen-grad)"
+          stroke="#465c52aa"
+          strokeWidth="2.2"
         />
-        <RobotFace expression={expression} cx={110 + 3 * facing} cy={83} scale={0.95} />
+        {/* Subtle curved glass reflection on screen bezel */}
+        <path
+          d={model === 'mt1' ? 'M72 90 Q110 86 148 90' : 'M82 64 Q110 60 138 64'}
+          stroke="#ffffff"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          opacity="0.16"
+        />
+        <RobotFace
+          expression={expression}
+          cx={110 + 3 * facing}
+          cy={model === 'mt1' ? 102 : 79}
+          scale={model === 'mt1' ? 0.88 : 0.9}
+          lookX={lookX}
+          lookY={lookY}
+        />
 
         <rect
           x="90"
-          y="29"
+          y={model === 'mt1' ? 54 : 25}
           width="40"
-          height="16"
+          height="15"
           rx="7"
           fill="#354842"
-          stroke="#25342f"
-          strokeWidth="2.6"
+          stroke="#25342f99"
+          strokeWidth="2"
         />
-        <rect x="96" y="34" width="28" height="5" rx="2.5" fill={stripGlow} />
+        {model === 'mt1' ? (
+          <>
+            <circle cx="102" cy="61.5" r="3.2" fill={stripGlow} />
+            <circle cx="118" cy="61.5" r="3.2" fill={stripGlow} />
+          </>
+        ) : (
+          <rect x="96" y="30" width="28" height="5" rx="2.5" fill={stripGlow} />
+        )}
 
         {/* Big Red Slap Emergency-Stop Mushroom Button on top-right shoulder */}
-        <g transform={`translate(${model === 'mt1' ? 148 : 144} ${model === 'mt1' ? 42 : 40})`}>
-          <ellipse cx="0" cy="8" rx="15" ry="6" fill="#ffdf6b" stroke="#6c531b" strokeWidth="2.2" />
+        <g transform={`translate(${model === 'mt1' ? 156 : 140} ${model === 'mt1' ? 64 : 36})`}>
+          <ellipse
+            cx="0"
+            cy="8"
+            rx="15"
+            ry="6"
+            fill="#ffdf6b"
+            stroke="#6c531b88"
+            strokeWidth="1.9"
+          />
           <rect
             x="-6"
             y={estopOffsetY}
@@ -1023,11 +1287,11 @@ export function PuduRobotArt({
             cy={estopOffsetY}
             rx="13.5"
             ry="7.5"
-            fill={estopPressed ? '#e3483f' : '#ff594f'}
-            stroke="#7d221c"
-            strokeWidth="2.4"
+            fill="url(#robot-estop-dome)"
+            stroke="#7d221c99"
+            strokeWidth="2"
           />
-          <ellipse cx="-4" cy={estopOffsetY - 2} rx="4.5" ry="2" fill="#ffa39c" opacity="0.7" />
+          <ellipse cx="-4" cy={estopOffsetY - 2} rx="4.5" ry="2" fill="#ffc4be" opacity="0.78" />
         </g>
 
         {/* Interactive Power Button on lower front chassis */}
@@ -1053,22 +1317,41 @@ export function PuduRobotArt({
 export function WorkstationArt({
   lightColor,
   charging = false,
+  activeTask = null,
+  cleanTankLevel = 0.72,
+  dirtyTankLevel = 0.25,
+  batteryBars = charging ? 4 : 2,
   className = '',
 }: {
   lightColor: LightColor;
   charging?: boolean;
+  activeTask?: 'drain' | 'refill' | 'charge' | null;
+  cleanTankLevel?: number;
+  dirtyTankLevel?: number;
+  batteryBars?: number;
   className?: string;
 }) {
   const palette = lightColorInfo[lightColor];
+  const cleanH = Math.max(4, Math.min(44, Math.round(44 * cleanTankLevel)));
+  const dirtyH = Math.max(4, Math.min(44, Math.round(44 * dirtyTankLevel)));
   return (
     <svg className={className} viewBox="0 0 200 220" fill="none" aria-hidden="true">
       <ellipse cx="100" cy="198" rx="76" ry="14" fill="#2e45371c" />
       <path
         d="M30 184 L170 184 L182 198 L18 198 Z"
-        fill="#d8e2dc"
-        stroke="#51685d"
+        fill={charging ? '#d2ecdc' : '#d8e2dc'}
+        stroke={charging ? '#3e7f5a' : '#51685d'}
         strokeWidth="3"
         strokeLinejoin="round"
+      />
+      {/* Glowing charging dock contact strip */}
+      <rect
+        x="132"
+        y="187"
+        width="34"
+        height="7"
+        rx="3.5"
+        fill={charging ? '#69df93' : '#9ab2a6'}
       />
       <rect
         x="48"
@@ -1080,42 +1363,73 @@ export function WorkstationArt({
         stroke="#4b6156"
         strokeWidth="3.2"
       />
+      {/* Top status screen: battery bars + lightning bolt */}
       <rect
         x="62"
-        y="52"
+        y="50"
         width="76"
         height="48"
         rx="12"
         fill="#2c3e39"
-        stroke="#475c53"
+        stroke={activeTask === 'charge' ? '#67e097' : '#475c53'}
         strokeWidth="2.4"
       />
+      {/* 4-bar battery indicator */}
+      {[0, 1, 2, 3].map((idx) => (
+        <rect
+          key={idx}
+          x={70 + idx * 11}
+          y={74 - idx * 2}
+          width="8"
+          height={12 + idx * 2}
+          rx="2.5"
+          fill={idx < batteryBars ? (charging ? '#74eba0' : palette.glow) : '#425953'}
+        />
+      ))}
       <path
-        d="M104 62 L92 78 H101 L97 92 L110 75 H101 Z"
+        d="M123 58 L115 71 H121 L118 83 L129 69 H122 Z"
         fill={charging ? '#80f2b0' : palette.glow}
       />
+
+      {/* Left Tank: Fresh Clean Water */}
       <rect
-        x="64"
-        y="114"
-        width="32"
-        height="52"
-        rx="8"
-        fill="#d9f0ee"
-        stroke="#5f8b83"
-        strokeWidth="2.2"
+        x="62"
+        y="110"
+        width="34"
+        height="56"
+        rx="9"
+        fill="#dff3f2"
+        stroke={activeTask === 'refill' ? '#36a89c' : '#5f8b83'}
+        strokeWidth="2.4"
       />
-      <rect x="67" y="128" width="26" height="35" rx="6" fill="#77d6ce" />
+      <rect x="65" y={163 - cleanH} width="28" height={cleanH} rx="6" fill="#6fd6ce" />
+      <ellipse
+        cx="79"
+        cy={163 - cleanH}
+        rx="13"
+        ry="2.5"
+        fill="#b8f5ef"
+        opacity={cleanTankLevel > 0.1 ? 0.8 : 0}
+      />
+
+      {/* Right Tank: Dirty Sewage / Dust Hopper */}
       <rect
         x="104"
-        y="114"
-        width="32"
-        height="52"
-        rx="8"
-        fill="#e5e8e3"
-        stroke="#76847b"
-        strokeWidth="2.2"
+        y="110"
+        width="34"
+        height="56"
+        rx="9"
+        fill="#eaede7"
+        stroke={activeTask === 'drain' ? '#8c7254' : '#76847b'}
+        strokeWidth="2.4"
       />
-      <circle cx="120" cy="140" r="8" fill={palette.hex} opacity="0.7" />
+      <rect x="107" y={163 - dirtyH} width="28" height={dirtyH} rx="6" fill="#9a8b73" />
+      {dirtyTankLevel > 0.2 && (
+        <>
+          <circle cx="115" cy="150" r="2.2" fill="#6f634f" />
+          <circle cx="126" cy="144" r="2.6" fill="#7c6e58" />
+        </>
+      )}
     </svg>
   );
 }

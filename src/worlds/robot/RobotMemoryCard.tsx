@@ -1,3 +1,4 @@
+import { getFloorLabel, robotModelInfo } from './content';
 import { getPhotoFrameStyle, type PhotoFrameId } from '../../game/memoryDecor';
 import type { RobotState } from './model';
 import {
@@ -54,6 +55,8 @@ export function RobotMemoryCard({
 }) {
   const frameStyle = getPhotoFrameStyle(frame);
   const preset = ROBOT_POSE_PRESETS[posePreset % ROBOT_POSE_PRESETS.length]!;
+  const robotName = robotModelInfo[state.model].name;
+  const floorName = getFloorLabel(state.floor);
 
   return (
     <svg
@@ -62,7 +65,7 @@ export function RobotMemoryCard({
       width="1200"
       height="840"
       role="img"
-      aria-label="扫地机器人小普纪念照"
+      aria-label={`扫地机器人${robotName}纪念照`}
       data-frame={frame}
       data-pose-preset={posePreset}
     >
@@ -119,7 +122,7 @@ export function RobotMemoryCard({
         fontSize="39"
         fontFamily="STSong, Songti SC, serif"
       >
-        扫地机器人小普工作的一天
+        {robotName}在商场{floorName}工作的一天
       </text>
       <text
         x="600"
@@ -131,7 +134,7 @@ export function RobotMemoryCard({
       >
         {state.yieldCount > 0
           ? `今天一共播报了 ${state.yieldCount} 次“请注意避让”，认真工作真棒！`
-          : '坐电梯上二楼，跟着小普慢慢巡航。'}
+          : `坐电梯来到${floorName}大厅，跟着${robotName}慢慢巡航。`}
       </text>
       <text
         x="600"
@@ -142,7 +145,7 @@ export function RobotMemoryCard({
         letterSpacing="3"
         fontFamily="system-ui, sans-serif"
       >
-        {date} · XIAOPU ROBOT PATROL
+        {date} · {state.model === 'cc1' ? 'XIAOPU CC1' : 'XIAODU MT1'} PATROL
       </text>
 
       {stickers.length > 0 && (

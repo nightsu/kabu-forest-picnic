@@ -83,16 +83,16 @@ const ROLE_PROFILES = {
     emotion: 'happy',
   },
   robot: {
-    voice_id: process.env.MINIMAX_VOICE_ROBOT || 'lovely_girl',
-    speed: 0.96,
-    pitch: 0,
-    emotion: 'neutral',
+    voice_id: process.env.MINIMAX_VOICE_ROBOT || 'Chinese (Mandarin)_Crisp_Girl',
+    speed: 1.02,
+    pitch: 1,
+    emotion: 'happy',
   },
   robotWide: {
-    voice_id: process.env.MINIMAX_VOICE_ROBOT_WIDE || 'clever_boy',
-    speed: 0.95,
+    voice_id: process.env.MINIMAX_VOICE_ROBOT_WIDE || 'cute_boy',
+    speed: 1.0,
     pitch: 0,
-    emotion: 'neutral',
+    emotion: 'happy',
   },
   elevator: {
     voice_id: process.env.MINIMAX_VOICE_ELEVATOR || 'Chinese (Mandarin)_Male_Announcer',

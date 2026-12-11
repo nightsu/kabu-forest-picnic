@@ -92,7 +92,7 @@ export function HomeWorld({
                 </div>
               </div>
               <div className="world-card-caption">
-                <span className="world-card-title">扫地机器人小普</span>
+                <span className="world-card-title">机器人小普与小度</span>
               </div>
             </motion.button>
 

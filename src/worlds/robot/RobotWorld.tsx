@@ -204,7 +204,7 @@ export default function RobotWorld({
 
   function handleSlapEstop() {
     audio.playSfx('estopSlap');
-    setFeedback('啪！按下红色急停键，安全停好啦！');
+    speakLine('robot-estop');
   }
 
   function handleToggleRobotPause(paused: boolean, source: 'estop' | 'power') {
@@ -212,13 +212,10 @@ export default function RobotWorld({
     if (paused) {
       setIsBrakingNow(false);
       audio.playSfx(source === 'estop' ? 'estopSlap' : 'robotBrake');
-      setFeedback(
-        source === 'estop' ? '啪！拍下红色急停键，小普停住啦！' : '按下开关，机器人先休息一会儿。',
-      );
+      speakLine(source === 'estop' ? 'robot-estop' : 'robot-power-pause');
     } else {
       audio.playSfx('chargeReady');
-      announce('robot-yield-cleared');
-      setFeedback('开关打开啦，继续慢慢扫地！');
+      speakLine('robot-resume');
     }
   }
 
@@ -309,7 +306,8 @@ export default function RobotWorld({
       audio.playSfx('waterFill');
       speakLine('robot-maint-refill');
     } else {
-      audio.playSfx('chargeReady');
+      audio.playSfx('turnSignal');
+      window.setTimeout(() => audio.playSfx('chargeReady'), 480);
       speakLine('robot-maint-charge');
     }
   }
