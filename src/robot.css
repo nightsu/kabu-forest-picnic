@@ -309,6 +309,13 @@
   opacity: 1;
 }
 
+.workstation-robot-btn:has(.robot-rive-layer[data-ready='true']) > svg,
+.workstation-robot-parked:has(.robot-rive-layer[data-ready='true']) > svg,
+.arena-robot-btn:has(.robot-rive-layer[data-ready='true']) > svg {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
 .robot-eyes-blink {
   transform-box: fill-box;
   transform-origin: center;

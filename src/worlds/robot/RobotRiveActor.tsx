@@ -119,6 +119,7 @@ export function RobotRiveActor(props: RobotRiveActorProps) {
   return (
     <div className={`robot-rive-host ${props.className ?? ''}`}>
       <RobotRiveCanvas
+        key={props.model}
         buffer={buffer}
         model={props.model}
         paused={props.paused}
